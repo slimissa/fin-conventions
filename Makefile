@@ -18,4 +18,5 @@ gate:
 	$(PYTHON) tools/check_coverage.py
 	$(PYTHON) tools/check_mojibake.py
 	$(PYTHON) tools/check_doc_links.py
+	$(PYTHON) tools/gen_facts.py --check
 	$(PYTHON) -m pytest -q

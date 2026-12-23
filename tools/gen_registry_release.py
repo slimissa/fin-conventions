@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
-from check_coverage import measure
+from check_coverage import counts
 from common import (
     LAYER_FILES,
     CannotRun,
@@ -63,17 +63,6 @@ FIXED_FILES = (*LAYER_FILES, "schema.json", MANIFEST_SCHEMA, "LICENSE", "NOTICE"
 def stored(root: Path, name: str) -> bytes:
     """A file as git stores it: .gitattributes turns CRLF into LF. Every listed file is text."""
     return read_bytes(root / name, name).replace(b"\r\n", b"\n")
-
-
-def counts(root: Path) -> dict[str, Any]:
-    return {
-        concept: {
-            "records": coverage.records,
-            "verdicts": coverage.verdicts,
-            "universe": coverage.total if coverage.present else None,
-        }
-        for concept, coverage in measure(root).items()
-    }
 
 
 def vendors(root: Path, names: list[str]) -> list[dict[str, Any]]:

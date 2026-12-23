@@ -1,0 +1,82 @@
+{
+  "concepts": {
+    "business_day": {
+      "records": 0,
+      "universe": 8,
+      "verdicts": 0
+    },
+    "compounding": {
+      "records": 0,
+      "universe": 4,
+      "verdicts": 0
+    },
+    "currency_convention": {
+      "records": 0,
+      "universe": 164,
+      "verdicts": 0
+    },
+    "day_count": {
+      "records": 0,
+      "universe": 13,
+      "verdicts": 0
+    },
+    "fixing": {
+      "records": 0,
+      "universe": null,
+      "verdicts": 0
+    },
+    "frequency": {
+      "records": 0,
+      "universe": 5,
+      "verdicts": 0
+    },
+    "roll": {
+      "records": 0,
+      "universe": 46,
+      "verdicts": 0
+    },
+    "settlement_cycle": {
+      "records": 0,
+      "universe": 296,
+      "verdicts": 0
+    },
+    "stub": {
+      "records": 0,
+      "universe": 4,
+      "verdicts": 0
+    }
+  },
+  "gates": 11,
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "name": "FpML",
+      "version": "2.3.0"
+    },
+    {
+      "name": "FpML",
+      "version": "5.14.5"
+    },
+    {
+      "name": "exchange-calendar",
+      "version": "2.44.0"
+    },
+    {
+      "name": "iso10383",
+      "version": "1.1.10"
+    },
+    {
+      "name": "iso3166",
+      "version": "1.15.5"
+    },
+    {
+      "name": "iso4217",
+      "version": "1.9.7"
+    },
+    {
+      "name": "qlf-sentinel",
+      "version": "0.0.0"
+    }
+  ],
+  "version": "0.0.0"
+}

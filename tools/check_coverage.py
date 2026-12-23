@@ -183,7 +183,7 @@ def is_gated(current_phase: Any, blocking_from: Any) -> bool:
 
 
 def measure(root: Path) -> dict[str, Coverage]:
-    """The coverage of every concept in the gates file, for the tools that publish the counts."""
+    """The coverage of every concept in the gates file."""
     try:
         data = Data(root)
         gates = load_json(root, GATES)["concepts"]
@@ -192,6 +192,18 @@ def measure(root: Path) -> dict[str, Coverage]:
         raise CannotRun(
             f"{GATES}: $: a file has an unexpected structure ({type(error).__name__}: {error})"
         ) from error
+
+
+def counts(root: Path) -> dict[str, dict[str, int | None]]:
+    """Records, verdicts and universe size per concept. The size is None without a universe."""
+    return {
+        concept: {
+            "records": coverage.records,
+            "verdicts": coverage.verdicts,
+            "universe": coverage.total if coverage.present else None,
+        }
+        for concept, coverage in measure(root).items()
+    }
 
 
 def check(root: Path, report: Report) -> int:

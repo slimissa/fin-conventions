@@ -99,6 +99,19 @@
       ]
     },
     {
+      "id": "gen_facts",
+      "argv": [
+        "python3",
+        "tools/gen_facts.py",
+        "--check"
+      ],
+      "network": false,
+      "timeout_s": 60,
+      "ok_exit_codes": [
+        0
+      ]
+    },
+    {
       "id": "pytest",
       "argv": [
         "python3",
