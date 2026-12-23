@@ -1,0 +1,296 @@
+{
+  "counts": {
+    "business_day": {
+      "records": 0,
+      "universe": 8,
+      "verdicts": 0
+    },
+    "compounding": {
+      "records": 0,
+      "universe": 4,
+      "verdicts": 0
+    },
+    "currency_convention": {
+      "records": 0,
+      "universe": 164,
+      "verdicts": 0
+    },
+    "day_count": {
+      "records": 0,
+      "universe": 13,
+      "verdicts": 0
+    },
+    "fixing": {
+      "records": 0,
+      "universe": null,
+      "verdicts": 0
+    },
+    "frequency": {
+      "records": 0,
+      "universe": 5,
+      "verdicts": 0
+    },
+    "roll": {
+      "records": 0,
+      "universe": 46,
+      "verdicts": 0
+    },
+    "settlement_cycle": {
+      "records": 0,
+      "universe": 296,
+      "verdicts": 0
+    },
+    "stub": {
+      "records": 0,
+      "universe": 4,
+      "verdicts": 0
+    }
+  },
+  "files": [
+    {
+      "bytes": 11357,
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "bytes": 908,
+      "path": "NOTICE",
+      "sha256": "1feacc34a29a15e457968aa892adbd2fade5eb541fed1ecf7103ede48eb6ffe7"
+    },
+    {
+      "bytes": 6,
+      "path": "VERSION",
+      "sha256": "e9dd8507f4bf0c6f42458e41aea833ad0bd3f6127272335eee9bf4d58541ed67"
+    },
+    {
+      "bytes": 488,
+      "path": "conventions.json",
+      "sha256": "5f6b0e3fb27aa24bb63b5a1c09910a554a07a61ce82c3bf40d91527c68f43433"
+    },
+    {
+      "bytes": 281,
+      "path": "fixings.json",
+      "sha256": "b0c3d98dd98203a7a747ce75657db7f99776d0c6604bdc6e3746635dcc7c59e9"
+    },
+    {
+      "bytes": 461,
+      "path": "markets.json",
+      "sha256": "17dbff05321af22d90d3c888441ee2a71e450d34b52bb50fd29100cdd2d483b2"
+    },
+    {
+      "bytes": 4825,
+      "path": "registry_release.schema.json",
+      "sha256": "9950fb445af95593c195b78e0a2b9b339bd6f899f80d68e87b3557e706757f77"
+    },
+    {
+      "bytes": 43208,
+      "path": "schema.json",
+      "sha256": "1603ac18d85914c0904ea89471d52720818dff424613c966b14d5ecbb78a3acc"
+    },
+    {
+      "bytes": 908,
+      "path": "tools/exchange_calendar_snapshot.json",
+      "sha256": "1e98ba990da742a4747bce645e41912c7ccc3b1968320361aa06624eee9a9adf"
+    },
+    {
+      "bytes": 545,
+      "path": "tools/exchange_calendar_snapshot.meta.json",
+      "sha256": "10e1e85615411a3eda0734ad61fac1af0d467c802a23b57c24d52458dd1c9fbd"
+    },
+    {
+      "bytes": 153,
+      "path": "tools/fpml/business_day_convention.json",
+      "sha256": "1ef0f3f58c6fa931b16ec05c834a5890696e66c08a41894853b0a81fa3c8dffa"
+    },
+    {
+      "bytes": 1038,
+      "path": "tools/fpml/business_day_convention.meta.json",
+      "sha256": "1bc101b7c34b39339fbcd817ebbdccb1beb350990a865be468f21c70a03883a1"
+    },
+    {
+      "bytes": 83,
+      "path": "tools/fpml/compounding_method.json",
+      "sha256": "fbcb54df01f8acebe62554e560ec2425818b1fd31bd71cb447abe6c31b1d964f"
+    },
+    {
+      "bytes": 1034,
+      "path": "tools/fpml/compounding_method.meta.json",
+      "sha256": "32990234a1922a4db18e573fc49f8da3688822b9f5827744de1c30e316280e33"
+    },
+    {
+      "bytes": 237,
+      "path": "tools/fpml/day_count_fraction.json",
+      "sha256": "bd5adba641f785d255ecff73cd3c09729e73d6d00453e8cc9fdd84820a894020"
+    },
+    {
+      "bytes": 839,
+      "path": "tools/fpml/day_count_fraction.meta.json",
+      "sha256": "6c46659621f9840b6aafc594158baf8b1d30a8dca10d7bbe48ad8eeb228fa13e"
+    },
+    {
+      "bytes": 65,
+      "path": "tools/fpml/period.json",
+      "sha256": "43044dce83eeb57f504a8932ce1ec78ef8b5216a224c11ea37e1bc886f6f7aa0"
+    },
+    {
+      "bytes": 1031,
+      "path": "tools/fpml/period.meta.json",
+      "sha256": "d692ea23cced11e39bb91cf235676c68634c0d5d157cc67a5178e3192b7b3eaa"
+    },
+    {
+      "bytes": 499,
+      "path": "tools/fpml/roll_convention.json",
+      "sha256": "3a2847c0784448f198caf22e96dac30295f2891558a0ba33fef1b7299f07c1b4"
+    },
+    {
+      "bytes": 1031,
+      "path": "tools/fpml/roll_convention.meta.json",
+      "sha256": "ac91f10baf80db55b06239b622a0ff54be9c8fdf69d4da61737e05c62e811356"
+    },
+    {
+      "bytes": 94,
+      "path": "tools/fpml/stub_period_type.json",
+      "sha256": "0eb4c482f8bc23970f8429ed5836019ab2f89724ea4bce0e347462fa4240869e"
+    },
+    {
+      "bytes": 1031,
+      "path": "tools/fpml/stub_period_type.meta.json",
+      "sha256": "38b39bb3cd70fa10a2bfdf916dab71162a4f0d0596c542737d99045d458fb77b"
+    },
+    {
+      "bytes": 171938,
+      "path": "tools/iso10383_snapshot.json",
+      "sha256": "3c4816cc8ceef5240daf778d0bb24d361cec7e9a215777bd6bfa5b57ae057747"
+    },
+    {
+      "bytes": 527,
+      "path": "tools/iso10383_snapshot.meta.json",
+      "sha256": "fe7a5959429df738d36125343ad79270d09fe9cda4112a0e5f6ea5cd324da667"
+    },
+    {
+      "bytes": 20588,
+      "path": "tools/iso3166_snapshot.json",
+      "sha256": "501d01c78db68530808b8e25e52e3eaf5d51deed8d0dc9c2b2fbb9c31c7cf4e2"
+    },
+    {
+      "bytes": 524,
+      "path": "tools/iso3166_snapshot.meta.json",
+      "sha256": "bc720c542ddbe058decf7046bc20d12d208b4ef37e0c59b938fac90fed33df65"
+    },
+    {
+      "bytes": 30806,
+      "path": "tools/iso4217_snapshot.json",
+      "sha256": "aa3a212e05fb9b7ff4afba3ed61673e29154d8f580c367dd9a236d2c7be4c9fa"
+    },
+    {
+      "bytes": 522,
+      "path": "tools/iso4217_snapshot.meta.json",
+      "sha256": "eb45cef6b7913916846e00cefefd1ba2ec818d708c1cc7c0c688499b8d3cb094"
+    },
+    {
+      "bytes": 1639,
+      "path": "tools/sentinel_gates.schema.json",
+      "sha256": "4720fdbdf4982920d2a5cad82a8ecdc34077738561c88faf337ad8aac416e495"
+    },
+    {
+      "bytes": 577,
+      "path": "tools/sentinel_gates.schema.meta.json",
+      "sha256": "e9bec2affbd4261c9eafa13021642c911e3afec9e9325b5da00757931188b089"
+    }
+  ],
+  "registry": "fin-conventions",
+  "released": "2026-12-23",
+  "schema_version": "1.0.0",
+  "tag": "v0.1.0",
+  "vendors": [
+    {
+      "file": "tools/exchange_calendar_snapshot.json",
+      "name": "exchange-calendar",
+      "review_by": "2027-03-01",
+      "sha256": "1e98ba990da742a4747bce645e41912c7ccc3b1968320361aa06624eee9a9adf",
+      "source_version": "2.44.0",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/fpml/business_day_convention.json",
+      "name": "FpML",
+      "review_by": "2027-03-01",
+      "sha256": "1ef0f3f58c6fa931b16ec05c834a5890696e66c08a41894853b0a81fa3c8dffa",
+      "source_version": "5.14.5",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/fpml/compounding_method.json",
+      "name": "FpML",
+      "review_by": "2027-03-01",
+      "sha256": "fbcb54df01f8acebe62554e560ec2425818b1fd31bd71cb447abe6c31b1d964f",
+      "source_version": "5.14.5",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/fpml/day_count_fraction.json",
+      "name": "FpML",
+      "review_by": "2027-03-01",
+      "sha256": "bd5adba641f785d255ecff73cd3c09729e73d6d00453e8cc9fdd84820a894020",
+      "source_version": "2.3.0",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/fpml/period.json",
+      "name": "FpML",
+      "review_by": "2027-03-01",
+      "sha256": "43044dce83eeb57f504a8932ce1ec78ef8b5216a224c11ea37e1bc886f6f7aa0",
+      "source_version": "5.14.5",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/fpml/roll_convention.json",
+      "name": "FpML",
+      "review_by": "2027-03-01",
+      "sha256": "3a2847c0784448f198caf22e96dac30295f2891558a0ba33fef1b7299f07c1b4",
+      "source_version": "5.14.5",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/fpml/stub_period_type.json",
+      "name": "FpML",
+      "review_by": "2027-03-01",
+      "sha256": "0eb4c482f8bc23970f8429ed5836019ab2f89724ea4bce0e347462fa4240869e",
+      "source_version": "5.14.5",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/iso10383_snapshot.json",
+      "name": "iso10383",
+      "review_by": "2027-03-01",
+      "sha256": "3c4816cc8ceef5240daf778d0bb24d361cec7e9a215777bd6bfa5b57ae057747",
+      "source_version": "1.1.10",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/iso3166_snapshot.json",
+      "name": "iso3166",
+      "review_by": "2027-03-01",
+      "sha256": "501d01c78db68530808b8e25e52e3eaf5d51deed8d0dc9c2b2fbb9c31c7cf4e2",
+      "source_version": "1.15.5",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/iso4217_snapshot.json",
+      "name": "iso4217",
+      "review_by": "2027-03-01",
+      "sha256": "aa3a212e05fb9b7ff4afba3ed61673e29154d8f580c367dd9a236d2c7be4c9fa",
+      "source_version": "1.9.7",
+      "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/sentinel_gates.schema.json",
+      "name": "qlf-sentinel",
+      "review_by": "2027-03-01",
+      "sha256": "4720fdbdf4982920d2a5cad82a8ecdc34077738561c88faf337ad8aac416e495",
+      "source_version": "0.0.0",
+      "vendored_at": "2026-12-23"
+    }
+  ],
+  "version": "0.1.0"
+}
