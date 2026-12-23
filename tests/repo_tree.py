@@ -1,0 +1,64 @@
+"""Build a small, valid repository from the valid fixtures and invented snapshots."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+LAYERS = ("conventions", "markets", "fixings")
+
+FPML = {
+    "day_count_fraction": ["TEST/A", "TEST/B", "TEST/C", "TEST/Z"],
+    "business_day_convention": ["TEST_FORWARD"],
+    "roll_convention": ["TEST_DAY"],
+    "period": ["TEST_W"],
+    "stub_period_type": ["TEST_STUB"],
+    "compounding_method": ["TEST_COMPOUND"],
+}
+
+
+def read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8")
+
+
+def build(root: Path) -> Path:
+    """XAAA is ACTIVE, XOLD is EXPIRED and maps to XNEW. AAA and BBB are active currencies."""
+    root.mkdir()
+    shutil.copy(ROOT / "schema.json", root / "schema.json")
+    (root / "VERSION").write_text("0.0.0\n", encoding="utf-8")
+    for layer in LAYERS:
+        shutil.copy(ROOT / f"tests/fixtures/{layer}/valid/complete.json", root / f"{layer}.json")
+    tools = root / "tools"
+    for name, codes in FPML.items():
+        write(tools / f"fpml/{name}.json", {"codes": codes})
+    currencies = {"AAA": "active", "BBB": "active", "CCC": "withdrawn"}
+    write(
+        tools / "iso4217_snapshot.json",
+        {"codes": [{"code": code, "status": status} for code, status in currencies.items()]},
+    )
+    mics = {"XAAA": "ACTIVE", "XNEW": "ACTIVE", "XOLD": "EXPIRED", "XTWO": "EXPIRED"}
+    write(
+        tools / "iso10383_snapshot.json",
+        {"codes": [{"mic": mic, "status": status} for mic, status in mics.items()]},
+    )
+    write(tools / "exchange_calendar_snapshot.json", {"codes": ["XAAA", "XOLD"]})
+    write(tools / "mic_aliases.json", [alias("XOLD", "XNEW")])
+    return root
+
+
+def alias(source: str, target: str) -> dict[str, str]:
+    return {
+        "exchange_calendar_mic": source,
+        "iso10383_active_mic": target,
+        "reason": "Invented reason.",
+        "iso10383_evidence": "Invented evidence.",
+    }

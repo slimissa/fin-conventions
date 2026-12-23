@@ -1,0 +1,368 @@
+"""tools/validate.py: one valid tree, and one broken tree per rule."""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+import repo_tree
+from repo_tree import alias, read, write
+from validate import main
+
+ROOT = Path(__file__).resolve().parent.parent
+Edit = Callable[[Any], Any]
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    return repo_tree.build(tmp_path / "repo")
+
+
+def edit(tree: Path, name: str, change: Edit) -> None:
+    data = read(tree / name)
+    change(data)
+    write(tree / name, data)
+
+
+def run(tree: Path) -> int:
+    return main(["--root", str(tree)])
+
+
+def day_counts(data: Any) -> Any:
+    return data["records"]["day_count"]
+
+
+def duplicate(items: list[Any]) -> None:
+    items.append(copy.deepcopy(items[0]))
+
+
+def test_valid_tree_passes(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(tree) == 0
+    assert capsys.readouterr().out == "validate: OK (3 data files, 12 records)\n"
+
+
+def test_repository_passes() -> None:
+    assert main([]) == 0
+
+
+def share_fpml_value(data: Any) -> None:
+    day_counts(data)[1]["aliases"]["fpml"] = ["TEST/A"]
+    day_counts(data)[1]["fpml_status"] = "in_scheme"
+
+
+def quantlib_record_and_verdict(data: Any) -> None:
+    day_counts(data)[0]["aliases"]["quantlib"] = ["Invented()"]
+    data["verdicts"].append({**data["verdicts"][0], "universe": "quantlib", "value": "Invented()"})
+
+
+def cycle(data: Any) -> Any:
+    return data["settlement_cycles"][0]
+
+
+def currency(data: Any) -> Any:
+    return data["currency_conventions"][0]
+
+
+# (file, change, the one line expected on stderr)
+BROKEN: dict[str, tuple[str, Edit, str]] = {
+    "schema": (
+        "fixings.json",
+        lambda d: d["fixings"][0].pop("administrator"),
+        "fixings.json: $.fixings[0]: 'administrator' is a required property",
+    ),
+    "meta_version": (
+        "markets.json",
+        lambda d: d["meta"].update(version="0.0.1"),
+        "markets.json: $.meta.version: is 0.0.1, but VERSION is 0.0.0",
+    ),
+    "duplicate_convention_id": (
+        "conventions.json",
+        lambda d: d["records"]["roll"][1].update(id="TEST_DAY"),
+        "conventions.json: $.records.roll[1].id: the id TEST_DAY is already at "
+        "$.records.roll[0].id",
+    ),
+    "duplicate_fixing_id": (
+        "fixings.json",
+        lambda d: duplicate(d["fixings"]),
+        "fixings.json: $.fixings[1].id: the id TESTFIX is already at $.fixings[0].id",
+    ),
+    "duplicate_settlement_cycle": (
+        "markets.json",
+        lambda d: duplicate(d["settlement_cycles"]),
+        "markets.json: $.settlement_cycles[1]: the settlement cycle of XAAA equity is already at "
+        "$.settlement_cycles[0]",
+    ),
+    "duplicate_currency": (
+        "markets.json",
+        lambda d: duplicate(d["currency_conventions"]),
+        "markets.json: $.currency_conventions[1]: the currency AAA is already at "
+        "$.currency_conventions[0]",
+    ),
+    "duplicate_market_verdict": (
+        "markets.json",
+        lambda d: duplicate(d["verdicts"]["currency_conventions"]),
+        "markets.json: $.verdicts.currency_conventions[1]: the verdict for BBB spot_lag is "
+        "already at $.verdicts.currency_conventions[0]",
+    ),
+    "equal_dates_in_settlement_cycle": (
+        "markets.json",
+        lambda d: cycle(d)["values"][1].update(effective_from="2001-02-03"),
+        "markets.json: $.settlement_cycles[0].values[1].effective_from: 2001-02-03 is not after "
+        "2001-02-03",
+    ),
+    "decreasing_dates_in_money_market_basis": (
+        "markets.json",
+        lambda d: currency(d)["money_market_basis"].reverse(),
+        "markets.json: $.currency_conventions[0].money_market_basis[1].effective_from: "
+        "2001-02-03 is not after 2011-02-03",
+    ),
+    "decreasing_dates_in_spot_lag": (
+        "markets.json",
+        lambda d: currency(d)["spot_lag"].reverse(),
+        "markets.json: $.currency_conventions[0].spot_lag[1].effective_from: 2001-02-03 is not "
+        "after 2011-02-03",
+    ),
+    "unknown_day_count_in_fixing": (
+        "fixings.json",
+        lambda d: d["fixings"][0].update(day_count="TEST/NONE"),
+        "fixings.json: $.fixings[0].day_count: TEST/NONE is not a day_count id in "
+        "conventions.json",
+    ),
+    "unknown_day_count_in_money_market_basis": (
+        "markets.json",
+        lambda d: currency(d)["money_market_basis"][0].update(day_count="TEST/NONE"),
+        "markets.json: $.currency_conventions[0].money_market_basis[0].day_count: TEST/NONE is "
+        "not a day_count id in conventions.json",
+    ),
+    "unknown_currency": (
+        "markets.json",
+        lambda d: currency(d).update(currency="ZZZ"),
+        "markets.json: $.currency_conventions[0].currency: ZZZ is not in the iso4217 snapshot",
+    ),
+    "unknown_currency_in_verdict": (
+        "markets.json",
+        lambda d: d["verdicts"]["currency_conventions"][0].update(currency="ZZZ"),
+        "markets.json: $.verdicts.currency_conventions[0].currency: ZZZ is not in the iso4217 "
+        "snapshot",
+    ),
+    "expired_mic": (
+        "markets.json",
+        lambda d: cycle(d).update(mic="XOLD"),
+        "markets.json: $.settlement_cycles[0].mic: XOLD is EXPIRED in iso10383, not ACTIVE",
+    ),
+    "unknown_mic": (
+        "markets.json",
+        lambda d: cycle(d).update(mic="XZZZ"),
+        "markets.json: $.settlement_cycles[0].mic: XZZZ is not in the iso10383 snapshot",
+    ),
+    "expired_mic_in_verdict": (
+        "markets.json",
+        lambda d: d["verdicts"]["settlement_cycles"][0].update(mic="XOLD"),
+        "markets.json: $.verdicts.settlement_cycles[0].mic: XOLD is EXPIRED in iso10383, not "
+        "ACTIVE",
+    ),
+    "unknown_fpml_value": (
+        "conventions.json",
+        lambda d: d["records"]["roll"][0]["aliases"].update(fpml=["TEST/A"]),
+        "conventions.json: $.records.roll[0].aliases.fpml[0]: TEST/A is not in "
+        "tools/fpml/roll_convention.json",
+    ),
+    "fpml_value_in_two_records": (
+        "conventions.json",
+        share_fpml_value,
+        "conventions.json: $.records.day_count[1].aliases.fpml[0]: TEST/A already belongs to "
+        "$.records.day_count[0]",
+    ),
+    "in_scheme_without_fpml_value": (
+        "conventions.json",
+        lambda d: d["records"]["stub"][0]["aliases"].update(fpml=[]),
+        "conventions.json: $.records.stub[0].fpml_status: in_scheme needs a value in "
+        "aliases.fpml",
+    ),
+    "not_in_scheme_with_fpml_value": (
+        "conventions.json",
+        lambda d: d["records"]["stub"][0].update(fpml_status="not_in_scheme"),
+        "conventions.json: $.records.stub[0].fpml_status: not_in_scheme needs an empty "
+        "aliases.fpml",
+    ),
+    "fpml_record_and_verdict": (
+        "conventions.json",
+        lambda d: d["verdicts"][0].update(value="TEST/B"),
+        "conventions.json: $.verdicts[0]: fpml value TEST/B also has a record at "
+        "$.records.day_count[0]",
+    ),
+    "quantlib_record_and_verdict": (
+        "conventions.json",
+        quantlib_record_and_verdict,
+        "conventions.json: $.verdicts[1]: quantlib value Invented() also has a record at "
+        "$.records.day_count[0]",
+    ),
+    "unknown_fpml_value_in_verdict": (
+        "conventions.json",
+        lambda d: d["verdicts"][0].update(value="TEST/NONE"),
+        "conventions.json: $.verdicts[0].value: TEST/NONE is not in "
+        "tools/fpml/day_count_fraction.json",
+    ),
+    "settlement_value_and_verdict": (
+        "markets.json",
+        lambda d: d["verdicts"]["settlement_cycles"][0].update(instrument_class="equity"),
+        "markets.json: $.verdicts.settlement_cycles[0]: XAAA equity also has a value at "
+        "$.settlement_cycles[0]",
+    ),
+    "currency_value_and_verdict": (
+        "markets.json",
+        lambda d: d["verdicts"]["currency_conventions"][0].update(currency="AAA"),
+        "markets.json: $.verdicts.currency_conventions[0]: AAA spot_lag also has a value at "
+        "$.currency_conventions[0].spot_lag",
+    ),
+    "exchange_mic_without_alias": (
+        "tools/mic_aliases.json",
+        lambda d: d.clear(),
+        "tools/mic_aliases.json: $: XOLD is EXPIRED in iso10383 and has no entry",
+    ),
+    "exchange_mic_absent_from_iso10383": (
+        "tools/exchange_calendar_snapshot.json",
+        lambda d: d["codes"].append("XZZZ"),
+        "tools/mic_aliases.json: $: XZZZ is absent in iso10383 and has no entry",
+    ),
+    "alias_not_in_exchange_calendar": (
+        "tools/mic_aliases.json",
+        lambda d: d.append(alias("XTWO", "XNEW")),
+        "tools/mic_aliases.json: $[1].exchange_calendar_mic: unused: XTWO is not in the "
+        "exchange-calendar snapshot",
+    ),
+    "alias_for_active_mic": (
+        "tools/mic_aliases.json",
+        lambda d: d.append(alias("XAAA", "XAAA")),
+        "tools/mic_aliases.json: $[1].exchange_calendar_mic: unused: XAAA is ACTIVE in iso10383",
+    ),
+    "alias_to_expired_mic": (
+        "tools/mic_aliases.json",
+        lambda d: d[0].update(iso10383_active_mic="XTWO"),
+        "tools/mic_aliases.json: $[0].iso10383_active_mic: XTWO is EXPIRED in iso10383, not "
+        "ACTIVE",
+    ),
+    "alias_to_unknown_mic": (
+        "tools/mic_aliases.json",
+        lambda d: d[0].update(iso10383_active_mic="XZZZ"),
+        "tools/mic_aliases.json: $[0].iso10383_active_mic: XZZZ is absent in iso10383, not "
+        "ACTIVE",
+    ),
+    "alias_collision": (
+        "tools/mic_aliases.json",
+        lambda d: d[0].update(iso10383_active_mic="XAAA"),
+        "tools/mic_aliases.json: $: XAAA and XOLD both give XAAA",
+    ),
+    "alias_listed_twice": (
+        "tools/mic_aliases.json",
+        lambda d: duplicate(d),
+        "tools/mic_aliases.json: $[1].exchange_calendar_mic: the MIC XOLD is already at "
+        "$[0].exchange_calendar_mic",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", BROKEN)
+def test_broken_rule_is_reported(
+    tree: Path, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    file, change, expected = BROKEN[name]
+    edit(tree, file, change)
+    assert run(tree) == 1
+    assert capsys.readouterr().err.splitlines() == [expected]
+
+
+def test_schema_version_must_agree(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    edit(tree, "fixings.json", lambda d: d["meta"].update(schema_version="1.1.0"))
+    assert run(tree) == 1
+    lines = capsys.readouterr().err.splitlines()
+    assert [line.split(": ")[0] for line in lines] == [
+        "conventions.json",
+        "markets.json",
+        "fixings.json",
+    ]
+    assert all("$.meta.schema_version: differs" in line for line in lines)
+
+
+@pytest.mark.parametrize("change", [lambda d: d[0].pop("reason"), lambda d: d[0].update(reason=" ")])
+def test_incomplete_alias_entry(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Edit
+) -> None:
+    edit(tree, "tools/mic_aliases.json", change)
+    assert run(tree) == 1
+    assert "$[0]: needs exactly the texts" in capsys.readouterr().err
+
+
+def test_every_problem_is_printed(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    for name in ("unknown_currency", "fpml_record_and_verdict", "unknown_day_count_in_fixing"):
+        file, change, _ = BROKEN[name]
+        edit(tree, file, change)
+    assert run(tree) == 1
+    out, err = capsys.readouterr()
+    assert sorted(err.splitlines()) == sorted(
+        BROKEN[name][2]
+        for name in ("unknown_currency", "fpml_record_and_verdict", "unknown_day_count_in_fixing")
+    )
+    assert out == "validate: FAILED (3 problem(s))\n"
+
+
+def test_withdrawn_currency_is_accepted(tree: Path) -> None:
+    edit(tree, "markets.json", lambda d: currency(d).update(currency="CCC"))
+    assert run(tree) == 0
+
+
+def test_float_is_refused(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    path = tree / "markets.json"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace('"cycle_days": 3', '"cycle_days": 0.5'), encoding="utf-8")
+    assert run(tree) == 1
+    assert "markets.json: $: the number 0.5 is not an integer" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "VERSION",
+        "schema.json",
+        "conventions.json",
+        "markets.json",
+        "fixings.json",
+        "tools/iso4217_snapshot.json",
+        "tools/iso10383_snapshot.json",
+        "tools/exchange_calendar_snapshot.json",
+        "tools/mic_aliases.json",
+        *(f"tools/fpml/{name}.json" for name in repo_tree.FPML),
+    ],
+)
+def test_absent_file_cannot_run(
+    tree: Path, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    (tree / name).unlink()
+    assert run(tree) == 2
+    assert f"{name}: $: cannot read the file" in capsys.readouterr().err
+
+
+def test_absent_universe_matters_only_when_a_record_needs_it(tree: Path) -> None:
+    edit(tree, "conventions.json", lambda d: d["records"].update(stub=[]))
+    (tree / "tools/fpml/stub_period_type.json").unlink()
+    assert run(tree) == 0
+
+
+@pytest.mark.parametrize("name", ["markets.json", "tools/iso10383_snapshot.json"])
+def test_bad_json_cannot_run(tree: Path, name: str) -> None:
+    (tree / name).write_text("{", encoding="utf-8")
+    assert run(tree) == 2
+
+
+def test_broken_schema_cannot_run(tree: Path) -> None:
+    edit(tree, "schema.json", lambda d: d["definitions"].pop("fixings_file"))
+    assert run(tree) == 2
+
+
+def test_committed_aliases() -> None:
+    table = read(ROOT / "tools/mic_aliases.json")
+    pairs = {e["exchange_calendar_mic"]: e["iso10383_active_mic"] for e in table}
+    assert pairs == {"XBSP": "BVMF", "XJKT": "XIDX", "XTAD": "XADS"}

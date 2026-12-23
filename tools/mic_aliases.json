@@ -1,0 +1,20 @@
+[
+  {
+    "exchange_calendar_mic": "XBSP",
+    "iso10383_active_mic": "BVMF",
+    "reason": "Same venue under a newer MIC. XBSP expired on 2010-05-24 after the merger that formed BM&FBOVESPA, now B3.",
+    "iso10383_evidence": "iso10383 v1.1.10: XBSP (BOLSA DE VALORES DE SAO PAULO) is EXPIRED, expiration_date 2010-05-24, and its note records the merger of BM&F and Bovespa into BM AND F BOVESPA S.A. BVMF (B3 S.A. - BRASIL BOLSA BALCAO, SAO PAULO) is ACTIVE, creation_date 2010-04-26. Both entries carry the LEI 4GTK5S46E6H318LMDS44."
+  },
+  {
+    "exchange_calendar_mic": "XJKT",
+    "iso10383_active_mic": "XIDX",
+    "reason": "Same venue under a newer MIC. XJKT expired on 2008-04-28 when the Jakarta and Surabaya exchanges merged.",
+    "iso10383_evidence": "iso10383 v1.1.10: XJKT (JAKARTA STOCK EXCHANGE) is EXPIRED, expiration_date 2008-04-28, and its note names XIDX as the MIC to use. XIDX (INDONESIA STOCK EXCHANGE, JAKARTA) is ACTIVE, creation_date 2008-04-28."
+  },
+  {
+    "exchange_calendar_mic": "XTAD",
+    "iso10383_active_mic": "XADS",
+    "reason": "Wrong identifier in exchange-calendar, not a predecessor. XTAD was TAISDAQ in Taipei; exchange-calendar v2.44.0 uses it for the Abu Dhabi Securities Exchange, whose MIC is XADS.",
+    "iso10383_evidence": "iso10383 v1.1.10: XTAD (TAISDAQ, TAIPEI, TW) is EXPIRED, expiration_date 2005-09-26. XADS (ABU DHABI SECURITIES EXCHANGE, ABU DHABI, AE) is ACTIVE, creation_date 2011-06-27."
+  }
+]
