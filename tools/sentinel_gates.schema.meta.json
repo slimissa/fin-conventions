@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "4720fdbdf4982920d2a5cad82a8ecdc34077738561c88faf337ad8aac416e495",
+    "source": "qlf-sentinel",
+    "source_commit": "2e7e54784faf82a0ab85c0fcc4c6fde88c20b2ef",
+    "source_sha256": "4720fdbdf4982920d2a5cad82a8ecdc34077738561c88faf337ad8aac416e495",
+    "source_url": "https://raw.githubusercontent.com/slimissa/qlf-sentinel/2e7e54784faf82a0ab85c0fcc4c6fde88c20b2ef/schema/sentinel_gates.schema.json",
+    "source_version": "0.0.0",
+    "vendored_at": "2026-12-23"
+  }
+}

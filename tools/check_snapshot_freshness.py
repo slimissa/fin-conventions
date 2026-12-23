@@ -5,9 +5,9 @@ Reads meta.review_by from every *.meta.json under tools/, in any subfolder. A fi
 to and including its review_by date.
 
 Exits 1 when a review_by date has passed, is missing or is not a date, and when a vendored
-JSON file (tools/*_snapshot.json, tools/fpml/*.json) has no .meta.json beside it. Exits 2 when
-a meta file is not valid JSON, or when there is no meta file at all: a check that finds nothing
-to check has not run.
+JSON file (tools/*_snapshot.json, tools/*.schema.json, tools/fpml/*.json) has no .meta.json
+beside it. Exits 2 when a meta file is not valid JSON, or when there is no meta file at all: a
+check that finds nothing to check has not run.
 
 Usage:
   python3 tools/check_snapshot_freshness.py
@@ -26,7 +26,7 @@ def vendored_files(root: Path) -> list[Path]:
     tools = root / "tools"
     return sorted(
         path
-        for pattern in ("*_snapshot.json", "fpml/*.json")
+        for pattern in ("*_snapshot.json", "*.schema.json", "fpml/*.json")
         for path in tools.glob(pattern)
         if not path.name.endswith(".meta.json")
     )

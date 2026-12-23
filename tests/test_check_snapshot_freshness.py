@@ -57,7 +57,7 @@ def test_top_level_review_by_does_not_count(tmp_path: Path) -> None:
     assert run(tmp_path, "2026-06-01") == 1
 
 
-@pytest.mark.parametrize("name", ["b_snapshot.json", "fpml/b.json"])
+@pytest.mark.parametrize("name", ["b_snapshot.json", "b.schema.json", "fpml/b.json"])
 def test_vendored_file_without_meta(
     tmp_path: Path, name: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
