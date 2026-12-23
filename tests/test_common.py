@@ -83,6 +83,18 @@ def test_git_failure_cannot_run(tmp_path: Path) -> None:
         run_git(["no-such-command"], tmp_path)
 
 
+def test_git_answers_in_english_on_every_machine(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git = tmp_path / "git"
+    git.write_text('#!/bin/sh\necho "LC_ALL=$LC_ALL" >&2\nexit 1\n', encoding="utf-8")
+    git.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("LC_ALL", "fr_FR.UTF-8")
+    with pytest.raises(CannotRun, match=r"git ls-files -z: \$: LC_ALL=C$"):
+        tracked_files(tmp_path)
+
+
 def test_missing_git_cannot_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PATH", str(tmp_path))
     with pytest.raises(CannotRun, match="git ls-files -z"):
