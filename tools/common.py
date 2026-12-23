@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -110,6 +111,26 @@ def parse_json(raw: bytes, name: str) -> Any:
 def load_json(root: Path, name: str) -> Any:
     """Read a JSON file named relative to the root."""
     return parse_json(read_bytes(root / name, name), name)
+
+
+def run_git(arguments: list[str], root: Path) -> bytes:
+    """The output of one git command. Any failure of git becomes CannotRun."""
+    command = ["git", *arguments]
+    shown = " ".join(command)
+    try:
+        done = subprocess.run(command, cwd=root, capture_output=True, check=True, timeout=60)
+    except subprocess.CalledProcessError as error:
+        lines = error.stderr.decode("utf-8", "replace").strip().splitlines()
+        reason = lines[0] if lines else f"exit code {error.returncode}"
+        raise CannotRun(f"{shown}: $: {reason}") from error
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise CannotRun(f"{shown}: $: {error}") from error
+    return done.stdout
+
+
+def tracked_files(root: Path) -> list[str]:
+    """Every file git tracks under the root, as paths relative to it."""
+    return sorted(run_git(["ls-files", "-z"], root).decode("utf-8").split("\0")[:-1])
 
 
 def generated_json(data: Any) -> bytes:

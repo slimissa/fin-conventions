@@ -16,4 +16,6 @@ gate:
 	$(PYTHON) tools/check_snapshot_freshness.py
 	$(PYTHON) tools/check_recheck_dates.py
 	$(PYTHON) tools/check_coverage.py
+	$(PYTHON) tools/check_mojibake.py
+	$(PYTHON) tools/check_doc_links.py
 	$(PYTHON) -m pytest -q

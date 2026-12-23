@@ -12,8 +12,11 @@ from common import (
     generated_json,
     parse_date,
     parse_json,
+    run_git,
+    tracked_files,
     write_file,
 )
+from repo_tree import track
 
 
 @pytest.mark.parametrize("literal", ["0.5", "1.0", "1e3", "NaN", "Infinity"])
@@ -65,3 +68,22 @@ def test_report_prints_everything_and_picks_the_exit_code(
     out, err = capsys.readouterr()
     assert err.splitlines() == ["a.json: $.x: is wrong", "b.json: $: forbidden", "c.json: $: missing"]
     assert out == "demo: CANNOT RUN (1 blocker(s), 2 problem(s))\n"
+
+
+def test_tracked_files_lists_names_as_they_are(tmp_path: Path) -> None:
+    track(tmp_path, {"b/é name.md": "x\n", "a.txt": "x\n"})
+    (tmp_path / "untracked.txt").write_text("x\n", encoding="utf-8")
+    assert tracked_files(tmp_path) == ["a.txt", "b/é name.md"]
+
+
+def test_git_failure_cannot_run(tmp_path: Path) -> None:
+    with pytest.raises(CannotRun, match=r"git ls-files -z: \$: .*not a git repository"):
+        tracked_files(tmp_path)
+    with pytest.raises(CannotRun, match="git no-such-command"):
+        run_git(["no-such-command"], tmp_path)
+
+
+def test_missing_git_cannot_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(CannotRun, match="git ls-files -z"):
+        tracked_files(tmp_path)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -62,3 +63,15 @@ def alias(source: str, target: str) -> dict[str, str]:
         "reason": "Invented reason.",
         "iso10383_evidence": "Invented evidence.",
     }
+
+
+def track(root: Path, files: dict[str, bytes | str]) -> Path:
+    """Make root a git repository that tracks exactly these files."""
+    subprocess.run(["git", "init", "--quiet", str(root)], check=True)
+    for name, content in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content.encode("utf-8") if isinstance(content, str) else content)
+    if files:
+        subprocess.run(["git", "add", "--", *files], cwd=root, check=True)
+    return root
