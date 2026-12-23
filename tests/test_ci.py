@@ -1,20 +1,32 @@
-"""The workflow and `make gate` run the same checks, and nothing hides an exit code."""
+"""Each check belongs to the right workflow, and nothing hides an exit code."""
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import textwrap
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKFLOW = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+FOLDER = ROOT / ".github/workflows"
 MAKEFILE = (ROOT / "Makefile").read_text(encoding="utf-8")
+WORKFLOWS = {path.name: path.read_text(encoding="utf-8") for path in sorted(FOLDER.iterdir())}
+VALIDATE = WORKFLOWS["validate.yml"]
+SCHEDULED = WORKFLOWS["scheduled-checks.yml"]
+CHECKS, REPORT = SCHEDULED.split("\n  report:\n")
 INSTALL = "python3 -m pip install -r requirements-dev.txt -c constraints.txt"
+EVERY_WORKFLOW = pytest.mark.parametrize("name", WORKFLOWS)
+
+# A sibling's release must not turn a push red, so this one runs on the schedule only.
+SCHEDULE_ONLY = "check_siblings_current.py"
 
 
 def workflow_commands(text: str) -> list[str]:
-    return re.findall(r"^\s+(?:- )?run: (.+)$", text, flags=re.MULTILINE)
+    """The one-line commands."""
+    return re.findall(r"^\s+run: ([^|\n].*)$", text, flags=re.MULTILINE)
 
 
 def make_recipe(text: str, target: str) -> list[str]:
@@ -23,17 +35,44 @@ def make_recipe(text: str, target: str) -> list[str]:
     return [line.strip().replace("$(PYTHON)", "python3") for line in block[1].splitlines()]
 
 
+def report_script() -> str:
+    """The shell script of the report job."""
+    return textwrap.dedent(REPORT.split("        run: |\n")[1])
+
+
+def test_the_workflows() -> None:
+    assert list(WORKFLOWS) == ["scheduled-checks.yml", "validate.yml"]
+
+
 def test_make_gate_runs_what_the_workflow_runs() -> None:
-    install, *checks = workflow_commands(WORKFLOW)
+    install, *checks = workflow_commands(VALIDATE)
     assert install == INSTALL
     assert checks == make_recipe(MAKEFILE, "gate")
 
 
-def test_gate_runs_every_tool() -> None:
-    tools = {path.name for path in (ROOT / "tools").glob("*.py")} - {"common.py"}
+def test_gate_runs_every_tool_but_the_sibling_check() -> None:
+    tools = {path.name for path in (ROOT / "tools").glob("*.py")} - {"common.py", SCHEDULE_ONLY}
     called = re.findall(r"tools/(\w+\.py)", " ".join(make_recipe(MAKEFILE, "gate")))
     assert sorted(called) == sorted(tools)
     assert make_recipe(MAKEFILE, "gate")[-1] == "python3 -m pytest -q"
+    assert SCHEDULE_ONLY not in MAKEFILE + VALIDATE
+
+
+def test_scheduled_workflow_runs_the_checks_that_depend_on_the_day() -> None:
+    assert workflow_commands(CHECKS) == [
+        INSTALL,
+        "python3 tools/check_snapshot_freshness.py",
+        "python3 tools/check_recheck_dates.py",
+        "python3 tools/vendor_snapshots.py --check",
+        f"python3 tools/{SCHEDULE_ONLY}",
+    ]
+
+
+def test_scheduled_checks_all_run_after_a_failure() -> None:
+    steps = re.findall(r"^      - name: .+\n(?:        .+\n?)+", CHECKS, flags=re.MULTILINE)
+    checks = [step for step in steps if "tools/" in step]
+    assert len(checks) == 4
+    assert all("\n        if: ${{ !cancelled() }}\n" in step for step in checks)
 
 
 def test_every_make_target_is_phony_and_points_to_existing_files() -> None:
@@ -44,38 +83,103 @@ def test_every_make_target_is_phony_and_points_to_existing_files() -> None:
         assert (ROOT / path).is_file(), path
 
 
-def test_every_step_is_named() -> None:
-    steps = re.findall(r"^      - (.+)$", WORKFLOW, flags=re.MULTILINE)
+@EVERY_WORKFLOW
+def test_every_step_is_named(name: str) -> None:
+    steps = re.findall(r"^      - (.+)$", WORKFLOWS[name], flags=re.MULTILINE)
     assert steps and all(step.startswith("name: ") for step in steps)
-    actions = re.findall(r"^\s+uses: ", WORKFLOW, flags=re.MULTILINE)
-    assert len(steps) == len(actions) + len(workflow_commands(WORKFLOW))
+    does = re.findall(r"^        (?:uses|run): ", WORKFLOWS[name], flags=re.MULTILINE)
+    assert len(steps) == len(does)
 
 
-def test_actions_are_pinned_by_full_sha() -> None:
-    uses = re.findall(r"uses: (.+)$", WORKFLOW, flags=re.MULTILINE)
+@EVERY_WORKFLOW
+def test_actions_are_pinned_by_full_sha(name: str) -> None:
+    uses = re.findall(r"uses: (.+)$", WORKFLOWS[name], flags=re.MULTILINE)
     assert uses
     for action in uses:
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action), action
 
 
-@pytest.mark.parametrize(
-    "setting",
-    [
-        "permissions:\n  contents: read\n\njobs:",
-        "runs-on: ubuntu-24.04",
-        "timeout-minutes: 15",
-        "persist-credentials: false",
-        'python-version: "3.12"',
-        "on:\n  push:\n  pull_request:\n",
-    ],
-)
-def test_workflow_settings(setting: str) -> None:
-    assert setting in WORKFLOW
+@EVERY_WORKFLOW
+def test_common_settings(name: str) -> None:
+    text = WORKFLOWS[name]
+    assert "\npermissions:\n  contents: read\n\njobs:\n" in text
+    jobs = len(re.findall(r"^  \w+:\n(?=    )", text.split("\njobs:\n")[1], flags=re.MULTILINE))
+    assert text.count("    runs-on: ubuntu-24.04\n") == jobs
+    assert text.count("    timeout-minutes: 15\n") == jobs
+    assert text.count("persist-credentials: false") == text.count("actions/checkout@") == 1
+    assert 'python-version: "3.12"' in text
 
 
-def test_nothing_hides_an_exit_code() -> None:
-    assert "continue-on-error" not in WORKFLOW
-    commands = workflow_commands(WORKFLOW) + make_recipe(MAKEFILE, "gate")
-    for command in commands:
+def test_when_the_workflows_run() -> None:
+    assert "\non:\n  push:\n    branches: [main]\n  pull_request:\n\n" in VALIDATE
+    assert '\non:\n  schedule:\n    - cron: "17 5 * * *"\n  workflow_dispatch:\n\n' in SCHEDULED
+
+
+def test_only_the_report_job_may_write_and_only_issues() -> None:
+    writes = {name: re.findall(r"\S+: write", text) for name, text in WORKFLOWS.items()}
+    assert writes == {"scheduled-checks.yml": ["issues: write"], "validate.yml": []}
+    assert "    permissions:\n      issues: write\n    steps:\n" in REPORT
+
+
+def test_report_runs_only_after_a_scheduled_failure() -> None:
+    assert REPORT.startswith(
+        "    needs: checks\n    if: ${{ failure() && github.event_name == 'schedule' }}\n"
+    )
+    assert "GH_TOKEN: ${{ github.token }}" in REPORT
+    assert "uses:" not in REPORT
+
+
+@EVERY_WORKFLOW
+def test_nothing_hides_an_exit_code(name: str) -> None:
+    text = WORKFLOWS[name]
+    assert "continue-on-error" not in text and "|| true" not in text
+    for command in [*workflow_commands(text), *make_recipe(MAKEFILE, "gate")]:
         assert not re.search(r"[|;&]", command), command
         assert not command.startswith("-"), command
+
+
+def run_report(folder: Path, listing: str) -> tuple[int, list[str]]:
+    """Run the report script with a stand-in for gh, and return its exit code and gh's calls."""
+    log = folder / "calls"
+    stub = folder / "gh"
+    stub.write_text(
+        '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$LOG"\n'
+        f'if [ "$2" = list ]; then {listing}; fi\n',
+        encoding="utf-8",
+    )
+    stub.chmod(0o755)
+    environment = {
+        "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}",
+        "LOG": str(log),
+        "TITLE": "Scheduled checks failing",
+        "RUN_URL": "https://example.org/run/1",
+    }
+    # The options GitHub uses for `shell: bash`.
+    command = ["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", report_script()]
+    done = subprocess.run(command, env=environment, capture_output=True, check=False)
+    return done.returncode, log.read_text(encoding="utf-8").splitlines()
+
+
+def test_report_opens_an_issue_when_none_is_open(tmp_path: Path) -> None:
+    code, calls = run_report(tmp_path, "true")
+    assert code == 0
+    assert calls[1:] == [
+        "issue create --title Scheduled checks failing "
+        "--body The daily checks failed: https://example.org/run/1"
+    ]
+    assert "        shell: bash\n" in REPORT
+    assert "          TITLE: Scheduled checks failing\n" in REPORT
+
+
+def test_report_comments_on_the_open_issue(tmp_path: Path) -> None:
+    code, calls = run_report(tmp_path, "echo 7")
+    assert code == 0
+    assert calls[1:] == [
+        "issue comment 7 --body The daily checks failed again: https://example.org/run/1"
+    ]
+
+
+def test_report_fails_when_the_issues_cannot_be_listed(tmp_path: Path) -> None:
+    code, calls = run_report(tmp_path, "exit 4")
+    assert code == 4
+    assert len(calls) == 1

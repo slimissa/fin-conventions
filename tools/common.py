@@ -117,8 +117,12 @@ def run_git(arguments: list[str], root: Path) -> bytes:
     """The output of one git command. Any failure of git becomes CannotRun."""
     command = ["git", *arguments]
     shown = " ".join(command)
+    # A private or missing remote must fail, not wait for a password.
+    environment = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
-        done = subprocess.run(command, cwd=root, capture_output=True, check=True, timeout=60)
+        done = subprocess.run(
+            command, cwd=root, env=environment, capture_output=True, check=True, timeout=60
+        )
     except subprocess.CalledProcessError as error:
         lines = error.stderr.decode("utf-8", "replace").strip().splitlines()
         reason = lines[0] if lines else f"exit code {error.returncode}"
