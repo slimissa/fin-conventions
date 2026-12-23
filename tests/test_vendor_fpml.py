@@ -9,13 +9,18 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
-from common import sha256
+from common import generated_json, sha256
 from vendor_fpml import UNIVERSES, Source, Universe, main
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "fpml"
 XSD = (FIXTURES / "schema.xsd").read_bytes()
 XML = (FIXTURES / "scheme.xml").read_bytes()
+
+
+def pin(*codes: str) -> str:
+    """The hash of the file that holds these codes."""
+    return sha256(generated_json({"codes": sorted(codes)}))
 
 
 @dataclass
@@ -46,9 +51,16 @@ class Case:
         path = self.root / f"tools/fpml/{name}.json"
         return json.loads(path.read_text(encoding="utf-8"))["codes"]
 
-    def with_type(self, type_name: str, count: int) -> None:
-        self.universes = (*self.universes, replace(self.universes[1], name="extra",
-                                                   type_name=type_name, count=count))
+    def with_type(self, type_name: str, *codes: str) -> None:
+        """Add a universe that expects these codes."""
+        extra = replace(
+            self.universes[1],
+            name="extra",
+            type_name=type_name,
+            count=len(codes),
+            snapshot_sha256=pin(*codes),
+        )
+        self.universes = (*self.universes, extra)
 
 
 MakeCase = Callable[..., Case]
@@ -70,8 +82,9 @@ def make_case(tmp_path: Path) -> MakeCase:
         schema = replace(schema, note="Invented note.")
         uri = "http://example.org/invented-scheme"
         return Case(tmp_path / "repo", schemes_zip, schema_zip, (
-            Universe("scheme", "day_count", scheme, uri, 2, is_scheme=True),
-            Universe("plain", "roll", schema, "PlainEnum", 2),
+            Universe("scheme", "day_count", scheme, uri, 2, pin("TEST/A", "TEST/B"),
+                     is_scheme=True),
+            Universe("plain", "roll", schema, "PlainEnum", 2, pin("Apple", "Pear")),
         ))
 
     return make
@@ -106,7 +119,7 @@ def test_union_and_base_types_are_followed(
     make_case: MakeCase, type_name: str, expected: list[str]
 ) -> None:
     case = make_case()
-    case.with_type(type_name, len(expected))
+    case.with_type(type_name, *expected)
     assert case.write() == 0
     assert case.codes("extra") == expected
 
@@ -125,7 +138,7 @@ def test_unresolvable_type_exits_1_and_writes_nothing(
     make_case: MakeCase, capsys: pytest.CaptureFixture[str], type_name: str, message: str
 ) -> None:
     case = make_case()
-    case.with_type(type_name, 2)
+    case.with_type(type_name, "Apple", "Pear")
     assert case.write() == 1
     assert message in capsys.readouterr().err
     assert case.files() == {}
@@ -133,9 +146,41 @@ def test_unresolvable_type_exits_1_and_writes_nothing(
 
 def test_wrong_count_exits_1(make_case: MakeCase, capsys: pytest.CaptureFixture[str]) -> None:
     case = make_case()
-    case.with_type("UnionEnum", 1)
+    case.with_type("UnionEnum", "Apple")
     assert case.write() == 1
     assert "view/schema.xsd: UnionEnum: has 3 codes, not 1" in capsys.readouterr().err
+
+
+def test_write_refuses_a_list_that_does_not_match_its_pin(
+    make_case: MakeCase, capsys: pytest.CaptureFixture[str]
+) -> None:
+    case = make_case()
+    case.with_type("UnionEnum", "Apple", "Pear", "Plum")
+    assert case.write() == 1
+    new, old = pin("Apple", "Pear", "Quince"), pin("Apple", "Pear", "Plum")
+    assert capsys.readouterr().err.splitlines() == [
+        f"view/schema.xsd: UnionEnum: SHA-256 is {new}, but tools/vendor_fpml.py pins {old}"
+    ]
+    assert case.files() == {}
+
+
+def test_code_and_meta_hash_changed_together(
+    make_case: MakeCase, capsys: pytest.CaptureFixture[str]
+) -> None:
+    case = make_case()
+    assert case.write() == 0
+    path = case.root / "tools/fpml/plain.json"
+    meta = case.root / "tools/fpml/plain.meta.json"
+    old, forged = path.read_bytes(), generated_json({"codes": ["Apple", "Plum"]})
+    path.write_bytes(forged)
+    text = meta.read_text(encoding="utf-8")
+    meta.write_text(text.replace(sha256(old), sha256(forged)), encoding="utf-8")
+    capsys.readouterr()
+    assert case.check() == 1
+    assert capsys.readouterr().err.splitlines() == [
+        f"tools/fpml/plain.json: $: SHA-256 is {sha256(forged)}, "
+        f"but tools/vendor_fpml.py pins {sha256(old)}"
+    ]
 
 
 @pytest.mark.parametrize("which", ["schemes_zip", "schema_zip"])

@@ -7,10 +7,13 @@ files or their descriptions. This tool reads local files and never uses the netw
 
   --write --schemes-zip <path> --schema-zip <path> --date YYYY-MM-DD
            verify both archives and both members against the pinned hashes, read the members in
-           memory, and write the files
+           memory, and write the files; writes nothing when a list does not match its pin
   --check  works without the archives: the files are exactly those declared, each code list has
-           the expected number of sorted, unique codes, and each meta file is exactly what
-           --write gives for that code list
+           the expected number of sorted, unique codes and the pinned hash, and each meta file is
+           exactly what --write gives for that code list
+
+UNIVERSES pins the SHA-256 of every code list. After a real update, --write prints the new hash
+and stops: put it in UNIVERSES and run --write again, so the change shows in this file.
 
 Exits 1 on a wrong hash, a wrong count, a type that is missing or cannot be resolved, and a
 missing, undeclared or changed file. Exits 2 when an archive, a member or a JSON file cannot
@@ -74,13 +77,18 @@ class Source:
 
 @dataclass(frozen=True)
 class Universe:
-    """One code list. type_name is an XSD simple type, or a scheme's canonical URI."""
+    """One code list. type_name is an XSD simple type, or a scheme's canonical URI.
+
+    snapshot_sha256 pins the generated file, so that nobody can change a code and the hash in
+    its meta file together without also changing this table.
+    """
 
     name: str
     concept: str
     source: Source
     type_name: str
     count: int
+    snapshot_sha256: str
     is_scheme: bool = False
 
     @property
@@ -122,13 +130,49 @@ UNIVERSES = (
         SCHEMES,
         "http://www.fpml.org/coding-scheme/day-count-fraction",
         13,
+        "bd5adba641f785d255ecff73cd3c09729e73d6d00453e8cc9fdd84820a894020",
         is_scheme=True,
     ),
-    Universe("business_day_convention", "business_day", SCHEMA, "BusinessDayConventionEnum", 8),
-    Universe("roll_convention", "roll", SCHEMA, "RollConventionEnum", 46),
-    Universe("compounding_method", "compounding", SCHEMA, "CompoundingMethodEnum", 4),
-    Universe("stub_period_type", "stub", SCHEMA, "StubPeriodTypeEnum", 4),
-    Universe("period", "frequency", SCHEMA, "PeriodExtendedEnum", 5),
+    Universe(
+        "business_day_convention",
+        "business_day",
+        SCHEMA,
+        "BusinessDayConventionEnum",
+        8,
+        "1ef0f3f58c6fa931b16ec05c834a5890696e66c08a41894853b0a81fa3c8dffa",
+    ),
+    Universe(
+        "roll_convention",
+        "roll",
+        SCHEMA,
+        "RollConventionEnum",
+        46,
+        "3a2847c0784448f198caf22e96dac30295f2891558a0ba33fef1b7299f07c1b4",
+    ),
+    Universe(
+        "compounding_method",
+        "compounding",
+        SCHEMA,
+        "CompoundingMethodEnum",
+        4,
+        "fbcb54df01f8acebe62554e560ec2425818b1fd31bd71cb447abe6c31b1d964f",
+    ),
+    Universe(
+        "stub_period_type",
+        "stub",
+        SCHEMA,
+        "StubPeriodTypeEnum",
+        4,
+        "0eb4c482f8bc23970f8429ed5836019ab2f89724ea4bce0e347462fa4240869e",
+    ),
+    Universe(
+        "period",
+        "frequency",
+        SCHEMA,
+        "PeriodExtendedEnum",
+        5,
+        "43044dce83eeb57f504a8932ce1ec78ef8b5216a224c11ea37e1bc886f6f7aa0",
+    ),
 )
 
 
@@ -231,6 +275,14 @@ def list_problems(codes: Any, universe: Universe) -> list[str]:
     return problems
 
 
+def pin_problems(snapshot: bytes, universe: Universe) -> list[str]:
+    """Whether the generated file is the one that UNIVERSES pins."""
+    actual = sha256(snapshot)
+    if actual == universe.snapshot_sha256:
+        return []
+    return [f"SHA-256 is {actual}, but tools/vendor_fpml.py pins {universe.snapshot_sha256}"]
+
+
 def meta_file(universe: Universe, snapshot: bytes, vendored_at: str) -> bytes:
     source = universe.source
     meta = {
@@ -302,9 +354,12 @@ def write(args: Any, universes: tuple[Universe, ...], report: Report) -> None:
                 except ExtractionProblem as error:
                     report.problem(source.member, universe.type_name, str(error))
                     continue
-                for problem in list_problems(codes, universe):
-                    report.problem(source.member, universe.type_name, problem)
                 snapshot = generated_json({"codes": codes})
+                for problem in [
+                    *list_problems(codes, universe),
+                    *pin_problems(snapshot, universe),
+                ]:
+                    report.problem(source.member, universe.type_name, problem)
                 files[universe.file] = snapshot
                 files[universe.meta] = meta_file(universe, snapshot, args.date)
     if not report.problems and not report.blockers:
@@ -337,6 +392,8 @@ def check(root: Path, universes: tuple[Universe, ...], report: Report) -> None:
             report.problem(universe.file, "$.codes", problem)
         if not problems and snapshot != generated_json({"codes": codes}):
             report.problem(universe.file, "$", "is not in the generated layout")
+        for problem in pin_problems(snapshot, universe):
+            report.problem(universe.file, "$", problem)
         meta = document.get("meta") if isinstance(document, dict) else None
         meta = meta if isinstance(meta, dict) else {}
         if meta.get("snapshot_sha256") != sha256(snapshot):
