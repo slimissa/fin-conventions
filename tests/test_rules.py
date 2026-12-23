@@ -58,7 +58,7 @@ def test_every_rule_names_a_place_that_exists_or_says_why_not() -> None:
         for place in places:
             assert (ROOT / place).exists(), f"{rule}: {place}"
         if where.startswith("Not applicable"):
-            assert re.search(r"\bphase F\d", where) or "release script" in where, rule
+            assert re.search(r"\bphase F\d", where), rule
 
 
 def test_no_heredoc() -> None:

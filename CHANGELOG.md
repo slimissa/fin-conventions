@@ -16,5 +16,6 @@ The foundation of the registry. It holds no conventions yet: the data files are 
 - `tools/check_coverage.py`, which counts what is recorded, ruled out or missing for every concept.
 - `registry_release.schema.json`, which describes the manifest of a release: every file with its size and SHA-256, and where each vendored list comes from.
 - `tools/check_release.py`, which holds the version, this changelog and the files to each other.
+- `scripts/release.sh`, which tags a version only when every check passed and CI succeeded for that exact commit. Each release has a verification report in `docs/`.
 - A daily workflow that reports an overdue review, a missed recheck date, or a sibling registry whose codes have changed.
 - `NOTICE`, with the terms of the FpML code lists.

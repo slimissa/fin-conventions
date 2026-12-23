@@ -18,6 +18,8 @@ WRITE = ["--write", "--version", VERSION, "--date", "2026-01-02"]
 @pytest.fixture
 def tree(tmp_path: Path) -> Path:
     root = copy_repository(tmp_path / "repo")
+    # After the first release the repository has a manifest of its own.
+    (root / MANIFEST).unlink(missing_ok=True)
     (root / "VERSION").write_text(f"{VERSION}\n", encoding="utf-8")
     return root
 

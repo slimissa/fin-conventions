@@ -54,3 +54,26 @@ For the FpML lists, download the archives first: the coding schemes are public, 
 `tools/sentinel_gates.schema.json` has no tool. Copy the file from qlf-sentinel at the new commit, then update its `.meta.json` and the hash in `tests/test_sentinel.py`.
 
 A review date that has passed fails CI even when nothing else changed. Refresh the list, or run the same command again to confirm it.
+
+## Release
+
+Only the maintainer releases.
+
+1. Describe the release under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md), without a version or a date.
+2. Add a list for the new version to `tools/release_claims.json`: one claim for each statement in the changelog that a file can prove.
+3. Commit, push, and wait for CI.
+4. Try it. This changes nothing here or on GitHub:
+
+   ```bash
+   DRY_RUN=1 scripts/release.sh X.Y.Z
+   ```
+
+5. Release:
+
+   ```bash
+   scripts/release.sh X.Y.Z
+   ```
+
+6. Run the `gh release create` command it prints.
+
+The script needs a clean `main` that equals `origin/main`, and `gh` signed in. It creates the tag last, only when CI succeeded for the release commit. If CI fails, push a fix and run the same command again: it resumes. A pushed tag is never moved ([E8](docs/rules.md)): a mistake in a release is corrected by the next one.

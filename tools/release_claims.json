@@ -133,6 +133,14 @@
       "contains": "tools/check_siblings_current.py"
     },
     {
+      "file": "scripts/release.sh",
+      "contains": "release_steps.py ci --commit"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "-verification.md"
+    },
+    {
       "file": "NOTICE",
       "contains": "The FpML Specifications of this document are subject to the FpML Public"
     }
