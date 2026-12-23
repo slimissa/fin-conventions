@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "archive_sha256": "e04313f812a506b7472382194312e13425d056b1d6f2d872185d79f21ca35277",
+    "licence": "FpML Public License 3.0",
+    "licensor": "International Swaps and Derivatives Association, Inc.",
+    "publication_date": "2026-10-20",
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "43044dce83eeb57f504a8932ce1ec78ef8b5216a224c11ea37e1bc886f6f7aa0",
+    "source": "FpML",
+    "source_file": "pretrade/fpml-main-5-14.xsd",
+    "source_note": "Pretrade view, downloaded from ISDA by the maintainer after sign-in on 2026-12-23. Definitions identical to the confirmation view in rosetta-models/rune-fpml at commit ae150e007f4b2533395d50be1e5bbffcd9a6e7bf.",
+    "source_sha256": "fad30ba90915833ae3dbdf9e9f8d3471ddb5fff23283790d92d5270afa3a1e0a",
+    "source_url": "https://www.fpml.org/spec/fpml-5-14-5-rec-1/",
+    "source_version": "5.14.5",
+    "source_version_label": "5.14 REC build 5",
+    "type_name": "PeriodExtendedEnum",
+    "vendored_at": "2026-12-23"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "archive_sha256": "deed896957431b6b6bcb43877a395c5ebac70eb37791cb59b56c8072c3a5488b",
+    "canonical_uri": "http://www.fpml.org/coding-scheme/day-count-fraction",
+    "licence": "FpML Public License 3.0",
+    "licensor": "International Swaps and Derivatives Association, Inc.",
+    "publication_date": "2021-06-25",
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "bd5adba641f785d255ecff73cd3c09729e73d6d00453e8cc9fdd84820a894020",
+    "source": "FpML",
+    "source_file": "codelist/day-count-fraction-2-3.xml",
+    "source_sha256": "1f9fe6d23262c1ffff5d6f82a241009fb8c42c029ab19328a0576bd1245aadd3",
+    "source_url": "https://www.fpml.org/spec/coding-scheme/codelist.zip",
+    "source_version": "2.3.0",
+    "source_version_label": "2-3",
+    "vendored_at": "2026-12-23"
+  }
+}

@@ -1,0 +1,13 @@
+fin-conventions
+
+The code lists in tools/fpml/ come from the FpML specifications: the day-count
+fraction coding scheme, version 2-3, and the schema of the FpML 5.14
+Recommendation, build 5. Only the codes are included, not the descriptions.
+
+The FpML specifications are subject to the FpML Public License 3.0:
+https://www.fpml.org/the_standard/fpml-public-license/
+
+Their licensor is the International Swaps and Derivatives Association, Inc.
+(ISDA). They are provided as is, without warranty of any kind.
+
+This project is not affiliated with ISDA or endorsed by it.

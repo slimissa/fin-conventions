@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://example.org/invented" xmlns:other="http://example.org/other" targetNamespace="http://example.org/invented">
+  <xsd:simpleType name="PlainEnum">
+    <xsd:annotation>
+      <xsd:documentation>Invented values. This text must never reach a vendored file.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:restriction base="xsd:token">
+      <xsd:enumeration value="Pear"/>
+      <xsd:enumeration value="Apple"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="UnionEnum">
+    <xsd:union memberTypes="PlainEnum">
+      <xsd:simpleType>
+        <xsd:restriction base="xsd:token">
+          <xsd:enumeration value="Quince"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:union>
+  </xsd:simpleType>
+  <xsd:simpleType name="NestedUnionEnum">
+    <xsd:union memberTypes="UnionEnum PlainEnum">
+      <xsd:simpleType>
+        <xsd:restriction base="xsd:token">
+          <xsd:enumeration value="Medlar"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:union>
+  </xsd:simpleType>
+  <xsd:simpleType name="AliasEnum">
+    <xsd:restriction base="PlainEnum"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="UndefinedMemberEnum">
+    <xsd:union memberTypes="PlainEnum AbsentEnum"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="ForeignMemberEnum">
+    <xsd:union memberTypes="PlainEnum other:PlainEnum"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="OpenMemberEnum">
+    <xsd:union memberTypes="PlainEnum xsd:token"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="CircularEnum">
+    <xsd:union memberTypes="PlainEnum CircularEnum"/>
+  </xsd:simpleType>
+</xsd:schema>

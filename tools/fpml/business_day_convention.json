@@ -1,0 +1,12 @@
+{
+  "codes": [
+    "FOLLOWING",
+    "FRN",
+    "MODFOLLOWING",
+    "MODPRECEDING",
+    "NEAREST",
+    "NONE",
+    "NotApplicable",
+    "PRECEDING"
+  ]
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gcl:CodeList xmlns:gcl="http://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation">
+  <Annotation>
+    <Description>
+      <doc:definition>Invented values. This text must never reach a vendored file.</doc:definition>
+      <doc:publicationDate>2001-02-03</doc:publicationDate>
+    </Description>
+  </Annotation>
+  <Identification>
+    <Version>1-0</Version>
+    <CanonicalUri>http://example.org/invented-scheme</CanonicalUri>
+  </Identification>
+  <ColumnSet>
+    <Column Id="Code" Use="required"/>
+    <Column Id="Description" Use="optional"/>
+  </ColumnSet>
+  <SimpleCodeList>
+    <Row>
+      <Value><SimpleValue>TEST/B</SimpleValue></Value>
+      <Value><SimpleValue>An invented description.</SimpleValue></Value>
+    </Row>
+    <Row>
+      <Value><SimpleValue>TEST/A</SimpleValue></Value>
+      <Value><SimpleValue>Another invented description.</SimpleValue></Value>
+    </Row>
+  </SimpleCodeList>
+</gcl:CodeList>
