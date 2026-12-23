@@ -14,5 +14,6 @@ gate:
 	$(PYTHON) tools/vendor_snapshots.py --check
 	$(PYTHON) tools/vendor_fpml.py --check
 	$(PYTHON) tools/check_snapshot_freshness.py
+	$(PYTHON) tools/check_recheck_dates.py
 	$(PYTHON) tools/check_coverage.py
 	$(PYTHON) -m pytest -q

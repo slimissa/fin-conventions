@@ -26,6 +26,8 @@ CANNOT_RUN = 2
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
+LAYER_FILES = ("conventions.json", "markets.json", "fixings.json")
+
 
 class CannotRun(Exception):
     """The check could not run. Reported with exit code 2."""

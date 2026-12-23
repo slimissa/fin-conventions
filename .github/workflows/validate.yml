@@ -37,6 +37,9 @@ jobs:
       - name: Check that no vendored file is due for review
         run: python3 tools/check_snapshot_freshness.py
 
+      - name: Check that no recheck date has passed
+        run: python3 tools/check_recheck_dates.py
+
       - name: Measure coverage
         run: python3 tools/check_coverage.py
 
