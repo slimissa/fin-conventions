@@ -1,0 +1,410 @@
+{
+  "meta": {
+    "version": "0.0.0",
+    "schema_version": "1.0.0",
+    "updated": "2026-01-02",
+    "description": "Invented data for tests.",
+    "project": "https://example.org/project",
+    "license": "Apache-2.0"
+  },
+  "records": {
+    "day_count": [
+      {
+        "id": "TEST/THIRTY",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TEST/A",
+            "TEST/B"
+          ],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "thirty_360",
+          "d1_rules": [
+            "d1_31_to_30"
+          ],
+          "d2_rules": [
+            "d2_31_to_30"
+          ]
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [
+          "termination_date"
+        ],
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      },
+      {
+        "id": "TEST/SPLIT",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "split_by_calendar_year"
+        },
+        "needs": [],
+        "source": {
+          "document": "Invented Public Guide",
+          "version": null,
+          "section": null,
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "issuer_document"
+          ],
+          "last_checked": "2026-01-02"
+        },
+        "note": "Invented record."
+      }
+    ],
+    "business_day": [
+      {
+        "id": "TEST_FORWARD",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TEST_FORWARD"
+          ],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "following",
+          "stay_in_month": true
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      }
+    ],
+    "roll": [
+      {
+        "id": "TEST_DAY",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TEST_DAY"
+          ],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 7
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      },
+      {
+        "id": "TEST_WEEKDAY",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "monday"
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      },
+      {
+        "id": "TEST_NTH",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "rule": {
+          "kind": "nth_weekday_of_month",
+          "weekday": "friday",
+          "nth": 2,
+          "months": [
+            1,
+            7
+          ],
+          "business_day_offset": -1
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      }
+    ],
+    "frequency": [
+      {
+        "id": "TEST_7W",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TEST_W"
+          ],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "period": {
+          "multiplier": 7,
+          "unit": "week"
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      }
+    ],
+    "stub": [
+      {
+        "id": "TEST_STUB",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TEST_STUB"
+          ],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "stub_period": {
+          "position": "initial",
+          "length": "short"
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      }
+    ],
+    "compounding": [
+      {
+        "id": "TEST_COMPOUND",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TEST_COMPOUND"
+          ],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "method": {
+          "kind": "straight"
+        },
+        "source": {
+          "document": "Invented Definitions",
+          "version": "1999",
+          "section": "1.2(a)",
+          "licensed": true
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "Invented Library 1.0",
+          "last_checked": "2026-01-02",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2020-12-31",
+              "source": "Invented grid"
+            }
+          ]
+        },
+        "note": "Invented record."
+      }
+    ]
+  },
+  "verdicts": [
+    {
+      "concept": "day_count",
+      "universe": "fpml",
+      "value": "TEST/Z",
+      "verdict": "not_a_value",
+      "reason": "Invented reason."
+    }
+  ]
+}

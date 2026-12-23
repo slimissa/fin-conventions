@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "version": "0.0.0",
+    "schema_version": "1.0.0",
+    "updated": "2026-01-02",
+    "description": "Invented data for tests.",
+    "project": "https://example.org/project",
+    "license": "Apache-2.0"
+  },
+  "verdicts": [
+    {
+      "concept": "day_count",
+      "universe": "fpml",
+      "value": "TEST/Z",
+      "verdict": "out_of_scope",
+      "reason": "Invented reason."
+    }
+  ]
+}

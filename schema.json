@@ -1,0 +1,1544 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/slimissa/fin-conventions/schema/1.0.0",
+  "title": "fin-conventions data schema",
+  "description": "Schema 1.0.0 for the three data files. Each file has its own definition: conventions_file (Layer A), markets_file (Layer B) and fixings_file (Layer C). validate.py checks each file against its own definition, so that an error names the exact field; the oneOf at the root serves editors and other tools. The rules a schema cannot express, such as unique ids and increasing dates, are in tools/validate.py.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/conventions_file"
+    },
+    {
+      "$ref": "#/definitions/markets_file"
+    },
+    {
+      "$ref": "#/definitions/fixings_file"
+    }
+  ],
+  "definitions": {
+    "text": {
+      "description": "A non-empty string.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "semver": {
+      "description": "MAJOR.MINOR.PATCH.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "date": {
+      "description": "A calendar date, YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date"
+    },
+    "url": {
+      "description": "An https URL.",
+      "type": "string",
+      "pattern": "^https://\\S+$"
+    },
+    "currency_code": {
+      "description": "An ISO 4217 alphabetic code. validate.py checks it against the iso4217 snapshot.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "mic": {
+      "description": "An ISO 10383 MIC. validate.py checks that it is ACTIVE in the iso10383 snapshot (D11).",
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4}$"
+    },
+    "concept": {
+      "description": "The Layer A concepts.",
+      "type": "string",
+      "enum": [
+        "day_count",
+        "business_day",
+        "roll",
+        "frequency",
+        "stub",
+        "compounding"
+      ]
+    },
+    "instrument_class": {
+      "description": "The instrument classes a settlement cycle is stated for. The coverage universe for settlement cycles is every MIC times every value here.",
+      "type": "string",
+      "enum": [
+        "equity",
+        "etf",
+        "corporate_bond",
+        "government_bond"
+      ]
+    },
+    "status": {
+      "description": "How sure a dated value is. confirmed: the issuer's own document states it and it is in force or adopted. unconfirmed: the issuer's document has not been read, or does not settle the point. predicted: announced or expected, not yet adopted. unconfirmed and predicted require recheck_date.",
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "unconfirmed",
+        "predicted"
+      ]
+    },
+    "weekday": {
+      "description": "A day of the week.",
+      "type": "string",
+      "enum": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ]
+    },
+    "meta": {
+      "description": "File metadata, the same shape in all three data files.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "schema_version",
+        "updated",
+        "description",
+        "project",
+        "license"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/definitions/semver"
+        },
+        "schema_version": {
+          "$ref": "#/definitions/semver"
+        },
+        "updated": {
+          "$ref": "#/definitions/date"
+        },
+        "description": {
+          "$ref": "#/definitions/text"
+        },
+        "project": {
+          "$ref": "#/definitions/url"
+        },
+        "license": {
+          "const": "Apache-2.0"
+        }
+      }
+    },
+    "verification_coverage": {
+      "description": "A date range over which the record was checked, and the source it was checked against.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "source"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/definitions/date"
+        },
+        "to": {
+          "$ref": "#/definitions/date"
+        },
+        "source": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "verification": {
+      "description": "How a record was verified. Required on every record in all three layers. class says how strong the check is, and basis says what it rests on. QuantLib is an oracle for formulas and never a source for market facts, so quantlib_oracle belongs in Layer A only. reference names what the record was compared with: the library and its version, or the citation of the worked example.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "basis",
+        "last_checked"
+      ],
+      "properties": {
+        "class": {
+          "description": "source_verified: read in the defining or issuing document itself. example_verified: reproduces a published worked example. reference_compared: compared with an independent implementation. single_source: rests on one document that nothing else confirms.",
+          "type": "string",
+          "enum": [
+            "source_verified",
+            "example_verified",
+            "reference_compared",
+            "single_source"
+          ]
+        },
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "description": "defining_document: the text that defines the convention, for example a version of the ISDA Definitions. issuer_document: a document from the regulator, CSD, central bank or benchmark administrator. published_example: a worked example an authority publishes. quantlib_oracle: the pinned QuantLib release.",
+            "type": "string",
+            "enum": [
+              "defining_document",
+              "issuer_document",
+              "published_example",
+              "quantlib_oracle"
+            ]
+          }
+        },
+        "reference": {
+          "$ref": "#/definitions/text"
+        },
+        "last_checked": {
+          "$ref": "#/definitions/date"
+        },
+        "coverage": {
+          "description": "Optional. The ranges checked, when the check covers only part of the domain.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/verification_coverage"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "class"
+            ],
+            "properties": {
+              "class": {
+                "enum": [
+                  "example_verified",
+                  "reference_compared"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reference"
+            ]
+          }
+        }
+      ]
+    },
+    "defining_source": {
+      "description": "The document that defines a Layer A convention. Cite document, version and section, never the text (D7). version and section may be null only for a document that has none, and never when the document is licensed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "version",
+        "section",
+        "licensed"
+      ],
+      "properties": {
+        "document": {
+          "$ref": "#/definitions/text"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "licensed": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "licensed"
+            ],
+            "properties": {
+              "licensed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "section": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "issuer_source": {
+      "description": "The issuer's own public document behind a dated market value.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer",
+        "document",
+        "url"
+      ],
+      "properties": {
+        "issuer": {
+          "$ref": "#/definitions/text"
+        },
+        "document": {
+          "$ref": "#/definitions/text"
+        },
+        "url": {
+          "$ref": "#/definitions/url"
+        },
+        "published": {
+          "$ref": "#/definitions/date"
+        }
+      }
+    },
+    "aliases": {
+      "description": "Other names for the convention, each a list. fpml holds FpML codes; one record may cover several. quantlib holds QuantLib names. document holds the names the defining document uses.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantlib",
+        "fpml",
+        "document"
+      ],
+      "properties": {
+        "quantlib": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/text"
+          }
+        },
+        "fpml": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/text"
+          }
+        },
+        "document": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/text"
+          }
+        }
+      }
+    },
+    "fpml_status": {
+      "description": "in_scheme: FpML has at least one code for the convention, listed in aliases.fpml. not_in_scheme: FpML has none. For concepts whose codes come from an XSD enumeration, in scheme means in that enumeration.",
+      "type": "string",
+      "enum": [
+        "in_scheme",
+        "not_in_scheme"
+      ]
+    },
+    "d1_rule": {
+      "description": "Adjustments to the first day of a 30/360 period.",
+      "type": "string",
+      "enum": [
+        "d1_31_to_30",
+        "d1_eom_feb_to_30"
+      ]
+    },
+    "d2_rule": {
+      "description": "Adjustments to the last day of a 30/360 period.",
+      "type": "string",
+      "enum": [
+        "d2_31_to_30",
+        "d2_31_to_30_if_d1_30_or_31",
+        "d2_31_to_next_month_1",
+        "d2_eom_feb_to_30_if_d1_eom_feb",
+        "d2_eom_feb_to_30_unless_termination"
+      ]
+    },
+    "numerator": {
+      "description": "How the days are counted. d1_rules and d2_rules apply in the order listed, and only thirty_360 uses them; every other kind has two empty lists.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "d1_rules",
+        "d2_rules"
+      ],
+      "properties": {
+        "kind": {
+          "description": "actual_days: calendar days. actual_days_excluding_feb_29: calendar days, leaving out each 29 February. business_days: business days in a calendar. unit: always 1. thirty_360: 30-day months, after the d1 and d2 rules.",
+          "type": "string",
+          "enum": [
+            "actual_days",
+            "actual_days_excluding_feb_29",
+            "business_days",
+            "unit",
+            "thirty_360"
+          ]
+        },
+        "d1_rules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/d1_rule"
+          }
+        },
+        "d2_rules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/d2_rule"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "actual_days",
+                  "actual_days_excluding_feb_29",
+                  "business_days",
+                  "unit"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "d1_rules": {
+                "maxItems": 0
+              },
+              "d2_rules": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "denominator": {
+      "description": "What the day count is divided by. Only fixed has days.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "description": "fixed: the number in days. split_by_calendar_year: the period is split at year ends and each part is divided by the length of its year. leap_day_dependent: 365 or 366, depending on a leap day. whole_years_then_remainder: whole years are counted first, then the remainder. period_length_times_frequency: days in the regular period times periods per year. unit: always 1.",
+          "type": "string",
+          "enum": [
+            "fixed",
+            "split_by_calendar_year",
+            "leap_day_dependent",
+            "whole_years_then_remainder",
+            "period_length_times_frequency",
+            "unit"
+          ]
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "fixed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "split_by_calendar_year",
+                  "leap_day_dependent",
+                  "whole_years_then_remainder",
+                  "period_length_times_frequency",
+                  "unit"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "days": false
+            }
+          }
+        }
+      ]
+    },
+    "need": {
+      "description": "An input a day count needs beyond the two dates.",
+      "type": "string",
+      "enum": [
+        "termination_date",
+        "schedule",
+        "frequency",
+        "business_calendar"
+      ]
+    },
+    "business_day_adjustment": {
+      "description": "How a date on a non-business day moves. stay_in_month: the move reverses rather than leave the calendar month.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "stay_in_month"
+      ],
+      "properties": {
+        "direction": {
+          "description": "Where the date moves.",
+          "type": "string",
+          "enum": [
+            "none",
+            "following",
+            "preceding",
+            "nearest"
+          ]
+        },
+        "stay_in_month": {
+          "type": "boolean"
+        }
+      }
+    },
+    "roll_rule": {
+      "description": "Which day a schedule rolls on. months limits the rule to some months (1 to 12). business_day_offset moves the result by business days.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "description": "none: no roll. end_of_month: the last day. day_of_month: a fixed day number. weekday: a day of the week. nth_weekday_of_month: for example the third Wednesday.",
+          "type": "string",
+          "enum": [
+            "none",
+            "end_of_month",
+            "day_of_month",
+            "weekday",
+            "nth_weekday_of_month"
+          ]
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "weekday": {
+          "$ref": "#/definitions/weekday"
+        },
+        "nth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "months": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "business_day_offset": {
+          "type": "integer"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "day_of_month"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "day"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "weekday"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "weekday"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "nth_weekday_of_month"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "nth",
+              "weekday"
+            ]
+          }
+        }
+      ]
+    },
+    "period": {
+      "description": "A period length: multiplier times unit. term is the whole life of the trade.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "multiplier",
+        "unit"
+      ],
+      "properties": {
+        "multiplier": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "description": "The unit of the period.",
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "year",
+            "term"
+          ]
+        }
+      }
+    },
+    "stub_period": {
+      "description": "An irregular period: where it sits in the schedule, and whether it is shorter or longer than a regular one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "length"
+      ],
+      "properties": {
+        "position": {
+          "description": "Which end of the schedule.",
+          "type": "string",
+          "enum": [
+            "initial",
+            "final"
+          ]
+        },
+        "length": {
+          "description": "Relative to a regular period.",
+          "type": "string",
+          "enum": [
+            "short",
+            "long"
+          ]
+        }
+      }
+    },
+    "compounding_method": {
+      "description": "How interest compounds within a payment period, and how a spread takes part in it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "description": "none: no compounding. straight: rate and spread both compound. flat: the spread applies to the notional and compounded amounts earn the rate without it. spread_exclusive: the rate compounds and the spread is added at the end.",
+          "type": "string",
+          "enum": [
+            "none",
+            "straight",
+            "flat",
+            "spread_exclusive"
+          ]
+        }
+      }
+    },
+    "day_count_record": {
+      "description": "A day-count convention.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "aliases",
+        "fpml_status",
+        "numerator",
+        "denominator",
+        "needs",
+        "source",
+        "verification",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "family": {
+          "$ref": "#/definitions/text"
+        },
+        "aliases": {
+          "$ref": "#/definitions/aliases"
+        },
+        "fpml_status": {
+          "$ref": "#/definitions/fpml_status"
+        },
+        "numerator": {
+          "$ref": "#/definitions/numerator"
+        },
+        "denominator": {
+          "$ref": "#/definitions/denominator"
+        },
+        "needs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/need"
+          }
+        },
+        "source": {
+          "$ref": "#/definitions/defining_source"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "business_day_record": {
+      "description": "A business-day convention.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "aliases",
+        "fpml_status",
+        "adjustment",
+        "source",
+        "verification",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "family": {
+          "$ref": "#/definitions/text"
+        },
+        "aliases": {
+          "$ref": "#/definitions/aliases"
+        },
+        "fpml_status": {
+          "$ref": "#/definitions/fpml_status"
+        },
+        "adjustment": {
+          "$ref": "#/definitions/business_day_adjustment"
+        },
+        "source": {
+          "$ref": "#/definitions/defining_source"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "roll_record": {
+      "description": "A roll convention.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "aliases",
+        "fpml_status",
+        "rule",
+        "source",
+        "verification",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "family": {
+          "$ref": "#/definitions/text"
+        },
+        "aliases": {
+          "$ref": "#/definitions/aliases"
+        },
+        "fpml_status": {
+          "$ref": "#/definitions/fpml_status"
+        },
+        "rule": {
+          "$ref": "#/definitions/roll_rule"
+        },
+        "source": {
+          "$ref": "#/definitions/defining_source"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "frequency_record": {
+      "description": "A frequency convention.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "aliases",
+        "fpml_status",
+        "period",
+        "source",
+        "verification",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "family": {
+          "$ref": "#/definitions/text"
+        },
+        "aliases": {
+          "$ref": "#/definitions/aliases"
+        },
+        "fpml_status": {
+          "$ref": "#/definitions/fpml_status"
+        },
+        "period": {
+          "$ref": "#/definitions/period"
+        },
+        "source": {
+          "$ref": "#/definitions/defining_source"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "stub_record": {
+      "description": "A stub convention.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "aliases",
+        "fpml_status",
+        "stub_period",
+        "source",
+        "verification",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "family": {
+          "$ref": "#/definitions/text"
+        },
+        "aliases": {
+          "$ref": "#/definitions/aliases"
+        },
+        "fpml_status": {
+          "$ref": "#/definitions/fpml_status"
+        },
+        "stub_period": {
+          "$ref": "#/definitions/stub_period"
+        },
+        "source": {
+          "$ref": "#/definitions/defining_source"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "compounding_record": {
+      "description": "A compounding convention.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "aliases",
+        "fpml_status",
+        "method",
+        "source",
+        "verification",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "family": {
+          "$ref": "#/definitions/text"
+        },
+        "aliases": {
+          "$ref": "#/definitions/aliases"
+        },
+        "fpml_status": {
+          "$ref": "#/definitions/fpml_status"
+        },
+        "method": {
+          "$ref": "#/definitions/compounding_method"
+        },
+        "source": {
+          "$ref": "#/definitions/defining_source"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "convention_records": {
+      "description": "Layer A records, grouped by concept.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day_count",
+        "business_day",
+        "roll",
+        "frequency",
+        "stub",
+        "compounding"
+      ],
+      "properties": {
+        "day_count": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/day_count_record"
+          }
+        },
+        "business_day": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/business_day_record"
+          }
+        },
+        "roll": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roll_record"
+          }
+        },
+        "frequency": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/frequency_record"
+          }
+        },
+        "stub": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/stub_record"
+          }
+        },
+        "compounding": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/compounding_record"
+          }
+        }
+      }
+    },
+    "convention_verdict": {
+      "description": "Why a value of a coverage universe has no record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept",
+        "universe",
+        "value",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "concept": {
+          "$ref": "#/definitions/concept"
+        },
+        "universe": {
+          "description": "Which universe the value belongs to.",
+          "type": "string",
+          "enum": [
+            "fpml",
+            "quantlib"
+          ]
+        },
+        "value": {
+          "$ref": "#/definitions/text"
+        },
+        "verdict": {
+          "const": "out_of_scope"
+        },
+        "reason": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "conventions_file": {
+      "description": "Layer A, conventions.json: vocabulary and formulas.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "records",
+        "verdicts"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/definitions/meta"
+        },
+        "records": {
+          "$ref": "#/definitions/convention_records"
+        },
+        "verdicts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/convention_verdict"
+          }
+        }
+      }
+    },
+    "settlement_cycle_value": {
+      "description": "A settlement cycle in force from a date. cycle_days is the n of T+n, in business days. note cites the place in the issuer's document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effective_from",
+        "cycle_days",
+        "status",
+        "source",
+        "note"
+      ],
+      "properties": {
+        "effective_from": {
+          "$ref": "#/definitions/date"
+        },
+        "cycle_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "$ref": "#/definitions/status"
+        },
+        "recheck_date": {
+          "$ref": "#/definitions/date"
+        },
+        "source": {
+          "$ref": "#/definitions/issuer_source"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "unconfirmed",
+                  "predicted"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recheck_date"
+            ]
+          }
+        }
+      ]
+    },
+    "money_market_basis_value": {
+      "description": "A money-market day-count basis in force from a date. day_count is a Layer A day-count id. note cites the place in the issuer's document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effective_from",
+        "day_count",
+        "status",
+        "source",
+        "note"
+      ],
+      "properties": {
+        "effective_from": {
+          "$ref": "#/definitions/date"
+        },
+        "day_count": {
+          "$ref": "#/definitions/text"
+        },
+        "status": {
+          "$ref": "#/definitions/status"
+        },
+        "recheck_date": {
+          "$ref": "#/definitions/date"
+        },
+        "source": {
+          "$ref": "#/definitions/issuer_source"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "unconfirmed",
+                  "predicted"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recheck_date"
+            ]
+          }
+        }
+      ]
+    },
+    "spot_lag_value": {
+      "description": "A spot lag in force from a date, in business days. note cites the place in the issuer's document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effective_from",
+        "days",
+        "status",
+        "source",
+        "note"
+      ],
+      "properties": {
+        "effective_from": {
+          "$ref": "#/definitions/date"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "$ref": "#/definitions/status"
+        },
+        "recheck_date": {
+          "$ref": "#/definitions/date"
+        },
+        "source": {
+          "$ref": "#/definitions/issuer_source"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "unconfirmed",
+                  "predicted"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recheck_date"
+            ]
+          }
+        }
+      ]
+    },
+    "settlement_cycle": {
+      "description": "The settlement cycle of one instrument class on one market, over time.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mic",
+        "instrument_class",
+        "values",
+        "verification"
+      ],
+      "properties": {
+        "mic": {
+          "$ref": "#/definitions/mic"
+        },
+        "instrument_class": {
+          "$ref": "#/definitions/instrument_class"
+        },
+        "values": {
+          "description": "effective_from strictly increasing.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/settlement_cycle_value"
+          }
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        }
+      }
+    },
+    "currency_convention": {
+      "description": "The money-market conventions of one currency, over time. A list may be empty when a verdict covers that field.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "money_market_basis",
+        "spot_lag",
+        "verification"
+      ],
+      "properties": {
+        "currency": {
+          "$ref": "#/definitions/currency_code"
+        },
+        "money_market_basis": {
+          "description": "effective_from strictly increasing.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/money_market_basis_value"
+          }
+        },
+        "spot_lag": {
+          "description": "effective_from strictly increasing.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/spot_lag_value"
+          }
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        }
+      }
+    },
+    "market_verdict": {
+      "description": "unpublished: the market exists and its authority publishes no value. no_market: there is no such market.",
+      "type": "string",
+      "enum": [
+        "unpublished",
+        "no_market"
+      ]
+    },
+    "settlement_cycle_verdict": {
+      "description": "Why a market and instrument class have no settlement cycle.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mic",
+        "instrument_class",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "mic": {
+          "$ref": "#/definitions/mic"
+        },
+        "instrument_class": {
+          "$ref": "#/definitions/instrument_class"
+        },
+        "verdict": {
+          "$ref": "#/definitions/market_verdict"
+        },
+        "reason": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "currency_convention_verdict": {
+      "description": "Why a currency has no value for one field.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "field",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "currency": {
+          "$ref": "#/definitions/currency_code"
+        },
+        "field": {
+          "description": "The field of currency_convention that has no value.",
+          "type": "string",
+          "enum": [
+            "money_market_basis",
+            "spot_lag"
+          ]
+        },
+        "verdict": {
+          "$ref": "#/definitions/market_verdict"
+        },
+        "reason": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "market_verdicts": {
+      "description": "Layer B verdicts, by the list they stand in for.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settlement_cycles",
+        "currency_conventions"
+      ],
+      "properties": {
+        "settlement_cycles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/settlement_cycle_verdict"
+          }
+        },
+        "currency_conventions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/currency_convention_verdict"
+          }
+        }
+      }
+    },
+    "markets_file": {
+      "description": "Layer B, markets.json: dated market facts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "settlement_cycles",
+        "currency_conventions",
+        "verdicts"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/definitions/meta"
+        },
+        "settlement_cycles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/settlement_cycle"
+          }
+        },
+        "currency_conventions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/currency_convention"
+          }
+        },
+        "verdicts": {
+          "$ref": "#/definitions/market_verdicts"
+        }
+      }
+    },
+    "methodology": {
+      "description": "The administrator's own methodology document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "url"
+      ],
+      "properties": {
+        "document": {
+          "$ref": "#/definitions/text"
+        },
+        "url": {
+          "$ref": "#/definitions/url"
+        }
+      }
+    },
+    "publication_lag": {
+      "description": "The time from the day a fixing refers to until it is published.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "days",
+        "day_type"
+      ],
+      "properties": {
+        "days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "day_type": {
+          "description": "How the days are counted.",
+          "type": "string",
+          "enum": [
+            "calendar",
+            "business"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "description": "The observation conventions the methodology or its user guide describes. An empty list means it describes none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "options"
+      ],
+      "properties": {
+        "options": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "description": "lookback: rates are taken from earlier days. observation_shift: the observation period moves with its weights. lockout: the last rates are frozen. payment_delay: payment follows the period end.",
+            "type": "string",
+            "enum": [
+              "lookback",
+              "observation_shift",
+              "lockout",
+              "payment_delay"
+            ]
+          }
+        }
+      }
+    },
+    "fixing": {
+      "description": "A fixing definition. Fixing values (rates) are out of scope. day_count is a Layer A day-count id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "administrator",
+        "methodology",
+        "publication_lag",
+        "day_count",
+        "observation",
+        "verification"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/text"
+        },
+        "administrator": {
+          "$ref": "#/definitions/text"
+        },
+        "methodology": {
+          "$ref": "#/definitions/methodology"
+        },
+        "publication_lag": {
+          "$ref": "#/definitions/publication_lag"
+        },
+        "day_count": {
+          "$ref": "#/definitions/text"
+        },
+        "observation": {
+          "$ref": "#/definitions/observation"
+        },
+        "verification": {
+          "$ref": "#/definitions/verification"
+        }
+      }
+    },
+    "fixings_file": {
+      "description": "Layer C, fixings.json: fixing definitions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "fixings"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/definitions/meta"
+        },
+        "fixings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/fixing"
+          }
+        }
+      }
+    }
+  }
+}

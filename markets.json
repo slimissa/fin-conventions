@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "version": "0.0.0",
+    "schema_version": "1.0.0",
+    "updated": "2026-12-23",
+    "description": "Layer B: dated settlement cycles by market and instrument class, and money-market conventions by currency.",
+    "project": "https://github.com/slimissa/fin-conventions",
+    "license": "Apache-2.0"
+  },
+  "settlement_cycles": [],
+  "currency_conventions": [],
+  "verdicts": {
+    "settlement_cycles": [],
+    "currency_conventions": []
+  }
+}
