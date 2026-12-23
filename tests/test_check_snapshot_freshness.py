@@ -68,6 +68,16 @@ def test_vendored_file_without_meta(
     assert f"tools/{name}: $: has no .meta.json file" in capsys.readouterr().err
 
 
+def test_meta_without_its_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    add(tmp_path, "other/a.json", {"review_by": "2027-03-01"})
+    assert run(tmp_path, "2026-06-01") == 0
+    (tmp_path / "tools/other/a.json").unlink()
+    assert run(tmp_path, "2026-06-01") == 1
+    assert capsys.readouterr().err == (
+        "tools/other/a.meta.json: $: describes tools/other/a.json, which does not exist\n"
+    )
+
+
 def test_nothing_to_check_cannot_run(tmp_path: Path) -> None:
     assert run(tmp_path, "2026-06-01") == 2
 

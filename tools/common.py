@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
 from typing import Any, NoReturn
@@ -26,6 +27,8 @@ PROBLEM = 1
 CANNOT_RUN = 2
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
+
+Version = tuple[int, int, int]
 
 LAYER_FILES = ("conventions.json", "markets.json", "fixings.json")
 
@@ -136,6 +139,44 @@ def run_git(arguments: list[str], root: Path) -> bytes:
 def tracked_files(root: Path) -> list[str]:
     """Every file git tracks under the root, as paths relative to it."""
     return sorted(run_git(["ls-files", "-z"], root).decode("utf-8").split("\0")[:-1])
+
+
+def parse_version(text: str) -> Version | None:
+    """X.Y.Z as numbers, or None. A leading zero is not allowed, as in SemVer."""
+    match = re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", text)
+    return None if match is None else (int(match[1]), int(match[2]), int(match[3]))
+
+
+def version_argument(text: str) -> str:
+    """argparse type for X.Y.Z."""
+    if parse_version(text) is None:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a version such as 1.2.3")
+    return text
+
+
+def release_versions(tags: Iterable[str]) -> set[Version]:
+    """The versions of the vX.Y.Z tags. Other tags, such as wrappers/go/v1.0.0, do not count."""
+    parsed = (parse_version(tag[1:]) for tag in tags if tag.startswith("v"))
+    return {version for version in parsed if version is not None}
+
+
+def vendored_files(root: Path) -> list[str]:
+    """Every vendored file under tools/, by its name pattern or by the meta file beside it."""
+    tools = root / "tools"
+    found = {
+        path
+        for pattern in ("*_snapshot.json", "*.schema.json", "fpml/*.json")
+        for path in tools.glob(pattern)
+        if not path.name.endswith(".meta.json")
+    }
+    for meta in tools.rglob("*.meta.json"):
+        found.add(meta.with_name(meta.name.removesuffix(".meta.json") + ".json"))
+    return sorted(path.relative_to(root).as_posix() for path in found)
+
+
+def meta_name(vendored: str) -> str:
+    """The meta file that belongs to a vendored file."""
+    return vendored.removesuffix(".json") + ".meta.json"
 
 
 def generated_json(data: Any) -> bytes:

@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 import vendor_snapshots
-from check_siblings_current import LIMIT, differences, main, release_versions
+from check_siblings_current import LIMIT, differences, listed_versions, main
 from common import CannotRun
 from vendor_snapshots import SIBLINGS, Sibling
 
@@ -214,8 +214,8 @@ def test_missing_snapshot_cannot_run(tree: Path, remote: Remote) -> None:
 def test_versions_are_compared_as_numbers() -> None:
     names = ("v1.9.7", "v1.10.0", "v1.10.0^{}", "v2.0", "v3.0.0-rc1", "x/v4.0.0", "5.0.0")
     listing = "".join(f"{'a' * 40}\trefs/tags/{name}\n" for name in names)
-    assert release_versions(listing) == {(1, 9, 7), (1, 10, 0)}
-    assert max(release_versions(listing)) == (1, 10, 0)
+    assert listed_versions(listing) == {(1, 9, 7), (1, 10, 0)}
+    assert max(listed_versions(listing)) == (1, 10, 0)
 
 
 def test_equal_lists_have_no_differences() -> None:

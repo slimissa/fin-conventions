@@ -6,8 +6,8 @@ to and including its review_by date.
 
 Exits 1 when a review_by date has passed, is missing or is not a date, and when a vendored
 JSON file (tools/*_snapshot.json, tools/*.schema.json, tools/fpml/*.json) has no .meta.json
-beside it. Exits 2 when a meta file is not valid JSON, or when there is no meta file at all: a
-check that finds nothing to check has not run.
+beside it, or a .meta.json describes a file that does not exist. Exits 2 when a meta file is not
+valid JSON, or when there is no meta file at all: a check that finds nothing to check has not run.
 
 Usage:
   python3 tools/check_snapshot_freshness.py
@@ -17,19 +17,17 @@ Usage:
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
 
-from common import CannotRun, Report, argument_parser, date_argument, load_json, parse_date
-
-
-def vendored_files(root: Path) -> list[Path]:
-    tools = root / "tools"
-    return sorted(
-        path
-        for pattern in ("*_snapshot.json", "*.schema.json", "fpml/*.json")
-        for path in tools.glob(pattern)
-        if not path.name.endswith(".meta.json")
-    )
+from common import (
+    CannotRun,
+    Report,
+    argument_parser,
+    date_argument,
+    load_json,
+    meta_name,
+    parse_date,
+    vendored_files,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,9 +57,11 @@ def main(argv: list[str] | None = None) -> int:
             report.problem(name, "$.meta.review_by", f"{review_by!r} is not a YYYY-MM-DD date")
         elif review_by < today:
             report.problem(name, "$.meta.review_by", f"was {review_by}, and today is {today}")
-    for path in vendored_files(args.root):
-        if not path.with_name(f"{path.stem}.meta.json").is_file():
-            report.problem(path.relative_to(args.root).as_posix(), "$", "has no .meta.json file")
+    for name in vendored_files(args.root):
+        if not (args.root / meta_name(name)).is_file():
+            report.problem(name, "$", "has no .meta.json file")
+        if not (args.root / name).is_file():
+            report.problem(meta_name(name), "$", f"describes {name}, which does not exist")
     return report.finish(f"{len(metas)} meta files fresh on {today}")
 
 

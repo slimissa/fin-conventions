@@ -23,13 +23,21 @@ Usage:
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from common import DEFAULT_ROOT, CannotRun, Report, argument_parser, load_json, run_git
+from common import (
+    DEFAULT_ROOT,
+    CannotRun,
+    Report,
+    Version,
+    argument_parser,
+    load_json,
+    release_versions,
+    run_git,
+)
 from vendor_snapshots import SIBLINGS, Fetch, Sibling, build, fetch_url
 
 LIMIT = 20
@@ -38,7 +46,6 @@ HOW_TO_UPDATE = (
     "python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD"
 )
 
-Version = tuple[int, int, int]
 ListTags = Callable[[Sibling], str]
 
 
@@ -48,10 +55,9 @@ def remote_tags(sibling: Sibling) -> str:
     return run_git(["ls-remote", "--tags", url], DEFAULT_ROOT).decode("utf-8", "replace")
 
 
-def release_versions(listing: str) -> set[Version]:
-    """The vX.Y.Z tags. Other tags, such as wrappers/go/v1.0.0 or v2.0.0-rc1, do not count."""
-    found = re.findall(r"\trefs/tags/v(\d+)\.(\d+)\.(\d+)$", listing, flags=re.MULTILINE)
-    return {(int(major), int(minor), int(patch)) for major, minor, patch in found}
+def listed_versions(listing: str) -> set[Version]:
+    """The release versions in what git ls-remote prints."""
+    return release_versions(line.partition("\trefs/tags/")[2] for line in listing.splitlines())
 
 
 def by_code(codes: list[Any]) -> dict[str, list[str]]:
@@ -88,7 +94,7 @@ def check(
     root: Path, sibling: Sibling, list_tags: ListTags, fetch: Fetch, report: Report
 ) -> str:
     """Compare one registry, and return its newest version."""
-    versions = release_versions(list_tags(sibling))
+    versions = listed_versions(list_tags(sibling))
     if not versions:
         raise CannotRun(f"{sibling.repository}: $: has no vX.Y.Z tag")
     major, minor, patch = (int(part) for part in sibling.version.split("."))

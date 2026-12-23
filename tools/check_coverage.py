@@ -182,6 +182,18 @@ def is_gated(current_phase: Any, blocking_from: Any) -> bool:
     return phase_key(current_phase) >= phase_key(blocking_from)
 
 
+def measure(root: Path) -> dict[str, Coverage]:
+    """The coverage of every concept in the gates file, for the tools that publish the counts."""
+    try:
+        data = Data(root)
+        gates = load_json(root, GATES)["concepts"]
+        return {gate["concept"]: MEASURES[gate["concept"]](data, gate) for gate in gates}
+    except (KeyError, TypeError, AttributeError) as error:
+        raise CannotRun(
+            f"{GATES}: $: a file has an unexpected structure ({type(error).__name__}: {error})"
+        ) from error
+
+
 def check(root: Path, report: Report) -> int:
     """Print one line per concept, and return how many concepts are gated."""
     gates = load_json(root, GATES)

@@ -23,6 +23,12 @@ EVERY_WORKFLOW = pytest.mark.parametrize("name", WORKFLOWS)
 # A sibling's release must not turn a push red, so this one runs on the schedule only.
 SCHEDULE_ONLY = "check_siblings_current.py"
 
+NOT_IN_THE_GATE = {
+    "common.py": "a library",
+    SCHEDULE_ONLY: "runs on the schedule and in the release script",
+    "gen_registry_release.py": "describes a release, so it runs on the schedule and in the script",
+}
+
 
 def workflow_commands(text: str) -> list[str]:
     """The one-line commands."""
@@ -50,8 +56,8 @@ def test_make_gate_runs_what_the_workflow_runs() -> None:
     assert checks == make_recipe(MAKEFILE, "gate")
 
 
-def test_gate_runs_every_tool_but_the_sibling_check() -> None:
-    tools = {path.name for path in (ROOT / "tools").glob("*.py")} - {"common.py", SCHEDULE_ONLY}
+def test_gate_runs_every_tool_without_a_reason_not_to() -> None:
+    tools = {path.name for path in (ROOT / "tools").glob("*.py")} - NOT_IN_THE_GATE.keys()
     called = re.findall(r"tools/(\w+\.py)", " ".join(make_recipe(MAKEFILE, "gate")))
     assert sorted(called) == sorted(tools)
     assert make_recipe(MAKEFILE, "gate")[-1] == "python3 -m pytest -q"
@@ -65,13 +71,16 @@ def test_scheduled_workflow_runs_the_checks_that_depend_on_the_day() -> None:
         "python3 tools/check_recheck_dates.py",
         "python3 tools/vendor_snapshots.py --check",
         f"python3 tools/{SCHEDULE_ONLY}",
+        "python3 tools/gen_registry_release.py --check-newest-tag",
     ]
+    # Without the tags, a repository with releases would look like one without.
+    assert "          fetch-depth: 0\n" in CHECKS
 
 
 def test_scheduled_checks_all_run_after_a_failure() -> None:
     steps = re.findall(r"^      - name: .+\n(?:        .+\n?)+", CHECKS, flags=re.MULTILINE)
     checks = [step for step in steps if "tools/" in step]
-    assert len(checks) == 4
+    assert len(checks) == 5
     assert all("\n        if: ${{ !cancelled() }}\n" in step for step in checks)
 
 
