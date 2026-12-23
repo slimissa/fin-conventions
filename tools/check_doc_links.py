@@ -2,14 +2,14 @@
 """Fail when a link in a tracked Markdown file points nowhere.
 
 Reads every *.md file that git tracks. Each relative link must point to a file that git tracks,
-in the same letter case. A #fragment that points to a Markdown file must be the anchor GitHub
+or to a folder that holds one, in the same letter case. A #fragment that points to a Markdown file must be the anchor GitHub
 gives to a heading of that file, with -1, -2 and so on for repeated headings.
 
 Covers inline links, images, reference definitions, and href and src in HTML tags. Ignores
 external URLs, code blocks, inline code and HTML comments. A link that starts with / is
 relative to the repository root, as on GitHub. A fragment on another kind of file, such as #L10
-on a source file, is not checked. A link to a folder is refused, although GitHub shows folders,
-and so is an anchor set by an HTML id: this repository links to files and headings only.
+on a source file, is not checked. A fragment on a folder is refused, and so is an anchor set by an
+HTML id: this repository links to files, folders and headings only.
 
 Exits 1 when a link is broken. Exits 2 outside a git repository, when a tracked file cannot be
 read, and when there is no Markdown file to scan.
@@ -152,7 +152,7 @@ def broken(source: str, destination: str, texts: dict[str, str], tracked: set[st
         target = posixpath.normpath(posixpath.join(posixpath.dirname(source), location))
     if target not in tracked:
         if target == "." or any(name.startswith(f"{target}/") for name in tracked):
-            return "points to a folder, not to a tracked file"
+            return "names a heading of a folder" if fragment else None
         return "points to no tracked file"
     if fragment and target in texts and unquote(fragment) not in anchors(texts[target]):
         return f"names no heading of {target}"

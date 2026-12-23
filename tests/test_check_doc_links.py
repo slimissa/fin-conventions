@@ -24,6 +24,8 @@ def run(root: Path) -> int:
 
 
 def check(root: Path, text: str, name: str = "docs/page.md") -> int:
+    # Git does not track an empty folder, so a link to this one is broken.
+    (root / "empty").mkdir()
     track(root, {**FILES, name: text})
     return run(root)
 
@@ -37,6 +39,11 @@ def check(root: Path, text: str, name: str = "docs/page.md") -> int:
         "[a](/README.md)",
         "[a](../tools/run.py)",
         "[a](../tools/run.py#L10)",
+        "[a](../tools)",
+        "[a](../tools/)",
+        "[a](/tools/)",
+        "[a](../)",
+        "[a](.)",
         "[a](guide.md?plain=1)",
         "[a](guide.md#guide)",
         "[a](guide.md#same)",
@@ -76,8 +83,10 @@ def test_good_link_passes(tmp_path: Path, link: str) -> None:
         ("[a](Guide.md)", "Guide.md points to no tracked file"),
         ("[a](docs/guide.md)", "docs/guide.md points to no tracked file"),
         ("[a](../../README.md)", "../../README.md points to no tracked file"),
-        ("[a](../tools)", "../tools points to a folder, not to a tracked file"),
-        ("[a](../)", "../ points to a folder, not to a tracked file"),
+        ("[a](../tools#run)", "../tools#run names a heading of a folder"),
+        ("[a](../tools/#run)", "../tools/#run names a heading of a folder"),
+        ("[a](../too)", "../too points to no tracked file"),
+        ("[a](../empty/)", "../empty/ points to no tracked file"),
         ("[a](guide.md#none)", "guide.md#none names no heading of docs/guide.md"),
         ("[a](guide.md#same-2)", "guide.md#same-2 names no heading of docs/guide.md"),
         ("[a](guide.md#Guide)", "guide.md#Guide names no heading of docs/guide.md"),

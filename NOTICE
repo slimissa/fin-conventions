@@ -4,10 +4,17 @@ The code lists in tools/fpml/ come from the FpML specifications: the day-count
 fraction coding scheme, version 2-3, and the schema of the FpML 5.14
 Recommendation, build 5. Only the codes are included, not the descriptions.
 
-The FpML specifications are subject to the FpML Public License 3.0:
-https://www.fpml.org/the_standard/fpml-public-license/
+The FpML Specifications of this document are subject to the FpML Public
+License (the "License"); you may not use the FpML Specifications except in
+compliance with the License. You may obtain a copy of the License at
+https://www.fpml.org/.
 
-Their licensor is the International Swaps and Derivatives Association, Inc.
-(ISDA). They are provided as is, without warranty of any kind.
+The FpML Specifications distributed under the License are distributed on an
+"AS IS" basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See
+the License for the specific language governing rights and limitations under
+the License.
+
+The Licensor of the FpML Specifications is the International Swaps and
+Derivatives Association, Inc. All Rights Reserved.
 
 This project is not affiliated with ISDA or endorsed by it.

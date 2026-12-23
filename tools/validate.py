@@ -7,7 +7,8 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
   ids       unique per concept, per fixing, per market and instrument class, and per currency
   dates     effective_from strictly increasing in every dated list
   evidence  the class of a verification agrees with its basis, and neither QuantLib nor a
-            defining document is evidence for a market fact (Layers B and C)
+            defining document is evidence for a market fact (Layers B and C). In Layer A
+            QuantLib is never the only evidence
   coverage  no range in verification.coverage ends before it starts
   needs     the needs of a day count name every input its formula uses
   day_count every reference from Layer B or Layer C resolves to a Layer A id
@@ -184,7 +185,11 @@ def check_verification(
     if label == "reference_compared" and not formulas:
         report.problem(file, f"{where}.class", f"{label} is for formulas, not for market facts")
     needed = (FORMULA_EVIDENCE if formulas else MARKET_EVIDENCE).get(label)
-    if needed is not None and not set(needed) & set(basis):
+    if formulas and basis == ["quantlib_oracle"]:
+        report.problem(
+            file, f"{where}.basis", "quantlib_oracle is an oracle and never the only evidence"
+        )
+    elif needed is not None and not set(needed) & set(basis):
         report.problem(file, f"{where}.basis", f"{label} needs {' or '.join(needed)}")
     if label == "single_source" and len(basis) != 1:
         report.problem(file, f"{where}.basis", f"{label} needs exactly one entry, not {len(basis)}")

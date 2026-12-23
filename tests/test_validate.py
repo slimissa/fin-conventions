@@ -432,7 +432,7 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str, list[str], str | None]] = [
         "formula_source_verified_without_document",
         ("A",),
         "source_verified",
-        ["quantlib_oracle"],
+        ["published_example", "quantlib_oracle"],
         "basis: source_verified needs defining_document or issuer_document",
     ),
     ("formula_source_verified_by_definition", ("A",), "source_verified",
@@ -461,7 +461,18 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str, list[str], str | None]] = [
         ["defining_document"],
         "basis: reference_compared needs quantlib_oracle",
     ),
-    ("reference_compared_with_quantlib", ("A",), "reference_compared", ["quantlib_oracle"], None),
+    ("reference_compared_with_quantlib", ("A",), "reference_compared",
+     ["defining_document", "quantlib_oracle"], None),
+    *(
+        (
+            f"quantlib_alone_{label}",
+            ("A",),
+            label,
+            ["quantlib_oracle"],
+            "basis: quantlib_oracle is an oracle and never the only evidence",
+        )
+        for label in ("source_verified", "example_verified", "reference_compared", "single_source")
+    ),
     (
         "reference_compared_in_a_market_layer",
         MARKET,
@@ -507,16 +518,6 @@ def test_evidence_label_matches_its_basis(
     assert run(tree) == (0 if problem is None else 1)
     expected = [] if problem is None else [f"{file}: {at}.verification.{problem}"]
     assert capsys.readouterr().err.splitlines() == expected
-
-
-def test_example_resting_on_quantlib_alone_is_refused(tree: Path) -> None:
-    def change(data: Any) -> None:
-        day_counts(data)[0]["verification"].update(
-            {"class": "example_verified", "basis": ["quantlib_oracle"]}
-        )
-
-    edit(tree, "conventions.json", change)
-    assert run(tree) == 1
 
 
 def test_schema_version_must_agree(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:

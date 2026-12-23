@@ -1,4 +1,4 @@
-"""Shared pytest setup: tools/ on the import path, and no network access."""
+"""Shared pytest setup: tools/ on the import path, no network access, no personal git settings."""
 
 from __future__ import annotations
 
@@ -24,3 +24,12 @@ def block_network(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket.socket, "connect_ex", refuse)
     monkeypatch.setattr(socket, "create_connection", refuse)
     monkeypatch.setattr(socket, "getaddrinfo", refuse)
+
+
+@pytest.fixture(autouse=True)
+def ignore_git_settings(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: Any) -> None:
+    """Keep the user's git settings, such as commit signing, out of the test repositories."""
+    empty = tmp_path_factory.getbasetemp() / "empty.gitconfig"
+    empty.touch()
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
