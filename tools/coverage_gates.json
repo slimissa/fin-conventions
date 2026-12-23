@@ -1,0 +1,94 @@
+{
+  "current_phase": "F0",
+  "concepts": [
+    {
+      "concept": "day_count",
+      "blocking_from": "F5",
+      "universes": [
+        {
+          "name": "fpml",
+          "file": "tools/fpml/day_count_fraction.json"
+        },
+        {
+          "name": "quantlib",
+          "file": null
+        }
+      ]
+    },
+    {
+      "concept": "business_day",
+      "blocking_from": "F3",
+      "universes": [
+        {
+          "name": "fpml",
+          "file": "tools/fpml/business_day_convention.json"
+        }
+      ]
+    },
+    {
+      "concept": "roll",
+      "blocking_from": "F5",
+      "universes": [
+        {
+          "name": "fpml",
+          "file": "tools/fpml/roll_convention.json"
+        }
+      ]
+    },
+    {
+      "concept": "frequency",
+      "blocking_from": "F5",
+      "universes": [
+        {
+          "name": "fpml",
+          "file": "tools/fpml/period.json"
+        }
+      ]
+    },
+    {
+      "concept": "stub",
+      "blocking_from": "F5",
+      "universes": [
+        {
+          "name": "fpml",
+          "file": "tools/fpml/stub_period_type.json"
+        }
+      ]
+    },
+    {
+      "concept": "compounding",
+      "blocking_from": "F5",
+      "universes": [
+        {
+          "name": "fpml",
+          "file": "tools/fpml/compounding_method.json"
+        }
+      ]
+    },
+    {
+      "concept": "settlement_cycle",
+      "blocking_from": "F6",
+      "universes": [
+        {
+          "name": "exchange_calendar",
+          "file": "tools/exchange_calendar_snapshot.json"
+        }
+      ]
+    },
+    {
+      "concept": "currency_convention",
+      "blocking_from": "F7",
+      "universes": [
+        {
+          "name": "iso4217",
+          "file": "tools/iso4217_snapshot.json"
+        }
+      ]
+    },
+    {
+      "concept": "fixing",
+      "blocking_from": "F8",
+      "universes": []
+    }
+  ]
+}
