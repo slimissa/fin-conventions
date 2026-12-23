@@ -100,7 +100,7 @@ The Rust wrapper commits its `Cargo.lock`, and a daily scheduled job runs `cargo
 **Why:** an advisory can appear on a day when nobody pushes. The lock file makes the audited versions
 the ones that were tested.
 
-### D11: Layer B is keyed by the ACTIVE ISO 10383 MIC (DIR-001-B)
+### D11: Layer B is keyed by the ACTIVE ISO 10383 MIC (DIR-001-B). Amended by [ADR 0002](0002-current-mics.md)
 
 `tools/validate.py` refuses a Layer B MIC that is not ACTIVE. Some keys in exchange-calendar are
 EXPIRED MICs. `tools/mic_aliases.json` maps each one to an ACTIVE MIC, with the evidence read in

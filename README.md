@@ -75,7 +75,6 @@ QuantLib will serve as an oracle for formulas. It is never the only evidence for
 - Nothing is published as a package.
 - The QuantLib day counters are not vendored yet, so coverage of day counts is measured against FpML only.
 - Fixings have no coverage universe yet.
-- A Layer B market must be `ACTIVE` in ISO 10383. A market whose entry was just `UPDATED` is refused until the next publication.
 - Some conventions are defined in licensed texts, such as the ISDA Definitions. The registry cites the document, version and section, and never the text.
 
 ## Releases and roadmap

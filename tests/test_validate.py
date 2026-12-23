@@ -174,7 +174,7 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
     "expired_mic": (
         "markets.json",
         lambda d: cycle(d).update(mic="XOLD"),
-        "markets.json: $.settlement_cycles[0].mic: XOLD is EXPIRED in iso10383, not ACTIVE",
+        "markets.json: $.settlement_cycles[0].mic: XOLD is EXPIRED in iso10383, so not in use",
     ),
     "unknown_mic": (
         "markets.json",
@@ -184,8 +184,8 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
     "expired_mic_in_verdict": (
         "markets.json",
         lambda d: d["verdicts"]["settlement_cycles"][0].update(mic="XOLD"),
-        "markets.json: $.verdicts.settlement_cycles[0].mic: XOLD is EXPIRED in iso10383, not "
-        "ACTIVE",
+        "markets.json: $.verdicts.settlement_cycles[0].mic: XOLD is EXPIRED in iso10383, so "
+        "not in use",
     ),
     "unknown_fpml_value": (
         "conventions.json",
@@ -318,19 +318,19 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
     ),
     "alias_to_expired_mic": (
         "tools/mic_aliases.json",
-        lambda d: d[0].update(iso10383_active_mic="XTWO"),
-        "tools/mic_aliases.json: $[0].iso10383_active_mic: XTWO is EXPIRED in iso10383, not "
-        "ACTIVE",
+        lambda d: d[0].update(iso10383_current_mic="XTWO"),
+        "tools/mic_aliases.json: $[0].iso10383_current_mic: XTWO is EXPIRED in iso10383, so "
+        "not in use",
     ),
     "alias_to_unknown_mic": (
         "tools/mic_aliases.json",
-        lambda d: d[0].update(iso10383_active_mic="XZZZ"),
-        "tools/mic_aliases.json: $[0].iso10383_active_mic: XZZZ is absent in iso10383, not "
-        "ACTIVE",
+        lambda d: d[0].update(iso10383_current_mic="XZZZ"),
+        "tools/mic_aliases.json: $[0].iso10383_current_mic: XZZZ is absent in iso10383, so "
+        "not in use",
     ),
     "alias_collision": (
         "tools/mic_aliases.json",
-        lambda d: d[0].update(iso10383_active_mic="XAAA"),
+        lambda d: d[0].update(iso10383_current_mic="XAAA"),
         "tools/mic_aliases.json: $: XAAA and XOLD both give XAAA",
     ),
     "alias_listed_twice": (
@@ -609,5 +609,40 @@ def test_broken_schema_cannot_run(tree: Path) -> None:
 
 def test_committed_aliases() -> None:
     table = read(ROOT / "tools/mic_aliases.json")
-    pairs = {e["exchange_calendar_mic"]: e["iso10383_active_mic"] for e in table}
+    pairs = {e["exchange_calendar_mic"]: e["iso10383_current_mic"] for e in table}
     assert pairs == {"XBSP": "BVMF", "XJKT": "XIDX", "XTAD": "XADS"}
+
+
+def set_status(tree: Path, mic: str, status: str) -> None:
+    def change(data: Any) -> None:
+        next(entry for entry in data["codes"] if entry["mic"] == mic)["status"] = status
+
+    edit(tree, "tools/iso10383_snapshot.json", change)
+
+
+# XAAA is a market with a settlement cycle, and XNEW is the target of an alias.
+@pytest.mark.parametrize("mic", ["XAAA", "XNEW"])
+def test_updated_mic_is_in_use(tree: Path, mic: str) -> None:
+    set_status(tree, mic, "UPDATED")
+    assert run(tree) == 0
+
+
+def test_alias_for_updated_mic_is_unused(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    set_status(tree, "XOLD", "UPDATED")
+    assert run(tree) == 1
+    assert capsys.readouterr().err.splitlines() == [
+        "tools/mic_aliases.json: $[0].exchange_calendar_mic: unused: XOLD is UPDATED in iso10383"
+    ]
+
+
+@pytest.mark.parametrize("status", ["EXPIRED", "SUSPENDED"])
+def test_other_statuses_are_not_in_use(
+    tree: Path, capsys: pytest.CaptureFixture[str], status: str
+) -> None:
+    set_status(tree, "XAAA", status)
+    set_status(tree, "XNEW", status)
+    assert run(tree) == 1
+    err = capsys.readouterr().err
+    assert f"markets.json: $.settlement_cycles[0].mic: XAAA is {status} in iso10383" in err
+    assert f"$[0].iso10383_current_mic: XNEW is {status} in iso10383, so not in use" in err
+    assert f"tools/mic_aliases.json: $: XAAA is {status} in iso10383 and has no entry" in err

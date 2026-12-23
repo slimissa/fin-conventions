@@ -64,7 +64,7 @@ def test_one_record_covers_two_fpml_values(
 def test_settlement_pairs_use_the_mapped_mic(
     tree: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # Two exchange MICs times four classes. XOLD counts through its ACTIVE MIC, XNEW.
+    # Two exchange MICs times four classes. XOLD counts through its current MIC, XNEW.
     markets = read(tree / "markets.json")
     markets["verdicts"]["settlement_cycles"].append(
         {"mic": "XNEW", "instrument_class": "equity", "verdict": "no_market", "reason": "Invented."}

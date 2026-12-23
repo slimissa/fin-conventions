@@ -76,7 +76,7 @@ A coverage tool (`tools/check_coverage.py`) prints the ratio per concept. CI fai
 | D8 | Full coverage is measured against vendored universes; every universe value has a record or a verdict once its phase is reached. | Decided |
 | D9 | A data decision is accepted only if it keeps traceability to real-world texts as high as possible and preserves trust in them. | Decided 2026-12-22 |
 | D10 | Rust: committed `Cargo.lock` plus a daily scheduled `cargo audit`, from F4b. | Decided |
-| D11 | Layer B is keyed by the ACTIVE ISO 10383 MIC. exchange-calendar MICs that are EXPIRED are mapped through a committed alias table; an unmapped or an unused entry fails CI. | Decided 2026-12-23 (DIR-001-B) |
+| D11 | Layer B is keyed by an ISO 10383 MIC in use (`ACTIVE` or `UPDATED`, ADR 0002). exchange-calendar MICs that are EXPIRED are mapped through a committed alias table; an unmapped or an unused entry fails CI. | Decided 2026-12-23 (DIR-001-B) |
 
 ---
 

@@ -59,7 +59,7 @@ def build(root: Path) -> Path:
 def alias(source: str, target: str) -> dict[str, str]:
     return {
         "exchange_calendar_mic": source,
-        "iso10383_active_mic": target,
+        "iso10383_current_mic": target,
         "reason": "Invented reason.",
         "iso10383_evidence": "Invented evidence.",
     }

@@ -11,7 +11,7 @@ The foundation of the registry. It holds no conventions yet: the data files are 
 - `schema.json`, schema version 1.0.0, for the three layers: conventions as parameters, dated market facts, and fixing definitions. Every value will carry its source, its status and how it was verified.
 - `conventions.json`, `markets.json` and `fixings.json`, empty until the first conventions arrive.
 - The closed lists that coverage is measured against: the FpML codes for day counts, business-day conventions, rolls, periods, stubs and compounding, the ISO 4217 currencies, and the markets of exchange-calendar.
-- `tools/mic_aliases.json`, which maps the exchange-calendar markets that use an expired identifier to their active ISO 10383 MIC, with the evidence for each.
+- `tools/mic_aliases.json`, which maps the exchange-calendar markets that use an expired identifier to their current ISO 10383 MIC, with the evidence for each. A MIC is in use when ISO 10383 marks it `ACTIVE` or `UPDATED`.
 - `tools/validate.py`, which refuses contradictory records, broken references, and evidence labels that do not match what they rest on. QuantLib is never the only evidence for a formula, and never evidence for a market fact.
 - `tools/check_coverage.py`, which counts what is recorded, ruled out or missing for every concept.
 - `registry_release.schema.json`, which describes the manifest of a release: every file with its size and SHA-256, and where each vendored list comes from.

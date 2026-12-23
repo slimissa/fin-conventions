@@ -143,6 +143,10 @@
     {
       "file": "NOTICE",
       "contains": "The FpML Specifications of this document are subject to the FpML Public"
+    },
+    {
+      "file": "tools/validate.py",
+      "contains": "MIC_IN_USE = (\"ACTIVE\", \"UPDATED\")"
     }
   ]
 }

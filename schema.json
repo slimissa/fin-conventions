@@ -43,7 +43,7 @@
       "pattern": "^[A-Z]{3}$"
     },
     "mic": {
-      "description": "An ISO 10383 MIC. validate.py checks that it is ACTIVE in the iso10383 snapshot (D11).",
+      "description": "An ISO 10383 MIC. validate.py checks that it is in use, so ACTIVE or UPDATED, in the iso10383 snapshot (ADR 0002).",
       "type": "string",
       "pattern": "^[A-Z0-9]{4}$"
     },

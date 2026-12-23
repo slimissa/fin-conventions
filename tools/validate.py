@@ -12,14 +12,14 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
   coverage  no range in verification.coverage ends before it starts
   needs     the needs of a day count name every input its formula uses
   day_count every reference from Layer B or Layer C resolves to a Layer A id
-  codes     every currency is in the iso4217 snapshot, and every Layer B MIC is ACTIVE in the
-            iso10383 snapshot (D11)
+  codes     every currency is in the iso4217 snapshot, and every Layer B MIC is in use, so
+            ACTIVE or UPDATED, in the iso10383 snapshot (ADR 0002)
   fpml      every aliases.fpml value is in the concept's FpML universe and in one record only;
             fpml_status agrees with aliases.fpml
   verdicts  no value has both a record and a verdict, and every fpml verdict names a value of
             its universe
-  aliases   tools/mic_aliases.json maps exactly the exchange-calendar MICs that are not ACTIVE,
-            each to its own ACTIVE MIC
+  aliases   tools/mic_aliases.json maps exactly the exchange-calendar MICs that are not in use,
+            each to its own MIC in use
 
 Exits 1 when a rule is broken. Exits 2 when a file is missing or is not JSON, including a
 snapshot that a record needs. The rules beyond the schema run on the files that satisfy it.
@@ -41,9 +41,12 @@ from vendor_fpml import UNIVERSES
 LAYERS = ("conventions", "markets", "fixings")
 FPML_FILES = {universe.concept: universe.file for universe in UNIVERSES}
 MIC_ALIASES = "tools/mic_aliases.json"
+# UPDATED means changed since the last ISO 10383 publication, and the MIC is still in use. A closed
+# list, so that a status nobody has seen yet is refused (ADR 0002).
+MIC_IN_USE = ("ACTIVE", "UPDATED")
 MIC_ALIAS_KEYS = [
     "exchange_calendar_mic",
-    "iso10383_active_mic",
+    "iso10383_current_mic",
     "reason",
     "iso10383_evidence",
 ]
@@ -266,8 +269,8 @@ def check_mic(where: str, mic: str, snapshots: Snapshots, report: Report) -> Non
     status = snapshots.mics().get(mic)
     if status is None:
         report.problem("markets.json", where, f"{mic} is not in the iso10383 snapshot")
-    elif status != "ACTIVE":
-        report.problem("markets.json", where, f"{mic} is {status} in iso10383, not ACTIVE")
+    elif status not in MIC_IN_USE:
+        report.problem("markets.json", where, f"{mic} is {status} in iso10383, so not in use")
 
 
 def check_currency(where: str, code: str, snapshots: Snapshots, report: Report) -> None:
@@ -356,7 +359,7 @@ def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
         ):
             report.problem(MIC_ALIASES, at, f"needs exactly the texts {', '.join(MIC_ALIAS_KEYS)}")
             continue
-        usable.append((at, entry["exchange_calendar_mic"], entry["iso10383_active_mic"]))
+        usable.append((at, entry["exchange_calendar_mic"], entry["iso10383_current_mic"]))
     check_unique(
         [(f"{at}.exchange_calendar_mic", source) for at, source, _ in usable],
         MIC_ALIASES,
@@ -372,18 +375,20 @@ def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
             report.problem(
                 MIC_ALIASES, where, f"unused: {source} is not in the exchange-calendar snapshot"
             )
-        elif statuses.get(source) == "ACTIVE":
-            report.problem(MIC_ALIASES, where, f"unused: {source} is ACTIVE in iso10383")
-        if statuses.get(target) != "ACTIVE":
+        elif statuses.get(source) in MIC_IN_USE:
+            report.problem(
+                MIC_ALIASES, where, f"unused: {source} is {statuses[source]} in iso10383"
+            )
+        if statuses.get(target) not in MIC_IN_USE:
             status = statuses.get(target, "absent")
             report.problem(
                 MIC_ALIASES,
-                f"{at}.iso10383_active_mic",
-                f"{target} is {status} in iso10383, not ACTIVE",
+                f"{at}.iso10383_current_mic",
+                f"{target} is {status} in iso10383, so not in use",
             )
     mapping = {source: target for _, source, target in usable}
     for mic in exchange_mics:
-        if statuses.get(mic) != "ACTIVE" and mic not in mapping:
+        if statuses.get(mic) not in MIC_IN_USE and mic not in mapping:
             status = statuses.get(mic, "absent")
             report.problem(
                 MIC_ALIASES, "$", f"{mic} is {status} in iso10383 and has no entry"

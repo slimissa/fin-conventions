@@ -10,7 +10,7 @@ values block a release. For each concept this tool prints:
   missing   universe values with neither
   total     size of the universe
 
-The values are FpML or QuantLib codes for Layer A, a pair of ACTIVE MIC and instrument class
+The values are FpML or QuantLib codes for Layer A, a pair of current MIC and instrument class
 for settlement cycles, and an active currency for currency conventions. A currency counts
 when both of its fields, money_market_basis and spot_lag, have a value or a verdict.
 
@@ -112,7 +112,7 @@ def settlement_cycle(data: Data, gate: dict[str, Any]) -> Coverage:
             result.absent.append(universe["name"])
             continue
         aliases = {
-            entry["exchange_calendar_mic"]: entry["iso10383_active_mic"]
+            entry["exchange_calendar_mic"]: entry["iso10383_current_mic"]
             for entry in load_json(data.root, MIC_ALIASES)
         }
         classes = data.schema["definitions"]["instrument_class"]["enum"]
