@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "1e98ba990da742a4747bce645e41912c7ccc3b1968320361aa06624eee9a9adf",
+    "source": "exchange-calendar",
+    "source_commit": "02e61200f6485b927b60643e498449a625d9a0f0",
+    "source_sha256": "63207695ff90f5797d2745d0d51be354eddd4108033a56b86262ec7bcef705bd",
+    "source_url": "https://raw.githubusercontent.com/slimissa/exchange-calendar/refs/tags/v2.44.0/calendar.json",
+    "source_version": "2.44.0",
+    "vendored_at": "2026-12-23"
+  }
+}

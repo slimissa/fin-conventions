@@ -1,0 +1,11620 @@
+{
+  "codes": [
+    {
+      "mic": "21XX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "24DX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "24EQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "24EX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "3579",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "360D",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "360M",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "360T",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "360X",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "3DXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "4AXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "A2XX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "A5XB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AACA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AATS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABNA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABNC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ABXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ACCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ACEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ACKF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ACXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ACXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ADRK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ADVT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFDL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AFET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFSO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AFTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AGBP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AILT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AIMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AIXE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AIXK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AKIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALDP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ALGO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ALLT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALXA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ALXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ALXP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AMEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AMLG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AMNL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AMPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AMUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AMXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ANLP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ANTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ANZL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "APAW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "APCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "APEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "APXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQSN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQUA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AQXA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AQXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARCB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARCD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARCH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AREX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARIA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARKX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ARTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASEF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASMT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASPC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASPI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASPN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASPV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASTR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASXP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASXT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ASXV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ATAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ATDF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ATFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ATHL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ATLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ATLN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ATSA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ATXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AURB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AURO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AUTB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AUTO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AUTP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AUTX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "AVEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AVXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AWBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AWEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AXBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AXIO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "AXSI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BAAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BACE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BACR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAEP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAIK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BAIP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAJD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAJM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BALT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAML",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAMP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BAMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BANA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAPE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BAPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BART",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BARX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BASE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BASI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BASP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BASX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BATY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBOK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBSN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBVA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBVI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BBVX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BCEE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCFS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BCXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BDEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BDPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BDSK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEBG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BELB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BELF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BERA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BERB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BERC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BESA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BETA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BETP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BETX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEUD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BEUE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BEUF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BEUO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEUP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BEUT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BFEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BFPT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BFSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGCM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BGCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGFU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGHX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGLU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BGUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BHSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BHWA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BIDS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BILT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BILU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BINV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BISI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BIVA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BJSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BKBF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BKBR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BKDM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BKKT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BKLF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BKLN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BKSK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLBB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLBF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLEV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLIQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLKX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLNK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLTD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BLTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLUE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLUX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BLXA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMFA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BMFM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BMFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BMLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMLI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMLS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMLX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BMSI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BMTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNDD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNDS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNLD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNTW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BNYC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOCF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOFS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOND",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BOSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOSS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOTV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOVA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BOVM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPAG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BPAS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BPKO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPLC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPOL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPXR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BPXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRDE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRDL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRDS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BREA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRED",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BRFQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRMF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BRNX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSEE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSGX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BSTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTEE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTNL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTQE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTQG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BTRE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTRG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTRL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BTUN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BUGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BUGM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BUKL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BULK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BURG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BURM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BUSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BUYN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BVCA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BVMF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BVUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BVUR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BVUS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "BXDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BYXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "BZXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "C2OX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CABK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CABV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CALH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CANX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAPI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAPT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CASI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CATS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAVD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAVE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CAZE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CBAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBKS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBLC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CBLP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBNL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBOE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBSK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CBTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCFE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CCFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCML",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCO2",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CCRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CCXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CDED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CDEL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CDNA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CDSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CDSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CECA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CECS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CEDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CELP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CEPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CEPU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CESF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CESI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CETI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CETO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CEUD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CEUE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CEUO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CEUX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFIF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFJP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CFTW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGDB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGEB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CGEP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGGD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGIT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CGMC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CGMG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGML",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGMU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CGMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGQD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGQT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGTR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CGXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHEV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHID",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CHIJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CHIY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CIBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIBH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIBP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CICX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CILH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIMA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CIMB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIMV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CIOI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CISD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CITD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CITX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLCH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLJP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLPH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLTD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CLVE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMCI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMEC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CMED",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CMEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CMES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMMT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CNOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CNSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "COAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CODA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CODX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "COHR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "COMG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "COMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CONC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CONE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CORE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "COTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CPGX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CPMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CPRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CPTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRDL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CRED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CREM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRYD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRYP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CRYX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSAG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSCF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSE2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSFB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CSGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSIN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSJP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSLP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CSMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSVW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CSZH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CTCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CTDD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CTS3",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CTSS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CTWO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CULV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CURX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CXAC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CXAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAQ",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "CXAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXAW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "CXRT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "D2XC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "D2XG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DAIW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DAMP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DAMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DASE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DASH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DASI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DAUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DAVY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBAG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBAO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBCR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBCX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBDC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBES",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBIX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBLN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBMO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBRU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DBSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBSX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBVX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DBXT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DCAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DCSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DCSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DDTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DDUB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DEAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DEKA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DEXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DGCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DHEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DHLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DICE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DIFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DKED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DKFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DKOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DKTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DKWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DLIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DMAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DMIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DNDK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DNFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DNIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DNSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DOSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DOSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DOTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DOWE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DOWG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DOWM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "DPAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DRCT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DRSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DSMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DSME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DSTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DUMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DUSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DUSB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DUSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DUSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DVFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DWFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DWIN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DWSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "DZBK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EACM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EBHU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBRA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBSD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EBSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBSI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EBSM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EBSN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBSO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBSS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EBSX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EBXV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECAG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECGS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECHO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECNL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ECXE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EDBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDDP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDGD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDGE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EDGL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDGO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDGX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDRF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EDXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EEAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EESE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EESX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EFTP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EGMT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EGSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EIXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ELEU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ELIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ELNO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ELSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ELUK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ELXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EM3S",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EMBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EMCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EMCH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EMDR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EMIB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EMID",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EMIR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EMLD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ENAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ENCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ENMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ENSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ENSX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ENSY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ENTW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ENXB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ENXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EPEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EPRD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EPRL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQCA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQLD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQOC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQOS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQTA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQTB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQTD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EQWB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ERBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ERFQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ERIS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ERST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ESLO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ESPD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ESTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ETFP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ETLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ETOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ETPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ETSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EUAX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EUCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EUCH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EUFN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EUOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EURM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EUSC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EUSP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EUWA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EUWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EUWX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EVOL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EWRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EWSM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXBO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXCP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXDC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXGM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXLP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXMP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXPA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXSB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXSD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXSF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXSH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXSP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXSY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "EXTR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXVP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "EXYY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "FAIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FAST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FCBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FCME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FGEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FGML",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FGMP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FICO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FICX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FIED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FINC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FINN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FINO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FINR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FINY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FISH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FISU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FLTB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FLTR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FLWX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FMTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FMXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FMXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNCS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNDF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNDK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNDS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNEE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNFT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNLT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNLV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FNXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FPWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRAD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "FRAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRAV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRAW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FREI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "FREX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FRRF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "FRTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FSEF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FSHX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FSME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FTFM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FTFS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FTRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FTUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FUSD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "FXAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXFM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXMT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "FXNM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXOP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXRQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXRS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXSW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "FXUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "G1XX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "G360",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GARA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GATE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GBOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GBOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GBWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GEMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GETB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFBO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFIA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GFIB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFIF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFIM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GFIN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFKS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFPO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GFSO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GIPB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GLBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GLLC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GLMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GLOM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GLPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GLPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMBG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMEG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMEO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GMGD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMGE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMGL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMNI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GOVX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GPBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GREE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GRIF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GRIO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GROW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GRSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSBE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSBX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GSCI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSEF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSEI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSIB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSLO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSPX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GSSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GSXT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GTCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GTSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GTSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GTXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GTXS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GXGF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GXGM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GXGR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "GXIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "GXMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAML",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "HAMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAMZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HANA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HANB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HANC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HAND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HANE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HBFR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HBPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HCER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HCHC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HDAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HEDE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HEGX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HELA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HEMO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HESP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HGSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HKME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "HMOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HMTF",
+      "status": "UPDATED"
+    },
+    {
+      "mic": "HOTC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "HPCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HPCS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HPCV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HPCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HPPO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HPSO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HPSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HREU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HRFQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HRSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HRTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HRTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HSBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HSBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HSFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HSTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HSXA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HSXE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "HUDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "HUNG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "HUPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "HWHE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IATS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBGH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBKR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBLX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IBSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICAH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICAP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICAS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICAT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICEL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICEN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICEO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICEU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICKR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICRO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICSH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICSU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICSZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICTQ",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICTW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ICUR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICUS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICXL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ICXR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IDXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IECE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IECL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IENG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IEOS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEXA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEXG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IEXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFCA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IFED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFEN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFLL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFLO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFLS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFUT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IFXA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IFXC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IFXR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IGDL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IIDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IINX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IKBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ILCM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IMAG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMBD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IMCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IMCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMCT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMEN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMFD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMMH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMRD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMSB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "INCA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INCR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INFT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INGE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INGF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "INGS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INGU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INGW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INSR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INTL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "INVE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOCD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOFB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IOFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IOGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOMM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IOTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IPNL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IPSX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IPXP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IPXW",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ISBA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISBV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ISDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ISEC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ISEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ISWV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ITGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ITGL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ITSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ITSM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "IUOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IVCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IVWP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IVZX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "IXSP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "JADX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JASR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "JATA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "JBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JCEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JEFA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JEFB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JEFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JEFS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JEFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "JESI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JISI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JLEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JLEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JLQD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JLSI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "JNSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JNST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPCB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPJX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPMI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JPSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JSEB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JSEF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "JSER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JSES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JSJX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JSSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "JYSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KABU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "KAIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KASH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KBCB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KBLC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KBLL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KBLM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KBLS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KBLT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KCCP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KDPW",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "KELR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KHHU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KLEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KLSH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "KMUX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KNCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KNEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KNIG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KNLI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KNMX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "KOCN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "KOME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KOTF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "KRDE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KRFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "KRME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LAFD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LAFL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LAFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LAKE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LAKX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LAMP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LASF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LASP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LATG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LAVA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LBBW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LBCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LBCW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LBWL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LBWS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LCHC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LCUR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LCXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LEBV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LEDG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LELE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LESI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LEUE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LEUF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LEVL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LICA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIDR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LINX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIQF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIQH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LIQU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LISE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LISG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LISS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LISX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LISZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIUH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LIUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LLAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMAF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMAO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMNR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMNX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LNEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LNFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LOOP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LOUI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LOXY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LOYD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LPPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LPSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LQED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LQFI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "LSSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LTAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LTSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LXJP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "LYNX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "M2AE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MABX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MACB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MACX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MAEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAGM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MAKX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MALM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MALX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MANL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAQE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MAQH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAQI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAQJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAQL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAQU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAQX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MARF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MASG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MATN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MATX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MAXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MBCP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MBPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MCAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MCID",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MCRY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MCSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MCUR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MCXR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MCXS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MCXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MCZK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MDIP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MDRV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MEAU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MEHK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MELO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MEMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MEMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MEMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MEPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MERD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MERF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MERK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MESI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MESQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "METZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MFGL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MFOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MFXA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MFXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MFXR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MHBD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MHBE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MHBL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MHBP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MHEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MHEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MHIP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MIBG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MIBL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MICE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MIDC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MIHI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MISX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MIVX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MIZX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MKAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MKAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MKTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLAX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MLCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLEU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MLEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLIB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MLIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLRQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLVE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MLVX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MLXN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MNDK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MNFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MNIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MNSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MOAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MOCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MOON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MOSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MOTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MPRL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSAX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSBI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSCC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSCX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSDM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSIP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSLC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSLP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSNT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSPL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSRP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSTC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSWP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MSXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MSXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTAH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTAX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTCH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTSA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTSB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTSG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTSM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTSO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTSP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTSS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTSW",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTUS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "MTXA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MTXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUBE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUBL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUBP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUFP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUNA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUNB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUNC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUSN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MUTI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MVCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MXLM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MXNL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MXOP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MXTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MXTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "MYTR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "N2EX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NABA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NABE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NABL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NABP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NABU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NAMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NASB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NASD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NASN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NASX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NATX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NAVE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NBFL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NBLX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NBOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NBXO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NCEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NCME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NCML",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NDCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NDEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NDIG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NDSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NDSO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NDXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NECD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEEQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NEOC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NEOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NEOE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NEON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NESI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NEXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NEXT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NEXY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NFSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NFSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NFSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NGXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NIBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NIBR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NILX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NLAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NLBX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NLPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NMCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NMRA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NMRJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NMSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NNCS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NOCO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NODX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOFF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NOOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NORD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NORX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NOSC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NOSI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NOWX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NPEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NPGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NPMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NSME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NSPO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NSSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NSXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NTRL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NTUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NURD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NURO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NWMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NWNV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXFO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXJP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NXVW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NYFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NYMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NYMX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "NYPC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NYSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NYSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NZFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NZXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NZXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "NZXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "O360",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OBGE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OBGP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OBKL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCTL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCTU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OCXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ODDO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ODOC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ODST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ODXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OFEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "OHVO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OILX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "OKXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OLBB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OLLC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OMCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OMEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OMET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OMGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OMIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OMIP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ONEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ONEP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ONEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ONSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OOTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OPCO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "OPEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "OPMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OPRA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OPSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OPTM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OPTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OSDS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OSLC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OSSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTPB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTPR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OTXT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "OYLD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PARK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PARX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PATF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PAVE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PAYM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PBGR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PCDS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PCSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PDEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PDPT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PDQD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PDQX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PEEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PEPH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PEPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PEPQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PEPW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PEPY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PERP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PESL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PEUR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PFSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PFSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PFTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PFTQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PFTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PFXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PGSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PGTP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PHEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PHSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PIEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PINC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PINI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PINL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PINX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PIPE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PIPR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PIRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PJCX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PKOP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PLDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PLPD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PLPO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PLPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PLPX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PLSX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PLUS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PMXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PNED",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "POEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PORT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "POSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "POTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "POTL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PPEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PRME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PROS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PRSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PSGM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PSTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PSXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PTPG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PULX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "PUMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PUMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PUND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PURE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PVBL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PVMF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "PXIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "QCEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "QMTF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "QMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "QUNT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "QWIK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "QWIX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "R5FX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RABL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "RABO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "RAJA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBCT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBHU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBIV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RBSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RCBX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "RCMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RENC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RESE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "RESF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "REST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "REVX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RFBK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RFIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RFQN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RFQS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RFQU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RICD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "RICX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "RITS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RJXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RLBO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RMMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RMMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "ROCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ROFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ROSR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ROTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RPDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RPWC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RR4G",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RRSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RSEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RTSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RTSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RTSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RTSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RTXF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RULE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RUSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "RVSA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "S360",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "S3FM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SAGE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SANT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SB1M",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBIJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBIU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBIV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SBMF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SCAG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SCLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SCLE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SCOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SCXA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SCXF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SCXM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SCXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SCXS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SEBA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEBL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEBX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SECC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SECD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SECE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SECF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEDC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEDR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SEDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SELC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEPE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SEWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SFCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SFMP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SFOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGA2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGMZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SGOE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SHAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SHAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SHAW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SHSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SICS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIG2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIGH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIGJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIGX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SIMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SIMV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SISI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SISU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SKBB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SKSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SKYX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SLHB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SLKK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SLXT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SMBB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMBD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMBE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMBG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMBP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMFF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SMVA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SNSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SNUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SOHO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPAD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SPAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPBE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPDK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPHR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPNO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPRZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPTR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SPXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SQUA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SRPT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSBI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SSWM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "STAL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "STAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "STFL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STFU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "STFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STRT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "STSI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "STUA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "STXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SUNB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SUNM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SUNO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SUNT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SVES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SVEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SVXI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SWAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SWBI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SWEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SWLT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SWLV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "SWPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SXSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SYFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SYNK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "SZSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "T212",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TBEN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TBLA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TBSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TBSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TBSX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TCDS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TCME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TCML",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TDBL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TDGF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TDON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TDSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TDVS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TDXS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TECO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TEEG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEFD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TEFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEGB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEGI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEIR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEMR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TEOF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEPF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEPG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEPI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEPM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEPR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TEPX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TERA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TERE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TERM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TEUR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TFEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TFSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TFSC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TFSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TFSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TFSG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TFSS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TFSU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TFSV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TGAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TGSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "THEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "THRD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "THRE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TICT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TIRD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TLAB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TLCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMCY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMID",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TMUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TMXS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TNLA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TNLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TNLK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TNLL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TOCP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TOMD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TOMF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TOMG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TOMX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TOWR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPCD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPDE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPDR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPEE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPEO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPEQ",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPES",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPFD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPFR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPID",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPIM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPIO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPIS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPLF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPMF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPMG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPRE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPSB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPSD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TPSO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPSP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPSV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TPSY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TQEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TQEB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TQEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TQEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRAI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRCK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRDC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRDE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TREA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TREO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TREU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TREX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRFW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TRIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRMB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRNL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRQA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRQB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TRQC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TRQD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TRQM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRQS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TRQX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRU1",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRU2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRUX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TRXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSAF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSBF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSBX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSCB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSCD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSED",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSEF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSFF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSFG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSFX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSIG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSMB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSMC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSMG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSMI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSMM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSMR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TSRE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TSUK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TUOB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "TWDT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWEA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWEO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWGP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWJP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWJT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TWSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TXBA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TXSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "TXSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "U360",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBCZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBIM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "UBIN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "UBSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "UBSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBST",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "UBSV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UBSY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UCBA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UCBG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UCDE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UCHU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UCIT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UFEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UGEN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UICE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UKCA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UKEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UKGD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UKOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UKPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UKRE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ULTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "UNGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UPSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "URCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "USEF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "USOB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "USWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "USWP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "UTSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "UTST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VABD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VAGL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VAGM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VALX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VAMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VAVO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VCMO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VCRS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VDRK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VEGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VERT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFMI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VFUK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VFXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VIRT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VIUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VKAB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VLEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VMFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VMTS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VNDM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VOLA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VONT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VPXB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VRXP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VTBC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VTEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "VTLS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VTPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VUBA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VUSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VWAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VWDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "VWDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WABR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBAH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBDM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBDP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBGF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WBKP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBLC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WBMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WBON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WCDE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WCLK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WDER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WEED",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WEEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WELN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WELS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WELX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WETP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WFLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WFLP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WFSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WGAS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WIND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WINS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WINX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WIPO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WMFS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WMSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WMSW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WMTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WMUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WOOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WOPO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WQXL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WSAG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WSBL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WSIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "WSIN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "WTRS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XA1X",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XABC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XABG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XABJ",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XABX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XACD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XACE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XADE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XADF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XADS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XAFR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAIM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XALB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XALG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XALS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XALT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAMC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XANM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XANS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XANT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XAOM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAPI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XAQS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XARC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XARM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XASE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XASM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XASX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XATH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XATL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XATS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XATX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XAUK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XAZX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBAH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBAV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBBF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBBJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBBK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBCC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBCV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBDV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBEY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBFO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBKF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBKK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBLK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBLN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBMF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBMK",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBNV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBOG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBOL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBOM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBOS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBRY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBSP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBTF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBTR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBUD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBUE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBVC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBVM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBVP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XBVR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XBXO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCAI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCAR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XCAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCAY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCBD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCBF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCBO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XCCX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XCDE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCEF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCEG",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XCET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCFF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCGS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCHG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCHI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCNF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCNQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCOL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCRC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XCRO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCSC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XCSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCUE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCUR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCVD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCX2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCYO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XCYS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDBC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XDBV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XDBX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XDCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDFB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDFM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDHA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDLP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDMI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDNB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDRF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDRK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDTB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XDUB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XDWZ",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XEAS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XEBI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEBS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XECB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XECC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XECM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XECO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XECS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XEEE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEEO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XEER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEHQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEID",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XELX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEMB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEMD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEMI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEQT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEQU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEQY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XERE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XERT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XESM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XETD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XETE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XETR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XETX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XEUC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XEUS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XEYE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFCI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFCM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFDA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFFE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFKA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFMN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFND",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFNO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFNX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFOM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFRA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XFTA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XFTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGAI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGCL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGCX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGFI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XGGI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGHA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGLO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGRW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGTG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XGUA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XHEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHER",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XHFT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XHIR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XHKF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHKG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHNF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHNX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XHON",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIAB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIBE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XICB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XICE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XICX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIEL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIEX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIGG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIHK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIJP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIMA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIMC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIMM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIMX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XINE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XINS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XINV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIOM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIPE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIPO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XIQS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XISA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XISE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XISL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XIST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XISX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XJAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XJAS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XJAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XJKT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XJNB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XJPX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XJSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XJWY",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XKAC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKAZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKFB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKGT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XKHA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKHR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKKT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XKLS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKOR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XKOS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKRX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKST",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XKUW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XKYO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLAH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLAO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLCH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLDN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLGT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLIF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLIT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLJM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLJS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLJU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLLB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLOD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLOF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLOM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLOX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLQC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLTO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XLUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XLUX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMDG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMDS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMEF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMEM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMER",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMEV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMEX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMFX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMGE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMIC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMID",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMIF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMIL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMIO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMLI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMLX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMME",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMNT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMNX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMOC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMOL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMON",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMOO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XMOS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMOT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMPW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMRV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMSM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMSW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMTB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMTI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMTS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMUN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMVL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XMXT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNAF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNAI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNCD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNCM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNDQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNDU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNEP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNEW",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNFI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNGM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNGO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNGS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNII",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNKS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNLI",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNLX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNMR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNOM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNQL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNRG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNST",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNXC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNYB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNYC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNYE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNYF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XNYL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNYM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNYS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XNZE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOAA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOAD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOBD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOCH",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XODE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOFF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XOPV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XOSA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOSD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOSJ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOSL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XOSM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XOST",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XOTB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XOTC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XOTP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPAC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPBT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XPET",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPHL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPHO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPHS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPHX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPIC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPIN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XPLU",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XPMC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPMS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPOL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPOM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPOR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPOS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPOT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XPOW",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPRA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPRI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPRM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XPSF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPST",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPTY",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPUK",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPVT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XPXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XQLX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XQMH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XQOD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XQTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XQUI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRAS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRBM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRCB",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XREP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRFQ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRIO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XRIS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRMO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRMS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XRMZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XROS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XROT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XROV",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XROX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRSP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XRTR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XRUS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSAF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSAT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSAU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSBI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSBT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSC1",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSC2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSC3",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSCA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSCL",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSCO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSCU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSDX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSEB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSEC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSEF",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSFA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSFE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSGB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSGE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSGL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSGO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSHE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSHG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSIB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSIC",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSLS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSME",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSMP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSOM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSOP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSPM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSPS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSRM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTV",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSTX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSUR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSVA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSWA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSWB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSWM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSWO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XSWX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XSXF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTAA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTAD",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTAE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTAF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTAI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTAM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTAR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTEH",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTFE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTFF",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTFN",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTIR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTK1",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTK2",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTK3",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTKA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTKO",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTKS",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTKT",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTLX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTND",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTNX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTOE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTPE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTPZ",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTRA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTRD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTRN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTRZ",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTSI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTSX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTUC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTUN",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTUP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTUR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XTXD",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XTXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XUAX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XUBS",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XUGA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XUKR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XULA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XUMP",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XUNI",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XUSE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XVAL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XVAR",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XVES",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XVIA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XVIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XVLA",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XVPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XVPB",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XVSE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XVTX",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XWAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XWAR",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XWBO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XWCE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XWEE",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XXSC",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XXXX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XYIE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XYKT",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XZAG",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XZAM",
+      "status": "EXPIRED"
+    },
+    {
+      "mic": "XZAP",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XZCE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "XZIM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "YKNA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "YLDX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZAPA",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZARX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZBUL",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZBXE",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZERO",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZFXM",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZHEU",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZKBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZOBX",
+      "status": "ACTIVE"
+    },
+    {
+      "mic": "ZODM",
+      "status": "ACTIVE"
+    }
+  ]
+}

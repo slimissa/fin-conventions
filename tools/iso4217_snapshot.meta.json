@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "aa3a212e05fb9b7ff4afba3ed61673e29154d8f580c367dd9a236d2c7be4c9fa",
+    "source": "iso4217",
+    "source_commit": "4a13606ec055a88a48a11acf39628bb3794017dd",
+    "source_sha256": "3834be76a94c361cdee22eaf20283ea47deefa8440dfa96c5642475e9ce27a69",
+    "source_url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v1.9.7/iso4217.json",
+    "source_version": "1.9.7",
+    "vendored_at": "2026-12-23"
+  }
+}

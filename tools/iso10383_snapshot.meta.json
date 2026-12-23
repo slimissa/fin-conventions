@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "3c4816cc8ceef5240daf778d0bb24d361cec7e9a215777bd6bfa5b57ae057747",
+    "source": "iso10383",
+    "source_commit": "44cf79cbb2d01c5bf298fe3f198a0fa911654caf",
+    "source_sha256": "13ee22ac865833db1fc9be18f4882f0e61ae241ceb707a91a9369eab0b172407",
+    "source_url": "https://raw.githubusercontent.com/slimissa/iso10383/refs/tags/v1.1.10/iso10383.json",
+    "source_version": "1.1.10",
+    "vendored_at": "2026-12-23"
+  }
+}

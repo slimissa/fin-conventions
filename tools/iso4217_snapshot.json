@@ -1,0 +1,1629 @@
+{
+  "codes": [
+    {
+      "classification": null,
+      "code": "ADA",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "ADF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ADP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "AED",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "AFA",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "AFN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ALK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ALL",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "AMD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ANG",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "AOA",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "AOK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "AON",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "AOR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ARA",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ARL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ARM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ARP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ARS",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ARY",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ATS",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "AUD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "AWG",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "AZM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "AZN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BAD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BAM",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "BBD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "BDT",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BEC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BEF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BEL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BGJ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BGK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BGL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BGN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BHD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "BIF",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "BMD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BNB",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "BND",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "BOB",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BOP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "fund",
+      "code": "BOV",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BRB",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BRC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BRE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BRL",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BRN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "BRR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BSD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BTC",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "BTN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BUK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BWP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BYB",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BYN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "BYR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "BZD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "CAD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "CDF",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "CHC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "fund",
+      "code": "CHE",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "CHF",
+      "status": "active"
+    },
+    {
+      "classification": "fund",
+      "code": "CHW",
+      "status": "active"
+    },
+    {
+      "classification": "fund",
+      "code": "CLF",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "CLP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "CNH",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "CNY",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "COP",
+      "status": "active"
+    },
+    {
+      "classification": "fund",
+      "code": "COU",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "CRC",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "CSD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "CSJ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "CSK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "CUC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "CUP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "CVE",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "CYP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "CZK",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "DAI",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "DDM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "DEM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "DJF",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "DKK",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "DOGE",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "DOP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "DZD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ECS",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ECV",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "EEK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "EGP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "ERN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ESA",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ESB",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ESP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ETB",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ETH",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "EUR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "FIM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "FJD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "FKP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "FRAX",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "FRF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "GBP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "GEK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "GEL",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "GHC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "GHP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "GHS",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "GIP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "GMD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "GNE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "GNF",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "GNS",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "GQE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "GRD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "GTQ",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "GWE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "GWP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "GYD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "HKD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "HNL",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "HRD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "HRK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "HTG",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "HUF",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "IDR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "IEP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ILP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ILR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ILS",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "INR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "IQD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "IRR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ISJ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ISK",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ITL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "JMD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "JOD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "JPY",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KES",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KGS",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KHR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KMF",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KPW",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KRW",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KWD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KYD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "KZT",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "LAJ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "LAK",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "LBP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "LKR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "LRD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "LSL",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "LSM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LTL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LTT",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LUC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LUF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LUL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LVL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "LVR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "LYD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MAD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MCF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MDL",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MGA",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MGF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MKD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MKN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "MLF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MMK",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MNT",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MOP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MRO",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MRU",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MTL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "MTP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MUR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MVQ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MVR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MWK",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MXN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MXN_OLD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "MXP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "fund",
+      "code": "MXV",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "MYR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "MZE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "MZM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "MZN",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "NAD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "NGN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "NIC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "NIO",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "NLG",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "NOK",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "NPR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "NZD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "OMR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "PAB",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "PEH",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "PEI",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "PEN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "PES",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "PGK",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "PHP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "PKR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "PLN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "PLZ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "PTE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "PYG",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "QAR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "RHD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ROK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ROL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "RON",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "RSD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "RUB",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "RUR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "RWF",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SAR",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SBD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SCR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "SDD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "SDG",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "SDP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "SEK",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SGD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SHP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "SIT",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "SKK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "SLE",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "SLL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "SML",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "SOL",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "SOS",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SRD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "SRG",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "SSP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "STD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "STN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "SUR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "SVC",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SYP",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "SZL",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "THB",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "TJR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "TJS",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "TMM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "TMT",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "TND",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "TOP",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "TPE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "TRL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "TRY",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "TTD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "TUSD",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "TWD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "TZS",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "UAH",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "UAK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "UGS",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "UGW",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "UGX",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "USD",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "USDC",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "USDP",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "USDT",
+      "status": "non_iso"
+    },
+    {
+      "classification": "fund",
+      "code": "USN",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "USS",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "fund",
+      "code": "UYI",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "UYN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "UYP",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "UYU",
+      "status": "active"
+    },
+    {
+      "classification": "fund",
+      "code": "UYW",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "UZS",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "VAL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "VEB",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "indexation",
+      "code": "VED",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "VEF",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "VES",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "VNC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "VND",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "VUV",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "WST",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "XAD",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "XAF",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "XAG",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "XAU",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "XCD",
+      "status": "active"
+    },
+    {
+      "classification": "circulating",
+      "code": "XCG",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "XDR",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "XEU",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "XFO",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "XFU",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "XOF",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "XPD",
+      "status": "non_iso"
+    },
+    {
+      "classification": "circulating",
+      "code": "XPF",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "XPT",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "XRE",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "XRP",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "XSU",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "XUA",
+      "status": "non_iso"
+    },
+    {
+      "classification": null,
+      "code": "YDD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "YER",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "YUD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "YUG",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "YUM",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "YUN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "YUO",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "YUR",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ZAL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ZAR",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ZMK",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ZMW",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ZRN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ZRZ",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ZWC",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ZWD",
+      "status": "withdrawn"
+    },
+    {
+      "classification": "circulating",
+      "code": "ZWG",
+      "status": "active"
+    },
+    {
+      "classification": null,
+      "code": "ZWL",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ZWN",
+      "status": "withdrawn"
+    },
+    {
+      "classification": null,
+      "code": "ZWR",
+      "status": "withdrawn"
+    }
+  ]
+}

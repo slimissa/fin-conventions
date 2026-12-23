@@ -1,0 +1,1132 @@
+{
+  "codes": [
+    {
+      "alpha_2": "AD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AI",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "AL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AN",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "AO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AQ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AX",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "AZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BB",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BJ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BQ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BQ",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "BR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BU",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "BV",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "BY",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "BZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CS",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "CT",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "CU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CV",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CX",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "CZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "DD",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "DE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "DJ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "DK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "DM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "DO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "DY",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "DZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "EC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "EE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "EG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "EH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ER",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ES",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ET",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "EU",
+      "status": "exceptionally-reserved"
+    },
+    {
+      "alpha_2": "FI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "FJ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "FK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "FM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "FO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "FQ",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "FR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "FX",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "GA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GB",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GE",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "GF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GP",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GQ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "GY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "HV",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "ID",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IQ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "IT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "JE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "JM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "JO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "JP",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "JT",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "KE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KP",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "KZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LB",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LV",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "LY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ME",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MI",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "MK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ML",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MP",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MQ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MV",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MX",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "MZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NH",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "NI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NP",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NQ",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "NR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NT",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "NU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "NZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "OM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PC",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "PE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PU",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "PW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "PZ",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "QA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "RE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "RH",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "RO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "RS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "RU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "RW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SB",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SJ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SK",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "SL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ST",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SU",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "SV",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SX",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "SZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TD",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TH",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TJ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TK",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TL",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TO",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TP",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "TR",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TV",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TW",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "TZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "UA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "UG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "UK",
+      "status": "exceptionally-reserved"
+    },
+    {
+      "alpha_2": "UM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "US",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "UY",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "UZ",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VC",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VD",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "VE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VG",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VI",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VN",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "VU",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "WF",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "WK",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "WS",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "XK",
+      "status": "user-assigned"
+    },
+    {
+      "alpha_2": "YD",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "YE",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "YT",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "YU",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "ZA",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ZM",
+      "status": "officially-assigned"
+    },
+    {
+      "alpha_2": "ZR",
+      "status": "withdrawn"
+    },
+    {
+      "alpha_2": "ZW",
+      "status": "officially-assigned"
+    }
+  ]
+}
