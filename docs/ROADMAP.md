@@ -1,0 +1,185 @@
+# fin-conventions: roadmap to perfection
+
+As of 2026-12-23 (first written 2026-11-21) · Owner: LASS · Repo: `slimissa/fin-conventions`
+
+Amended 2026-12-23 by control directives 001: `health.json` replaced by the qlf-sentinel client contract (D3), Layer B keyed by ACTIVE ISO 10383 MICs (D11), FpML universes corrected to the 5.14 Recommendation.
+
+Confidence tags: [Confirmed] = read in a primary source or a sibling repo today · [Likely] = strong inference · [Guess] = gap filled, verify before relying on it.
+
+---
+
+## 0. The goal in one paragraph
+
+fin-conventions is the 7th QuantOS registry. It holds the conventions that turn dates into money: day-count fractions, business-day conventions, roll rules, frequencies, stubs, settlement cycles, money-market bases, spot lags and fixing definitions. **"Perfect" means three things, each machine-checked:** every value is correct against an outside reference, every value in the coverage universe is either present or carries an explicit verdict, and every claim in the docs is verified by CI. The benchmark is `slimissa/iso10383` v1.1.8: one JSON source of truth, everything else generated or checked against it, 18 release gates, a verification report per release. [Confirmed: iso10383 README and `docs/v1.1.8-verification.md`]
+
+---
+
+## 1. Definition of Done: what "perfect" means here
+
+A release is "perfect" only when every line below is true **and checked by a tool**, not by a person reading it.
+
+### 1.1 Correctness
+
+- [ ] Every day-count convention agrees with **QuantLib (pinned)** on the full oracle grid (section 5), or the disagreement has a triage verdict in `docs/divergence_triage.json`.
+- [ ] Every formula has **published worked examples** where a public source has them, stored as fixtures with their citation.
+- [ ] **Property-based tests (Hypothesis)** pass on 10^6 random date pairs per convention: fraction ≥ 0, additivity where the convention promises it, ACT/360 ≥ ACT/365F, 30E/360 ≤ 360 days a year, and so on.
+- [ ] Year fractions are returned as an **exact rational** (`numerator/denominator`, integers) plus a convenience float. The cross-language fixture compares integers, never floats with a tolerance.
+- [ ] Every dated value (settlement cycle, spot lag, money-market basis) cites the **issuer's own document** in `note`, with `effective_from`.
+- [ ] Zero `[Guess]`-level data. Unknown means `unconfirmed` + `recheck_date`, `predicted`, or a triage verdict.
+
+### 1.2 Full coverage
+
+Coverage is defined against a **closed, vendored universe**, so "full" is a number a script computes, not an opinion.
+
+| Concept | Universe (vendored, with `review_by`) | Full coverage = |
+| --- | --- | --- |
+| Day count | FpML `dayCountFractionScheme` 2-3 (13 codes [Confirmed]) + QuantLib day counters (vendored in F1) | Every value implemented, or `out_of_scope` with a reason |
+| Business-day convention | FpML 5.14 `BusinessDayConventionEnum` (8 codes [Confirmed]) | Same |
+| Roll convention | FpML 5.14 `RollConventionEnum` (46 codes: EOM, FRN, IMM family, SFE, TBILL, NONE, day-of-month 1 to 30, weekdays [Confirmed]) | Same |
+| Frequency / period | FpML 5.14 `PeriodExtendedEnum` (5 codes [Confirmed]) | Same |
+| Stub | FpML 5.14 `StubPeriodTypeEnum` (4 codes [Confirmed]) | Same |
+| Compounding method | FpML 5.14 `CompoundingMethodEnum` (4 codes: Flat, None, Straight, SpreadExclusive [Confirmed]) | Same |
+| Settlement cycle | Every MIC in exchange-calendar (74 today [Confirmed]), mapped to its ACTIVE ISO 10383 MIC through `tools/mic_aliases.json`, × instrument class | Dated value or verdict for every pair |
+| Money-market basis, spot lag | Every active ISO 4217 currency in the iso4217 snapshot | Dated value or verdict (`unpublished`, `no_market`) |
+| Overnight RFR / fixing definition | Every benchmark whose administrator publishes a methodology (SOFR, €STR, SONIA, SARON, TONA, CORRA, AONIA, …) [Likely] | Definition fields complete, administrator document cited |
+
+A coverage tool (`tools/check_coverage.py`) prints the ratio per concept. CI fails if any universe value has neither a record nor a verdict.
+
+### 1.3 Engineering (the iso10383 bar)
+
+- [ ] One JSON source of truth per layer; `schema.json` with its own schema version (two axes, as in iso4217's `axes.json`).
+- [ ] Exports: SQL in 4 dialects (ANSI, PostgreSQL, MySQL, SQLite) tested on real PostgreSQL 15 and MySQL 8; CSV in 4 dialects; deterministic Parquet with the version in the footer; all `--check` drift-tested.
+- [ ] Wrappers in Python, JavaScript, Go and Rust, each bundling a byte-identical copy of the JSON and running **one generic engine** driven by the data.
+- [ ] A cross-language fixture: one JSON of queries, identical outputs from all four runners, `--strict` (a skipped suite fails).
+- [ ] A command-line tool (`fincon`), as iso10383 has `iso10383_cli.py`.
+- [ ] `scripts/release.sh` with the essential eight (E1–E8) and the hygiene rules (H1–H10), cited by ID from `docs/rules.md`.
+- [ ] `registry_release.json` + schema, `tools/release_claims.json`, `checksums.json`, `docs/facts.json`, `check_doc_facts.py`, `check_mojibake.py`, `check_doc_links.py`, `check_stale_year_urls.py`, `check_expiring_sources.py`, `check_recheck_dates.py`.
+- [ ] **Date-driven checks run on a daily cron**, not only on push. In exchange-calendar today, `check_recheck_dates.py` runs only in `validate.yml` on push and PR. [Confirmed] fin-conventions fixes this from day one.
+- [ ] Vendored snapshots of iso4217, iso3166, iso10383, settlement-calendar and the FpML schemes, each with `review_by` and a freshness check.
+- [ ] A verification report per release (`docs/vX.Y.Z-verification.md`) listing every gate and its exit code, as iso10383 does.
+- [ ] ADRs in `docs/decisions/` for every binding choice; README "At a glance" table whose numbers are all machine-checked; "Known limitations" section.
+- [ ] qlf-sentinel client contract CC-1 to CC-4 satisfied from the first release. A QLF manifest ships once a written QLF manifest spec exists.
+
+---
+
+## 2. Binding decisions (ADR 0001)
+
+| # | Decision | Status |
+| --- | --- | --- |
+| D1 | Settlement calendars live in a separate registry, `settlement-calendar`. fin-conventions depends on it from phase F3. | Decided |
+| D2 | One generic engine in 4 languages, driven by data; exact rational output. | Decided |
+| D3 | QLF inclusion is decided later. The registry satisfies qlf-sentinel's client contract (CC-1 to CC-4) from its first release. `health.json` is withdrawn. | Decided, amended 2026-12-23 (DIR-001-A) |
+| D4 | Name `fin-conventions` everywhere (repo, PyPI, npm, crates.io). All three names were unregistered on 2026-11-21. [Likely] | Decided |
+| D5 | Formulas are data: each convention is a parameter set, not prose and not code. | Decided |
+| D6 | Identifiers = FpML codes where they exist; aliases carry QuantLib names and the defining document's section. | Decided |
+| D7 | ISDA and ICMA texts are licensed: the registry cites document, version and section, never the text. | Decided |
+| D8 | Full coverage is measured against vendored universes; every universe value has a record or a verdict once its phase is reached. | Decided |
+| D9 | A data decision is accepted only if it keeps traceability to real-world texts as high as possible and preserves trust in them. | Decided 2026-12-22 |
+| D10 | Rust: committed `Cargo.lock` plus a daily scheduled `cargo audit`, from F4b. | Decided |
+| D11 | Layer B is keyed by the ACTIVE ISO 10383 MIC. exchange-calendar MICs that are EXPIRED are mapped through a committed alias table; an unmapped or an unused entry fails CI. | Decided 2026-12-23 (DIR-001-B) |
+
+---
+
+## 3. Data layers
+
+| Layer | File | Changes over time? | Example record |
+| --- | --- | --- | --- |
+| A. Vocabulary and formulas | `conventions.json` | Only per defining-document version | `ACT/ACT.ICMA`: numerator rule, denominator = period length × frequency, needs schedule |
+| B. Market facts | `markets.json` | Yes, `effective_from` lists | US equity settlement T+2 → T+1 from 2024-05-28 [Confirmed: SEC rule] |
+| C. Fixing definitions | `fixings.json` | Occasionally | SONIA: administrator BoE, publication lag, day-count basis |
+
+### 3.1 Day-count record: formula as parameters
+
+```json
+{
+  "id": "30E/360.ISDA",
+  "family": "30/360",
+  "aliases": {"quantlib": "Thirty360(Thirty360.German)", "document": "2006 ISDA Definitions §4.16(h)"},
+  "numerator": {"kind": "thirty_360", "d1_rules": ["d1_31_to_30", "d1_eom_feb_to_30"], "d2_rules": ["d2_31_to_30", "d2_eom_feb_to_30_unless_termination"]},
+  "denominator": {"kind": "fixed", "days": 360},
+  "needs": ["termination_date"],
+  "source": {"document": "2006 ISDA Definitions", "section": "4.16(h)", "licensed": true},
+  "verification": {"class": "reference_compared", "reference": "QuantLib", "coverage": [...]}
+}
+```
+
+[Guess: the QuantLib alias and the section number above are illustrations; F1 verifies each one against the real documents.]
+
+The engine has one implementation per `numerator.kind` and per rule. Adding a convention means adding data and, at most, one new rule.
+
+---
+
+## 4. Phases
+
+Each phase is one or more executor sessions in the fixed prompt format, ending with evidence, "Deviations and Limits" and the tarball.
+
+| Phase | Delivers | Exit gate (all machine-checked) | Release |
+| --- | --- | --- | --- |
+| **F0 Scaffold** | Repo shape copied from iso4217 / iso10383; schema 1.0.0; every integrity gate; daily cron; `release.sh`; vendored iso4217, iso3166, iso10383, exchange-calendar and FpML universes; ADR 0001; qlf-sentinel client contract CC-1 to CC-4 | Empty data validates; CI green; `DRY_RUN=1` release passes; every gate has a test that makes it fail (H10) | 0.1.0 |
+| **F1 Day count, core** | ACT/360, ACT/365F, ACT/365L, ACT/364, ACT/365.25, NL/365, 1/1, the 30/360 family (Bond Basis, US, 30E, 30E ISDA, 30E+), ACT/ACT ISDA and AFB; Python reference engine | QuantLib oracle grid green or triaged; Hypothesis invariants green; exact rationals | 0.2.0 |
+| **F2 Schedules and ACT/ACT ICMA** | Frequency, stubs (short or long, first or last), schedule generation, ACT/ACT ICMA, BUS/252 placeholder (needs calendars) | Schedule fixtures against QuantLib; ICMA worked examples where public | 0.3.0 |
+| **F3 Business days and rolls** | Following, Modified Following, Preceding, Modified Preceding, Nearest, None; EOM, IMM family, day-of-month rolls; joint calendars via settlement-calendar | **Needs settlement-calendar S1 (0.2.0)**; adjustment fixtures on `EUTA`, `USNY`, `GBLO`, `JPTO` and their joins | 0.4.0 |
+| **F4 Distribution** | SQL ×4, CSV ×4, Parquet; JS, Go and Rust engines; cross-language fixture; `fincon` CLI | All four runners agree byte for byte, `--strict`; dialect tests on real PostgreSQL and MySQL | **1.0.0** |
+| **F5 Coverage close-out, Layer A** | Every remaining FpML scheme value implemented or `out_of_scope`; BUS/252 complete | `check_coverage.py` = 100% for Layer A | 1.1.0 |
+| **F6 Settlement cycles (Layer B)** | Dated cycles for all 74 exchange-calendar MICs × instrument classes, from regulators and CSDs (SEC, ESMA, FCA, SEBI, …); EU/UK/CH move to T+1 recorded with sources [Likely: 2027-10-11, verify] | Every pair has a value or verdict; recheck dates on every announced change | 1.2.0 |
+| **F7 Currency conventions (Layer B)** | Money-market basis and spot lag for every active ISO 4217 currency; FX spot rules (USD holiday rule) using settlement-calendar | Every currency has a value or verdict | 1.3.0 |
+| **F8 Fixing definitions (Layer C)** | Overnight RFRs and remaining IBORs: administrator, publication lag, day-count basis, lookback and observation-shift options | Every benchmark cites its administrator's methodology | 1.4.0 |
+| **F9 Publication and QLF** | PyPI, npm, crates.io; QLF manifest regenerated at the tag; `registries.lock` entry | Published packages pass the cross-language fixture from the registry, not the repo | 1.5.0 |
+
+---
+
+## 5. The correctness machinery
+
+### 5.1 Oracle grid (F1 onward)
+
+- **Dates:** every pair (d1, d2) in a grid that covers every month-end, 28/29 February, 30/31 days, year boundaries, leap years 1900 / 2000 / 2100, and same-day pairs. About 50k pairs. [Guess: tune the size in F1]
+- **Reference:** QuantLib-Python, pinned in `constraints-divergence.txt`. The fixture file is generated by a script and committed; CI regenerates it in the weekly divergence workflow and diffs it.
+- **Verdicts:** `library_error`, `registry_error`, `convention_difference`, `unpublished`, as in exchange-calendar.
+
+### 5.2 Published examples
+
+Where an authority publishes worked examples (ICMA, a central bank, a CSD rulebook), they become fixtures with citations. A published example beats the library: if QuantLib disagrees with a published example, the verdict is `library_error`.
+
+### 5.3 Property tests
+
+Hypothesis invariants per family, run in CI with a fixed seed and in the weekly workflow with a fresh one.
+
+### 5.4 Exact arithmetic
+
+The engine works in integers. A float appears only at the API edge. The fixture stores `[numerator, denominator]` reduced to lowest terms.
+
+---
+
+## 6. Sources
+
+| Source | Use | Licence note |
+| --- | --- | --- |
+| ISDA Definitions (2006, 2021) | Defining document for most day counts and BDCs | Licensed: cite section only [Likely] |
+| ICMA rules | ACT/ACT ICMA, bond conventions | Largely members-only [Likely] |
+| FpML coding schemes and schema enumerations | Identifiers and the coverage universe | FpML Public License 3.0; schemes public, schemas need an ISDA sign-in [Confirmed] |
+| Regulators and CSDs (SEC, ESMA, FCA, SEBI, DTCC, Euroclear, …) | Settlement cycles | Public |
+| Benchmark administrators (NY Fed, ECB, BoE, SIX, BoJ, …) | Fixing definitions | Public |
+| QuantLib | Reference implementation | BSD-style licence; used as an oracle, no code copied [Likely] |
+
+When a site blocks the fetcher, the session asks LASS to save the page as a PDF in Firefox and gives him the exact URLs.
+
+---
+
+## 7. Known risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Licensed defining documents can't be quoted | Cite sections; worked examples from public sources; QuantLib as oracle |
+| QuantLib itself is wrong on an edge case | Published examples outrank the library; triage verdict `library_error` |
+| Scope creep into a pricing library | The registry computes year fractions, schedules and adjusted dates only. No discounting, no curves |
+| Coverage universe moves (FpML adds values) | Vendored scheme with `review_by`; daily cron catches expiry |
+| Settlement-calendar slips and blocks F3 | F1–F2 need no calendar; F3 waits, nothing else does |
+
+---
+
+## 8. What this roadmap does not cover
+
+- Pricing, discounting, curve building.
+- Fixing **values** (rates). Only the definitions.
+- Settlement calendars themselves (see `settlement-calendar-ROADMAP.md`).
+- Sequencing against the other registries (see `PARALLEL-BUILD-PLAN.md`).
