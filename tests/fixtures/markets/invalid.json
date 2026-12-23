@@ -1,0 +1,327 @@
+[
+  {
+    "name": "empty_settlement_values",
+    "change": {"op": "set", "path": ["settlement_cycles", 0, "values"], "value": []},
+    "error": {"path": "$.settlement_cycles[0].values", "message": "[] should be non-empty"}
+  },
+  {
+    "name": "missing_basis_in_verification",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "verification", "basis"]},
+    "error": {"path": "$.settlement_cycles[0].verification", "message": "'basis' is a required property"}
+  },
+  {
+    "name": "missing_class_in_verification",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "verification", "class"]},
+    "error": {"path": "$.settlement_cycles[0].verification", "message": "'class' is a required property"}
+  },
+  {
+    "name": "missing_currency_conventions_in_market_verdicts",
+    "change": {"op": "remove", "path": ["verdicts", "currency_conventions"]},
+    "error": {"path": "$.verdicts", "message": "'currency_conventions' is a required property"}
+  },
+  {
+    "name": "missing_currency_conventions_in_markets_file",
+    "change": {"op": "remove", "path": ["currency_conventions"]},
+    "error": {"path": "$", "message": "'currency_conventions' is a required property"}
+  },
+  {
+    "name": "missing_currency_in_currency_convention",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "currency"]},
+    "error": {"path": "$.currency_conventions[0]", "message": "'currency' is a required property"}
+  },
+  {
+    "name": "missing_currency_in_currency_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "currency_conventions", 0, "currency"]},
+    "error": {"path": "$.verdicts.currency_conventions[0]", "message": "'currency' is a required property"}
+  },
+  {
+    "name": "missing_cycle_days_in_settlement_cycle_value",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "cycle_days"]},
+    "error": {"path": "$.settlement_cycles[0].values[0]", "message": "'cycle_days' is a required property"}
+  },
+  {
+    "name": "missing_day_count_in_money_market_basis_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis", 0, "day_count"]},
+    "error": {"path": "$.currency_conventions[0].money_market_basis[0]", "message": "'day_count' is a required property"}
+  },
+  {
+    "name": "missing_days_in_spot_lag_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag", 0, "days"]},
+    "error": {"path": "$.currency_conventions[0].spot_lag[0]", "message": "'days' is a required property"}
+  },
+  {
+    "name": "missing_description_in_meta",
+    "change": {"op": "remove", "path": ["meta", "description"]},
+    "error": {"path": "$.meta", "message": "'description' is a required property"}
+  },
+  {
+    "name": "missing_document_in_issuer_source",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "source", "document"]},
+    "error": {"path": "$.settlement_cycles[0].values[0].source", "message": "'document' is a required property"}
+  },
+  {
+    "name": "missing_effective_from_in_money_market_basis_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis", 0, "effective_from"]},
+    "error": {"path": "$.currency_conventions[0].money_market_basis[0]", "message": "'effective_from' is a required property"}
+  },
+  {
+    "name": "missing_effective_from_in_settlement_cycle_value",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "effective_from"]},
+    "error": {"path": "$.settlement_cycles[0].values[0]", "message": "'effective_from' is a required property"}
+  },
+  {
+    "name": "missing_effective_from_in_spot_lag_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag", 0, "effective_from"]},
+    "error": {"path": "$.currency_conventions[0].spot_lag[0]", "message": "'effective_from' is a required property"}
+  },
+  {
+    "name": "missing_field_in_currency_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "currency_conventions", 0, "field"]},
+    "error": {"path": "$.verdicts.currency_conventions[0]", "message": "'field' is a required property"}
+  },
+  {
+    "name": "missing_from_in_verification_coverage",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "verification", "coverage", 0, "from"]},
+    "error": {"path": "$.currency_conventions[0].verification.coverage[0]", "message": "'from' is a required property"}
+  },
+  {
+    "name": "missing_instrument_class_in_settlement_cycle",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "instrument_class"]},
+    "error": {"path": "$.settlement_cycles[0]", "message": "'instrument_class' is a required property"}
+  },
+  {
+    "name": "missing_instrument_class_in_settlement_cycle_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "settlement_cycles", 0, "instrument_class"]},
+    "error": {"path": "$.verdicts.settlement_cycles[0]", "message": "'instrument_class' is a required property"}
+  },
+  {
+    "name": "missing_issuer_in_issuer_source",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "source", "issuer"]},
+    "error": {"path": "$.settlement_cycles[0].values[0].source", "message": "'issuer' is a required property"}
+  },
+  {
+    "name": "missing_last_checked_in_verification",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "verification", "last_checked"]},
+    "error": {"path": "$.settlement_cycles[0].verification", "message": "'last_checked' is a required property"}
+  },
+  {
+    "name": "missing_license_in_meta",
+    "change": {"op": "remove", "path": ["meta", "license"]},
+    "error": {"path": "$.meta", "message": "'license' is a required property"}
+  },
+  {
+    "name": "missing_meta_in_markets_file",
+    "change": {"op": "remove", "path": ["meta"]},
+    "error": {"path": "$", "message": "'meta' is a required property"}
+  },
+  {
+    "name": "missing_mic_in_settlement_cycle",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "mic"]},
+    "error": {"path": "$.settlement_cycles[0]", "message": "'mic' is a required property"}
+  },
+  {
+    "name": "missing_mic_in_settlement_cycle_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "settlement_cycles", 0, "mic"]},
+    "error": {"path": "$.verdicts.settlement_cycles[0]", "message": "'mic' is a required property"}
+  },
+  {
+    "name": "missing_money_market_basis_in_currency_convention",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis"]},
+    "error": {"path": "$.currency_conventions[0]", "message": "'money_market_basis' is a required property"}
+  },
+  {
+    "name": "missing_note_in_money_market_basis_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis", 0, "note"]},
+    "error": {"path": "$.currency_conventions[0].money_market_basis[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_settlement_cycle_value",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "note"]},
+    "error": {"path": "$.settlement_cycles[0].values[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_spot_lag_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag", 0, "note"]},
+    "error": {"path": "$.currency_conventions[0].spot_lag[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_project_in_meta",
+    "change": {"op": "remove", "path": ["meta", "project"]},
+    "error": {"path": "$.meta", "message": "'project' is a required property"}
+  },
+  {
+    "name": "missing_reason_in_currency_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "currency_conventions", 0, "reason"]},
+    "error": {"path": "$.verdicts.currency_conventions[0]", "message": "'reason' is a required property"}
+  },
+  {
+    "name": "missing_reason_in_settlement_cycle_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "settlement_cycles", 0, "reason"]},
+    "error": {"path": "$.verdicts.settlement_cycles[0]", "message": "'reason' is a required property"}
+  },
+  {
+    "name": "missing_recheck_date_in_money_market_basis_value_when_unconfirmed_or_predicted",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis", 1, "recheck_date"]},
+    "error": {"path": "$.currency_conventions[0].money_market_basis[1]", "message": "'recheck_date' is a required property"}
+  },
+  {
+    "name": "missing_recheck_date_in_settlement_cycle_value_when_unconfirmed_or_predicted",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 1, "recheck_date"]},
+    "error": {"path": "$.settlement_cycles[0].values[1]", "message": "'recheck_date' is a required property"}
+  },
+  {
+    "name": "missing_recheck_date_in_spot_lag_value_when_unconfirmed_or_predicted",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag", 1, "recheck_date"]},
+    "error": {"path": "$.currency_conventions[0].spot_lag[1]", "message": "'recheck_date' is a required property"}
+  },
+  {
+    "name": "missing_recheck_date_when_predicted",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 2, "recheck_date"]},
+    "error": {"path": "$.settlement_cycles[0].values[2]", "message": "'recheck_date' is a required property"}
+  },
+  {
+    "name": "missing_reference_in_verification_when_example_verified_or_reference_compared",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "verification", "reference"]},
+    "error": {"path": "$.currency_conventions[0].verification", "message": "'reference' is a required property"}
+  },
+  {
+    "name": "missing_schema_version_in_meta",
+    "change": {"op": "remove", "path": ["meta", "schema_version"]},
+    "error": {"path": "$.meta", "message": "'schema_version' is a required property"}
+  },
+  {
+    "name": "missing_settlement_cycles_in_market_verdicts",
+    "change": {"op": "remove", "path": ["verdicts", "settlement_cycles"]},
+    "error": {"path": "$.verdicts", "message": "'settlement_cycles' is a required property"}
+  },
+  {
+    "name": "missing_settlement_cycles_in_markets_file",
+    "change": {"op": "remove", "path": ["settlement_cycles"]},
+    "error": {"path": "$", "message": "'settlement_cycles' is a required property"}
+  },
+  {
+    "name": "missing_source_in_money_market_basis_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis", 0, "source"]},
+    "error": {"path": "$.currency_conventions[0].money_market_basis[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_settlement_cycle_value",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "source"]},
+    "error": {"path": "$.settlement_cycles[0].values[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_spot_lag_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag", 0, "source"]},
+    "error": {"path": "$.currency_conventions[0].spot_lag[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_verification_coverage",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "verification", "coverage", 0, "source"]},
+    "error": {"path": "$.currency_conventions[0].verification.coverage[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_spot_lag_in_currency_convention",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag"]},
+    "error": {"path": "$.currency_conventions[0]", "message": "'spot_lag' is a required property"}
+  },
+  {
+    "name": "missing_status_in_money_market_basis_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "money_market_basis", 0, "status"]},
+    "error": {"path": "$.currency_conventions[0].money_market_basis[0]", "message": "'status' is a required property"}
+  },
+  {
+    "name": "missing_status_in_settlement_cycle_value",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "status"]},
+    "error": {"path": "$.settlement_cycles[0].values[0]", "message": "'status' is a required property"}
+  },
+  {
+    "name": "missing_status_in_spot_lag_value",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "spot_lag", 0, "status"]},
+    "error": {"path": "$.currency_conventions[0].spot_lag[0]", "message": "'status' is a required property"}
+  },
+  {
+    "name": "missing_to_in_verification_coverage",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "verification", "coverage", 0, "to"]},
+    "error": {"path": "$.currency_conventions[0].verification.coverage[0]", "message": "'to' is a required property"}
+  },
+  {
+    "name": "missing_updated_in_meta",
+    "change": {"op": "remove", "path": ["meta", "updated"]},
+    "error": {"path": "$.meta", "message": "'updated' is a required property"}
+  },
+  {
+    "name": "missing_url_in_issuer_source",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values", 0, "source", "url"]},
+    "error": {"path": "$.settlement_cycles[0].values[0].source", "message": "'url' is a required property"}
+  },
+  {
+    "name": "missing_values_in_settlement_cycle",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "values"]},
+    "error": {"path": "$.settlement_cycles[0]", "message": "'values' is a required property"}
+  },
+  {
+    "name": "missing_verdict_in_currency_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "currency_conventions", 0, "verdict"]},
+    "error": {"path": "$.verdicts.currency_conventions[0]", "message": "'verdict' is a required property"}
+  },
+  {
+    "name": "missing_verdict_in_settlement_cycle_verdict",
+    "change": {"op": "remove", "path": ["verdicts", "settlement_cycles", 0, "verdict"]},
+    "error": {"path": "$.verdicts.settlement_cycles[0]", "message": "'verdict' is a required property"}
+  },
+  {
+    "name": "missing_verdicts_in_markets_file",
+    "change": {"op": "remove", "path": ["verdicts"]},
+    "error": {"path": "$", "message": "'verdicts' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_currency_convention",
+    "change": {"op": "remove", "path": ["currency_conventions", 0, "verification"]},
+    "error": {"path": "$.currency_conventions[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_settlement_cycle",
+    "change": {"op": "remove", "path": ["settlement_cycles", 0, "verification"]},
+    "error": {"path": "$.settlement_cycles[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_version_in_meta",
+    "change": {"op": "remove", "path": ["meta", "version"]},
+    "error": {"path": "$.meta", "message": "'version' is a required property"}
+  },
+  {
+    "name": "unknown_basis_in_verification",
+    "change": {"op": "set", "path": ["settlement_cycles", 0, "verification", "basis", 0], "value": "not_a_value"},
+    "error": {"path": "$.settlement_cycles[0].verification.basis[0]", "message": "'not_a_value' is not one of ['defining_document', 'issuer_document', 'published_example', 'quantlib_oracle']"}
+  },
+  {
+    "name": "unknown_class_in_verification",
+    "change": {"op": "set", "path": ["settlement_cycles", 0, "verification", "class"], "value": "not_a_value"},
+    "error": {"path": "$.settlement_cycles[0].verification.class", "message": "'not_a_value' is not one of ['source_verified', 'example_verified', 'reference_compared', 'single_source']"}
+  },
+  {
+    "name": "unknown_field_in_currency_convention_verdict",
+    "change": {"op": "set", "path": ["verdicts", "currency_conventions", 0, "field"], "value": "not_a_value"},
+    "error": {"path": "$.verdicts.currency_conventions[0].field", "message": "'not_a_value' is not one of ['money_market_basis', 'spot_lag']"}
+  },
+  {
+    "name": "unknown_instrument_class",
+    "change": {"op": "set", "path": ["settlement_cycles", 0, "instrument_class"], "value": "not_a_value"},
+    "error": {"path": "$.settlement_cycles[0].instrument_class", "message": "'not_a_value' is not one of ['equity', 'etf', 'corporate_bond', 'government_bond']"}
+  },
+  {
+    "name": "unknown_license_in_meta",
+    "change": {"op": "set", "path": ["meta", "license"], "value": "not_a_value"},
+    "error": {"path": "$.meta.license", "message": "'Apache-2.0' was expected"}
+  },
+  {
+    "name": "unknown_market_verdict",
+    "change": {"op": "set", "path": ["verdicts", "settlement_cycles", 0, "verdict"], "value": "not_a_value"},
+    "error": {"path": "$.verdicts.settlement_cycles[0].verdict", "message": "'not_a_value' is not one of ['unpublished', 'no_market']"}
+  },
+  {
+    "name": "unknown_status",
+    "change": {"op": "set", "path": ["settlement_cycles", 0, "values", 0, "status"], "value": "not_a_value"},
+    "error": {"path": "$.settlement_cycles[0].values[0].status", "message": "'not_a_value' is not one of ['confirmed', 'unconfirmed', 'predicted']"}
+  }
+]

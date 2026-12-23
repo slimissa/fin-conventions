@@ -1,0 +1,637 @@
+[
+  {
+    "name": "aliases_fpml_as_string",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "aliases", "fpml"], "value": "TEST/A"},
+    "error": {"path": "$.records.day_count[0].aliases.fpml", "message": "'TEST/A' is not of type 'array'"}
+  },
+  {
+    "name": "d1_rules_without_thirty_360",
+    "change": {"op": "append", "path": ["records", "day_count", 1, "numerator", "d1_rules"], "value": "d1_31_to_30"},
+    "error": {"path": "$.records.day_count[1].numerator.d1_rules", "message": "['d1_31_to_30'] is expected to be empty"}
+  },
+  {
+    "name": "d2_rules_without_thirty_360",
+    "change": {"op": "append", "path": ["records", "day_count", 1, "numerator", "d2_rules"], "value": "d2_31_to_30"},
+    "error": {"path": "$.records.day_count[1].numerator.d2_rules", "message": "['d2_31_to_30'] is expected to be empty"}
+  },
+  {
+    "name": "days_without_fixed_denominator",
+    "change": {"op": "set", "path": ["records", "day_count", 1, "denominator", "days"], "value": 365},
+    "error": {"path": "$.records.day_count[1].denominator", "message": "False schema does not allow 365"}
+  },
+  {
+    "name": "missing_adjustment_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "adjustment"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'adjustment' is a required property"}
+  },
+  {
+    "name": "missing_aliases_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "aliases"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'aliases' is a required property"}
+  },
+  {
+    "name": "missing_aliases_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "aliases"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'aliases' is a required property"}
+  },
+  {
+    "name": "missing_aliases_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "aliases"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'aliases' is a required property"}
+  },
+  {
+    "name": "missing_aliases_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "aliases"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'aliases' is a required property"}
+  },
+  {
+    "name": "missing_aliases_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "aliases"]},
+    "error": {"path": "$.records.roll[0]", "message": "'aliases' is a required property"}
+  },
+  {
+    "name": "missing_aliases_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "aliases"]},
+    "error": {"path": "$.records.stub[0]", "message": "'aliases' is a required property"}
+  },
+  {
+    "name": "missing_basis_in_verification",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "basis"]},
+    "error": {"path": "$.records.day_count[0].verification", "message": "'basis' is a required property"}
+  },
+  {
+    "name": "missing_business_day_in_convention_records",
+    "change": {"op": "remove", "path": ["records", "business_day"]},
+    "error": {"path": "$.records", "message": "'business_day' is a required property"}
+  },
+  {
+    "name": "missing_class_in_verification",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "class"]},
+    "error": {"path": "$.records.day_count[0].verification", "message": "'class' is a required property"}
+  },
+  {
+    "name": "missing_compounding_in_convention_records",
+    "change": {"op": "remove", "path": ["records", "compounding"]},
+    "error": {"path": "$.records", "message": "'compounding' is a required property"}
+  },
+  {
+    "name": "missing_concept_in_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", 0, "concept"]},
+    "error": {"path": "$.verdicts[0]", "message": "'concept' is a required property"}
+  },
+  {
+    "name": "missing_d1_rules_in_numerator",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "numerator", "d1_rules"]},
+    "error": {"path": "$.records.day_count[0].numerator", "message": "'d1_rules' is a required property"}
+  },
+  {
+    "name": "missing_d2_rules_in_numerator",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "numerator", "d2_rules"]},
+    "error": {"path": "$.records.day_count[0].numerator", "message": "'d2_rules' is a required property"}
+  },
+  {
+    "name": "missing_day_count_in_convention_records",
+    "change": {"op": "remove", "path": ["records", "day_count"]},
+    "error": {"path": "$.records", "message": "'day_count' is a required property"}
+  },
+  {
+    "name": "missing_day_in_roll_rule_when_day_of_month",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "rule", "day"]},
+    "error": {"path": "$.records.roll[0].rule", "message": "'day' is a required property"}
+  },
+  {
+    "name": "missing_days_in_denominator_when_fixed",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "denominator", "days"]},
+    "error": {"path": "$.records.day_count[0].denominator", "message": "'days' is a required property"}
+  },
+  {
+    "name": "missing_denominator_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "denominator"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'denominator' is a required property"}
+  },
+  {
+    "name": "missing_description_in_meta",
+    "change": {"op": "remove", "path": ["meta", "description"]},
+    "error": {"path": "$.meta", "message": "'description' is a required property"}
+  },
+  {
+    "name": "missing_direction_in_business_day_adjustment",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "adjustment", "direction"]},
+    "error": {"path": "$.records.business_day[0].adjustment", "message": "'direction' is a required property"}
+  },
+  {
+    "name": "missing_document_in_aliases",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "aliases", "document"]},
+    "error": {"path": "$.records.day_count[0].aliases", "message": "'document' is a required property"}
+  },
+  {
+    "name": "missing_document_in_defining_source",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "source", "document"]},
+    "error": {"path": "$.records.day_count[0].source", "message": "'document' is a required property"}
+  },
+  {
+    "name": "missing_family_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "family"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_family_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "family"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_family_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "family"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_family_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "family"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_family_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "family"]},
+    "error": {"path": "$.records.roll[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_family_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "family"]},
+    "error": {"path": "$.records.stub[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_fpml_in_aliases",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "aliases", "fpml"]},
+    "error": {"path": "$.records.day_count[0].aliases", "message": "'fpml' is a required property"}
+  },
+  {
+    "name": "missing_fpml_status_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "fpml_status"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'fpml_status' is a required property"}
+  },
+  {
+    "name": "missing_fpml_status_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "fpml_status"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'fpml_status' is a required property"}
+  },
+  {
+    "name": "missing_fpml_status_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "fpml_status"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'fpml_status' is a required property"}
+  },
+  {
+    "name": "missing_fpml_status_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "fpml_status"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'fpml_status' is a required property"}
+  },
+  {
+    "name": "missing_fpml_status_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "fpml_status"]},
+    "error": {"path": "$.records.roll[0]", "message": "'fpml_status' is a required property"}
+  },
+  {
+    "name": "missing_fpml_status_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "fpml_status"]},
+    "error": {"path": "$.records.stub[0]", "message": "'fpml_status' is a required property"}
+  },
+  {
+    "name": "missing_frequency_in_convention_records",
+    "change": {"op": "remove", "path": ["records", "frequency"]},
+    "error": {"path": "$.records", "message": "'frequency' is a required property"}
+  },
+  {
+    "name": "missing_from_in_verification_coverage",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "coverage", 0, "from"]},
+    "error": {"path": "$.records.day_count[0].verification.coverage[0]", "message": "'from' is a required property"}
+  },
+  {
+    "name": "missing_id_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "id"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_id_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "id"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_id_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "id"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_id_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "id"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_id_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "id"]},
+    "error": {"path": "$.records.roll[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_id_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "id"]},
+    "error": {"path": "$.records.stub[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_kind_in_compounding_method",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "method", "kind"]},
+    "error": {"path": "$.records.compounding[0].method", "message": "'kind' is a required property"}
+  },
+  {
+    "name": "missing_kind_in_denominator",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "denominator", "kind"]},
+    "error": {"path": "$.records.day_count[0].denominator", "message": "'kind' is a required property"}
+  },
+  {
+    "name": "missing_kind_in_numerator",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "numerator", "kind"]},
+    "error": {"path": "$.records.day_count[0].numerator", "message": "'kind' is a required property"}
+  },
+  {
+    "name": "missing_kind_in_roll_rule",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "rule", "kind"]},
+    "error": {"path": "$.records.roll[0].rule", "message": "'kind' is a required property"}
+  },
+  {
+    "name": "missing_last_checked_in_verification",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "last_checked"]},
+    "error": {"path": "$.records.day_count[0].verification", "message": "'last_checked' is a required property"}
+  },
+  {
+    "name": "missing_length_in_stub_period",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "stub_period", "length"]},
+    "error": {"path": "$.records.stub[0].stub_period", "message": "'length' is a required property"}
+  },
+  {
+    "name": "missing_license_in_meta",
+    "change": {"op": "remove", "path": ["meta", "license"]},
+    "error": {"path": "$.meta", "message": "'license' is a required property"}
+  },
+  {
+    "name": "missing_licensed_in_defining_source",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "source", "licensed"]},
+    "error": {"path": "$.records.day_count[0].source", "message": "'licensed' is a required property"}
+  },
+  {
+    "name": "missing_meta_in_conventions_file",
+    "change": {"op": "remove", "path": ["meta"]},
+    "error": {"path": "$", "message": "'meta' is a required property"}
+  },
+  {
+    "name": "missing_method_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "method"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'method' is a required property"}
+  },
+  {
+    "name": "missing_multiplier_in_period",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "period", "multiplier"]},
+    "error": {"path": "$.records.frequency[0].period", "message": "'multiplier' is a required property"}
+  },
+  {
+    "name": "missing_needs_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "needs"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'needs' is a required property"}
+  },
+  {
+    "name": "missing_note_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "note"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "note"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "note"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "note"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "note"]},
+    "error": {"path": "$.records.roll[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_note_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "note"]},
+    "error": {"path": "$.records.stub[0]", "message": "'note' is a required property"}
+  },
+  {
+    "name": "missing_nth_in_roll_rule_when_nth_weekday_of_month",
+    "change": {"op": "remove", "path": ["records", "roll", 2, "rule", "nth"]},
+    "error": {"path": "$.records.roll[2].rule", "message": "'nth' is a required property"}
+  },
+  {
+    "name": "missing_numerator_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "numerator"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'numerator' is a required property"}
+  },
+  {
+    "name": "missing_period_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "period"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'period' is a required property"}
+  },
+  {
+    "name": "missing_position_in_stub_period",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "stub_period", "position"]},
+    "error": {"path": "$.records.stub[0].stub_period", "message": "'position' is a required property"}
+  },
+  {
+    "name": "missing_project_in_meta",
+    "change": {"op": "remove", "path": ["meta", "project"]},
+    "error": {"path": "$.meta", "message": "'project' is a required property"}
+  },
+  {
+    "name": "missing_quantlib_in_aliases",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "aliases", "quantlib"]},
+    "error": {"path": "$.records.day_count[0].aliases", "message": "'quantlib' is a required property"}
+  },
+  {
+    "name": "missing_reason_in_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", 0, "reason"]},
+    "error": {"path": "$.verdicts[0]", "message": "'reason' is a required property"}
+  },
+  {
+    "name": "missing_records_in_conventions_file",
+    "change": {"op": "remove", "path": ["records"]},
+    "error": {"path": "$", "message": "'records' is a required property"}
+  },
+  {
+    "name": "missing_reference_in_verification_when_example_verified_or_reference_compared",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "reference"]},
+    "error": {"path": "$.records.day_count[0].verification", "message": "'reference' is a required property"}
+  },
+  {
+    "name": "missing_roll_in_convention_records",
+    "change": {"op": "remove", "path": ["records", "roll"]},
+    "error": {"path": "$.records", "message": "'roll' is a required property"}
+  },
+  {
+    "name": "missing_rule_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "rule"]},
+    "error": {"path": "$.records.roll[0]", "message": "'rule' is a required property"}
+  },
+  {
+    "name": "missing_schema_version_in_meta",
+    "change": {"op": "remove", "path": ["meta", "schema_version"]},
+    "error": {"path": "$.meta", "message": "'schema_version' is a required property"}
+  },
+  {
+    "name": "missing_section_in_defining_source",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "source", "section"]},
+    "error": {"path": "$.records.day_count[0].source", "message": "'section' is a required property"}
+  },
+  {
+    "name": "missing_source_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "source"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "source"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "source"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "source"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "source"]},
+    "error": {"path": "$.records.roll[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "source"]},
+    "error": {"path": "$.records.stub[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_source_in_verification_coverage",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "coverage", 0, "source"]},
+    "error": {"path": "$.records.day_count[0].verification.coverage[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_stay_in_month_in_business_day_adjustment",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "adjustment", "stay_in_month"]},
+    "error": {"path": "$.records.business_day[0].adjustment", "message": "'stay_in_month' is a required property"}
+  },
+  {
+    "name": "missing_stub_in_convention_records",
+    "change": {"op": "remove", "path": ["records", "stub"]},
+    "error": {"path": "$.records", "message": "'stub' is a required property"}
+  },
+  {
+    "name": "missing_stub_period_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "stub_period"]},
+    "error": {"path": "$.records.stub[0]", "message": "'stub_period' is a required property"}
+  },
+  {
+    "name": "missing_to_in_verification_coverage",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification", "coverage", 0, "to"]},
+    "error": {"path": "$.records.day_count[0].verification.coverage[0]", "message": "'to' is a required property"}
+  },
+  {
+    "name": "missing_unit_in_period",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "period", "unit"]},
+    "error": {"path": "$.records.frequency[0].period", "message": "'unit' is a required property"}
+  },
+  {
+    "name": "missing_universe_in_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", 0, "universe"]},
+    "error": {"path": "$.verdicts[0]", "message": "'universe' is a required property"}
+  },
+  {
+    "name": "missing_updated_in_meta",
+    "change": {"op": "remove", "path": ["meta", "updated"]},
+    "error": {"path": "$.meta", "message": "'updated' is a required property"}
+  },
+  {
+    "name": "missing_value_in_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", 0, "value"]},
+    "error": {"path": "$.verdicts[0]", "message": "'value' is a required property"}
+  },
+  {
+    "name": "missing_verdict_in_convention_verdict",
+    "change": {"op": "remove", "path": ["verdicts", 0, "verdict"]},
+    "error": {"path": "$.verdicts[0]", "message": "'verdict' is a required property"}
+  },
+  {
+    "name": "missing_verdicts_in_conventions_file",
+    "change": {"op": "remove", "path": ["verdicts"]},
+    "error": {"path": "$", "message": "'verdicts' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_business_day_record",
+    "change": {"op": "remove", "path": ["records", "business_day", 0, "verification"]},
+    "error": {"path": "$.records.business_day[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_compounding_record",
+    "change": {"op": "remove", "path": ["records", "compounding", 0, "verification"]},
+    "error": {"path": "$.records.compounding[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_day_count_record",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "verification"]},
+    "error": {"path": "$.records.day_count[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_frequency_record",
+    "change": {"op": "remove", "path": ["records", "frequency", 0, "verification"]},
+    "error": {"path": "$.records.frequency[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_roll_record",
+    "change": {"op": "remove", "path": ["records", "roll", 0, "verification"]},
+    "error": {"path": "$.records.roll[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_stub_record",
+    "change": {"op": "remove", "path": ["records", "stub", 0, "verification"]},
+    "error": {"path": "$.records.stub[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_version_in_defining_source",
+    "change": {"op": "remove", "path": ["records", "day_count", 0, "source", "version"]},
+    "error": {"path": "$.records.day_count[0].source", "message": "'version' is a required property"}
+  },
+  {
+    "name": "missing_version_in_meta",
+    "change": {"op": "remove", "path": ["meta", "version"]},
+    "error": {"path": "$.meta", "message": "'version' is a required property"}
+  },
+  {
+    "name": "missing_weekday_in_roll_rule_when_nth_weekday_of_month",
+    "change": {"op": "remove", "path": ["records", "roll", 2, "rule", "weekday"]},
+    "error": {"path": "$.records.roll[2].rule", "message": "'weekday' is a required property"}
+  },
+  {
+    "name": "missing_weekday_in_roll_rule_when_weekday",
+    "change": {"op": "remove", "path": ["records", "roll", 1, "rule", "weekday"]},
+    "error": {"path": "$.records.roll[1].rule", "message": "'weekday' is a required property"}
+  },
+  {
+    "name": "null_section_in_licensed_source",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "source", "section"], "value": null},
+    "error": {"path": "$.records.day_count[0].source.section", "message": "None is not of type 'string'"}
+  },
+  {
+    "name": "null_version_in_licensed_source",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "source", "version"], "value": null},
+    "error": {"path": "$.records.day_count[0].source.version", "message": "None is not of type 'string'"}
+  },
+  {
+    "name": "unknown_basis_in_verification",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "verification", "basis", 0], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].verification.basis[0]", "message": "'not_a_value' is not one of ['defining_document', 'issuer_document', 'published_example', 'quantlib_oracle']"}
+  },
+  {
+    "name": "unknown_class_in_verification",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "verification", "class"], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].verification.class", "message": "'not_a_value' is not one of ['source_verified', 'example_verified', 'reference_compared', 'single_source']"}
+  },
+  {
+    "name": "unknown_concept",
+    "change": {"op": "set", "path": ["verdicts", 0, "concept"], "value": "not_a_value"},
+    "error": {"path": "$.verdicts[0].concept", "message": "'not_a_value' is not one of ['day_count', 'business_day', 'roll', 'frequency', 'stub', 'compounding']"}
+  },
+  {
+    "name": "unknown_d1_rule",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "numerator", "d1_rules", 0], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].numerator.d1_rules[0]", "message": "'not_a_value' is not one of ['d1_31_to_30', 'd1_eom_feb_to_30']"}
+  },
+  {
+    "name": "unknown_d2_rule",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "numerator", "d2_rules", 0], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].numerator.d2_rules[0]", "message": "'not_a_value' is not one of ['d2_31_to_30', 'd2_31_to_30_if_d1_30_or_31', 'd2_31_to_next_month_1', 'd2_eom_feb_to_30_if_d1_eom_feb', 'd2_eom_feb_to_30_unless_termination']"}
+  },
+  {
+    "name": "unknown_direction_in_business_day_adjustment",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment", "direction"], "value": "not_a_value"},
+    "error": {"path": "$.records.business_day[0].adjustment.direction", "message": "'not_a_value' is not one of ['none', 'following', 'preceding', 'nearest']"}
+  },
+  {
+    "name": "unknown_fpml_status",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "fpml_status"], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].fpml_status", "message": "'not_a_value' is not one of ['in_scheme', 'not_in_scheme']"}
+  },
+  {
+    "name": "unknown_key_in_day_count_record",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "formula"], "value": "text"},
+    "error": {"path": "$.records.day_count[0]", "message": "Additional properties are not allowed ('formula' was unexpected)"}
+  },
+  {
+    "name": "unknown_kind_in_compounding_method",
+    "change": {"op": "set", "path": ["records", "compounding", 0, "method", "kind"], "value": "not_a_value"},
+    "error": {"path": "$.records.compounding[0].method.kind", "message": "'not_a_value' is not one of ['none', 'straight', 'flat', 'spread_exclusive']"}
+  },
+  {
+    "name": "unknown_kind_in_denominator",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "denominator", "kind"], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].denominator.kind", "message": "'not_a_value' is not one of ['fixed', 'split_by_calendar_year', 'leap_day_dependent', 'whole_years_then_remainder', 'period_length_times_frequency', 'unit']"}
+  },
+  {
+    "name": "unknown_kind_in_numerator",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "numerator", "kind"], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].numerator.kind", "message": "'not_a_value' is not one of ['actual_days', 'actual_days_excluding_feb_29', 'business_days', 'unit', 'thirty_360']"}
+  },
+  {
+    "name": "unknown_kind_in_roll_rule",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule", "kind"], "value": "not_a_value"},
+    "error": {"path": "$.records.roll[0].rule.kind", "message": "'not_a_value' is not one of ['none', 'end_of_month', 'day_of_month', 'weekday', 'nth_weekday_of_month']"}
+  },
+  {
+    "name": "unknown_length_in_stub_period",
+    "change": {"op": "set", "path": ["records", "stub", 0, "stub_period", "length"], "value": "not_a_value"},
+    "error": {"path": "$.records.stub[0].stub_period.length", "message": "'not_a_value' is not one of ['short', 'long']"}
+  },
+  {
+    "name": "unknown_license_in_meta",
+    "change": {"op": "set", "path": ["meta", "license"], "value": "not_a_value"},
+    "error": {"path": "$.meta.license", "message": "'Apache-2.0' was expected"}
+  },
+  {
+    "name": "unknown_need",
+    "change": {"op": "set", "path": ["records", "day_count", 0, "needs", 0], "value": "not_a_value"},
+    "error": {"path": "$.records.day_count[0].needs[0]", "message": "'not_a_value' is not one of ['termination_date', 'schedule', 'frequency', 'business_calendar']"}
+  },
+  {
+    "name": "unknown_position_in_stub_period",
+    "change": {"op": "set", "path": ["records", "stub", 0, "stub_period", "position"], "value": "not_a_value"},
+    "error": {"path": "$.records.stub[0].stub_period.position", "message": "'not_a_value' is not one of ['initial', 'final']"}
+  },
+  {
+    "name": "unknown_unit_in_period",
+    "change": {"op": "set", "path": ["records", "frequency", 0, "period", "unit"], "value": "not_a_value"},
+    "error": {"path": "$.records.frequency[0].period.unit", "message": "'not_a_value' is not one of ['day', 'week', 'month', 'year', 'term']"}
+  },
+  {
+    "name": "unknown_universe_in_convention_verdict",
+    "change": {"op": "set", "path": ["verdicts", 0, "universe"], "value": "not_a_value"},
+    "error": {"path": "$.verdicts[0].universe", "message": "'not_a_value' is not one of ['fpml', 'quantlib']"}
+  },
+  {
+    "name": "unknown_verdict_in_convention_verdict",
+    "change": {"op": "set", "path": ["verdicts", 0, "verdict"], "value": "not_a_value"},
+    "error": {"path": "$.verdicts[0].verdict", "message": "'out_of_scope' was expected"}
+  },
+  {
+    "name": "unknown_weekday",
+    "change": {"op": "set", "path": ["records", "roll", 1, "rule", "weekday"], "value": "not_a_value"},
+    "error": {"path": "$.records.roll[1].rule.weekday", "message": "'not_a_value' is not one of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']"}
+  }
+]

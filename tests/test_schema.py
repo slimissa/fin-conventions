@@ -10,26 +10,17 @@ from typing import Any
 
 import jsonschema
 import pytest
+from cases import BadChange, apply, load_cases, render, valid
 from schema_rules import LAYERS, follow, rules, rules_broken_by, validator
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
 SCHEMA: dict[str, Any] = json.loads((ROOT / "schema.json").read_text(encoding="utf-8"))
-EXPECTED: dict[str, dict[str, str]] = json.loads(
-    (FIXTURES / "expected_errors.json").read_text(encoding="utf-8")
-)
+CASES = [(layer, case) for layer in LAYERS for case in load_cases(layer)]
 
 
 def load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def fixture_files(kind: str) -> list[str]:
-    return sorted(
-        path.relative_to(FIXTURES).as_posix()
-        for layer in LAYERS
-        for path in (FIXTURES / layer / kind).iterdir()
-    )
 
 
 def errors(layer: str, data: Any) -> list[jsonschema.ValidationError]:
@@ -91,33 +82,47 @@ def test_data_file_keys_follow_schema_order(layer: str) -> None:
 
     root = {"$ref": f"#/definitions/{layer}_file"}
     check(load(ROOT / f"{layer}.json"), root, "$")
-    check(load(FIXTURES / layer / "valid" / "complete.json"), root, "$")
+    check(valid(layer), root, "$")
 
 
-@pytest.mark.parametrize("name", fixture_files("valid"))
-def test_valid_fixture_passes(name: str) -> None:
-    data = load(FIXTURES / name)
-    assert errors(name.split("/")[0], data) == []
+@pytest.mark.parametrize("layer", LAYERS)
+def test_valid_fixture_passes(layer: str) -> None:
+    data = valid(layer)
+    assert errors(layer, data) == []
     # The root oneOf, which editors use, accepts it too.
     assert list(jsonschema.Draft7Validator(SCHEMA).iter_errors(data)) == []
 
 
-@pytest.mark.parametrize("name", fixture_files("invalid"))
-def test_invalid_fixture_breaks_exactly_one_rule(name: str) -> None:
-    found = errors(name.split("/")[0], load(FIXTURES / name))
-    assert [{"path": e.json_path, "message": e.message} for e in found] == [EXPECTED[name]]
-
-
-def test_expected_errors_lists_exactly_the_invalid_fixtures() -> None:
-    assert sorted(EXPECTED) == fixture_files("invalid")
+@pytest.mark.parametrize(
+    ("layer", "case"), CASES, ids=[f"{layer}-{case['name']}" for layer, case in CASES]
+)
+def test_invalid_case_breaks_exactly_one_rule(layer: str, case: dict[str, Any]) -> None:
+    found = errors(layer, apply(valid(layer), case["change"]))
+    assert [{"path": e.json_path, "message": e.message} for e in found] == [case["error"]]
 
 
 @pytest.mark.parametrize("layer", LAYERS)
-def test_every_rule_has_an_invalid_fixture(layer: str) -> None:
+def test_invalid_cases_are_sorted_unique_and_laid_out(layer: str) -> None:
+    cases = load_cases(layer)
+    names = [case["name"] for case in cases]
+    assert names == sorted(set(names))
+    assert all(list(case) == ["name", "change", "error"] for case in cases)
+    text = (FIXTURES / layer / "invalid.json").read_text(encoding="utf-8")
+    assert text == render(cases)
+
+
+def test_fixture_folders_hold_only_the_files_the_tests_read() -> None:
+    for layer in LAYERS:
+        found = {p.relative_to(FIXTURES / layer).as_posix() for p in (FIXTURES / layer).rglob("*.*")}
+        assert found == {"invalid.json", "valid/complete.json"}
+
+
+@pytest.mark.parametrize("layer", LAYERS)
+def test_every_rule_has_an_invalid_case(layer: str) -> None:
     broken = {
         rule
-        for path in (FIXTURES / layer / "invalid").iterdir()
-        for error in errors(layer, load(path))
+        for case in load_cases(layer)
+        for error in errors(layer, apply(valid(layer), case["change"]))
         for rule in rules_broken_by(SCHEMA, layer, error)
     }
     wanted = rules(SCHEMA, layer)
@@ -125,7 +130,7 @@ def test_every_rule_has_an_invalid_fixture(layer: str) -> None:
     assert sorted(wanted - broken) == []
 
 
-def test_a_new_rule_without_a_fixture_is_noticed() -> None:
+def test_a_new_rule_without_a_case_is_noticed() -> None:
     schema = copy.deepcopy(SCHEMA)
     schema["definitions"]["meta"]["required"].append("maintainer")
     new = rules(schema, "fixings") - rules(SCHEMA, "fixings")
@@ -140,5 +145,47 @@ def test_impossible_date_is_refused(layer: str) -> None:
 
 
 def test_one_record_may_cover_several_fpml_codes() -> None:
-    data = load(FIXTURES / "conventions" / "valid" / "complete.json")
+    data = valid("conventions")
     assert any(len(r["aliases"]["fpml"]) > 1 for r in data["records"]["day_count"])
+
+
+DOCUMENT = {"a": [1, {"b": True}], "c": "text"}
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"op": "remove", "path": ["a", 0]}, {"a": [{"b": True}], "c": "text"}),
+        ({"op": "remove", "path": ["c"]}, {"a": [1, {"b": True}]}),
+        ({"op": "set", "path": ["a", 1, "b"], "value": 1}, {"a": [1, {"b": 1}], "c": "text"}),
+        ({"op": "set", "path": ["d"], "value": None}, {**DOCUMENT, "d": None}),
+        ({"op": "append", "path": ["a"], "value": 2}, {"a": [1, {"b": True}, 2], "c": "text"}),
+    ],
+)
+def test_change_is_applied_to_a_copy(change: dict[str, Any], expected: Any) -> None:
+    before = copy.deepcopy(DOCUMENT)
+    assert apply(DOCUMENT, change) == expected
+    assert DOCUMENT == before
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"op": "remove", "path": ["z"]}, "nothing at 'z'"),
+        ({"op": "remove", "path": ["a", 2]}, "nothing at 2"),
+        ({"op": "remove", "path": ["a", -1]}, "nothing at -1"),
+        ({"op": "set", "path": ["z", "b"], "value": 1}, "nothing at 'z'"),
+        ({"op": "set", "path": ["a", 2], "value": 1}, "nothing at 2"),
+        ({"op": "set", "path": ["c", "x"], "value": 1}, "nothing at 'x'"),
+        ({"op": "append", "path": ["c"], "value": 1}, "is not a list"),
+        ({"op": "append", "path": ["z"], "value": 1}, "nothing at 'z'"),
+        ({"op": "set", "path": ["c"], "value": "text"}, "changes nothing"),
+        ({"op": "move", "path": ["c"], "value": 1}, "unknown op 'move'"),
+        ({"op": "set", "path": ["c"]}, "wrong keys"),
+        ({"op": "remove", "path": ["c"], "value": 1}, "wrong keys"),
+        ({"op": "remove", "path": []}, "at least one step"),
+    ],
+)
+def test_bad_change_is_refused(change: dict[str, Any], message: str) -> None:
+    with pytest.raises(BadChange, match=message):
+        apply(DOCUMENT, change)

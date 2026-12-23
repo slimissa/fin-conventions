@@ -1,0 +1,167 @@
+[
+  {
+    "name": "http_url_in_methodology",
+    "change": {"op": "set", "path": ["fixings", 0, "methodology", "url"], "value": "http://example.org/"},
+    "error": {"path": "$.fixings[0].methodology.url", "message": "'http://example.org/' does not match '^https://\\\\S+$'"}
+  },
+  {
+    "name": "missing_administrator_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "administrator"]},
+    "error": {"path": "$.fixings[0]", "message": "'administrator' is a required property"}
+  },
+  {
+    "name": "missing_basis_in_verification",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "basis"]},
+    "error": {"path": "$.fixings[0].verification", "message": "'basis' is a required property"}
+  },
+  {
+    "name": "missing_class_in_verification",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "class"]},
+    "error": {"path": "$.fixings[0].verification", "message": "'class' is a required property"}
+  },
+  {
+    "name": "missing_day_count_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "day_count"]},
+    "error": {"path": "$.fixings[0]", "message": "'day_count' is a required property"}
+  },
+  {
+    "name": "missing_day_type_in_publication_lag",
+    "change": {"op": "remove", "path": ["fixings", 0, "publication_lag", "day_type"]},
+    "error": {"path": "$.fixings[0].publication_lag", "message": "'day_type' is a required property"}
+  },
+  {
+    "name": "missing_days_in_publication_lag",
+    "change": {"op": "remove", "path": ["fixings", 0, "publication_lag", "days"]},
+    "error": {"path": "$.fixings[0].publication_lag", "message": "'days' is a required property"}
+  },
+  {
+    "name": "missing_description_in_meta",
+    "change": {"op": "remove", "path": ["meta", "description"]},
+    "error": {"path": "$.meta", "message": "'description' is a required property"}
+  },
+  {
+    "name": "missing_document_in_methodology",
+    "change": {"op": "remove", "path": ["fixings", 0, "methodology", "document"]},
+    "error": {"path": "$.fixings[0].methodology", "message": "'document' is a required property"}
+  },
+  {
+    "name": "missing_fixings_in_fixings_file",
+    "change": {"op": "remove", "path": ["fixings"]},
+    "error": {"path": "$", "message": "'fixings' is a required property"}
+  },
+  {
+    "name": "missing_from_in_verification_coverage",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "coverage", 0, "from"]},
+    "error": {"path": "$.fixings[0].verification.coverage[0]", "message": "'from' is a required property"}
+  },
+  {
+    "name": "missing_id_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "id"]},
+    "error": {"path": "$.fixings[0]", "message": "'id' is a required property"}
+  },
+  {
+    "name": "missing_last_checked_in_verification",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "last_checked"]},
+    "error": {"path": "$.fixings[0].verification", "message": "'last_checked' is a required property"}
+  },
+  {
+    "name": "missing_license_in_meta",
+    "change": {"op": "remove", "path": ["meta", "license"]},
+    "error": {"path": "$.meta", "message": "'license' is a required property"}
+  },
+  {
+    "name": "missing_meta_in_fixings_file",
+    "change": {"op": "remove", "path": ["meta"]},
+    "error": {"path": "$", "message": "'meta' is a required property"}
+  },
+  {
+    "name": "missing_methodology_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "methodology"]},
+    "error": {"path": "$.fixings[0]", "message": "'methodology' is a required property"}
+  },
+  {
+    "name": "missing_observation_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "observation"]},
+    "error": {"path": "$.fixings[0]", "message": "'observation' is a required property"}
+  },
+  {
+    "name": "missing_options_in_observation",
+    "change": {"op": "remove", "path": ["fixings", 0, "observation", "options"]},
+    "error": {"path": "$.fixings[0].observation", "message": "'options' is a required property"}
+  },
+  {
+    "name": "missing_project_in_meta",
+    "change": {"op": "remove", "path": ["meta", "project"]},
+    "error": {"path": "$.meta", "message": "'project' is a required property"}
+  },
+  {
+    "name": "missing_publication_lag_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "publication_lag"]},
+    "error": {"path": "$.fixings[0]", "message": "'publication_lag' is a required property"}
+  },
+  {
+    "name": "missing_reference_in_verification_when_example_verified_or_reference_compared",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "reference"]},
+    "error": {"path": "$.fixings[0].verification", "message": "'reference' is a required property"}
+  },
+  {
+    "name": "missing_schema_version_in_meta",
+    "change": {"op": "remove", "path": ["meta", "schema_version"]},
+    "error": {"path": "$.meta", "message": "'schema_version' is a required property"}
+  },
+  {
+    "name": "missing_source_in_verification_coverage",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "coverage", 0, "source"]},
+    "error": {"path": "$.fixings[0].verification.coverage[0]", "message": "'source' is a required property"}
+  },
+  {
+    "name": "missing_to_in_verification_coverage",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification", "coverage", 0, "to"]},
+    "error": {"path": "$.fixings[0].verification.coverage[0]", "message": "'to' is a required property"}
+  },
+  {
+    "name": "missing_updated_in_meta",
+    "change": {"op": "remove", "path": ["meta", "updated"]},
+    "error": {"path": "$.meta", "message": "'updated' is a required property"}
+  },
+  {
+    "name": "missing_url_in_methodology",
+    "change": {"op": "remove", "path": ["fixings", 0, "methodology", "url"]},
+    "error": {"path": "$.fixings[0].methodology", "message": "'url' is a required property"}
+  },
+  {
+    "name": "missing_verification_in_fixing",
+    "change": {"op": "remove", "path": ["fixings", 0, "verification"]},
+    "error": {"path": "$.fixings[0]", "message": "'verification' is a required property"}
+  },
+  {
+    "name": "missing_version_in_meta",
+    "change": {"op": "remove", "path": ["meta", "version"]},
+    "error": {"path": "$.meta", "message": "'version' is a required property"}
+  },
+  {
+    "name": "unknown_basis_in_verification",
+    "change": {"op": "set", "path": ["fixings", 0, "verification", "basis", 0], "value": "not_a_value"},
+    "error": {"path": "$.fixings[0].verification.basis[0]", "message": "'not_a_value' is not one of ['defining_document', 'issuer_document', 'published_example', 'quantlib_oracle']"}
+  },
+  {
+    "name": "unknown_class_in_verification",
+    "change": {"op": "set", "path": ["fixings", 0, "verification", "class"], "value": "not_a_value"},
+    "error": {"path": "$.fixings[0].verification.class", "message": "'not_a_value' is not one of ['source_verified', 'example_verified', 'reference_compared', 'single_source']"}
+  },
+  {
+    "name": "unknown_day_type_in_publication_lag",
+    "change": {"op": "set", "path": ["fixings", 0, "publication_lag", "day_type"], "value": "not_a_value"},
+    "error": {"path": "$.fixings[0].publication_lag.day_type", "message": "'not_a_value' is not one of ['calendar', 'business']"}
+  },
+  {
+    "name": "unknown_license_in_meta",
+    "change": {"op": "set", "path": ["meta", "license"], "value": "not_a_value"},
+    "error": {"path": "$.meta.license", "message": "'Apache-2.0' was expected"}
+  },
+  {
+    "name": "unknown_options_in_observation",
+    "change": {"op": "set", "path": ["fixings", 0, "observation", "options", 0], "value": "not_a_value"},
+    "error": {"path": "$.fixings[0].observation.options[0]", "message": "'not_a_value' is not one of ['lookback', 'observation_shift', 'lockout', 'payment_delay']"}
+  }
+]
