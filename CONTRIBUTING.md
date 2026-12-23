@@ -1,0 +1,56 @@
+# Contributing
+
+## Set up
+
+You need Python 3.12 and git.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements-dev.txt -c constraints.txt
+```
+
+## Run the gate
+
+```bash
+make gate
+```
+
+It runs the same commands as CI, in the same order. One of them reads the pinned releases of the sibling registries, so it needs the network. Every tool exits with 0 when it passed, 1 when it found a problem, and 2 when it could not run. Only 0 is a pass ([H7](docs/rules.md)).
+
+## Report wrong data
+
+Open an issue and say:
+
+- **which value** is wrong: the file, the record and the field
+- **what it should be**, and from which date if it changes over time
+- **which primary source** says so: the regulator, the settlement system, the central bank, the benchmark administrator or the defining document, with its version and section, and a link when it is public
+
+A vendor's website, a wiki or a library is a good lead, but not a source. **QuantLib is an oracle here**: the registry compares formulas with it, and a difference is worth an issue, but it does not decide who is right.
+
+**ISDA and ICMA texts are licensed. Cite the document, the version and the section, and never copy the text**, not even in an issue.
+
+A value that cannot be traced is recorded as `unconfirmed` with a date to look again, or as a verdict with a reason. It is not guessed.
+
+## Change something
+
+- Run `make gate` before each commit.
+- Read `git diff`, then stage files by name ([H2](docs/rules.md)).
+- A new check comes with a test that makes it fail ([H10](docs/rules.md)).
+- Add a line to `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) when a user of the registry would notice the change.
+- A change to a decision in [docs/decisions](docs/decisions/) needs a new decision record.
+
+## Refresh a vendored list
+
+For a sibling registry:
+
+1. Change the version and the commit in `SIBLINGS`, in `tools/vendor_snapshots.py`. `tools/check_siblings_current.py` shows what a newer release would change.
+2. Run `python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD` with the date of the day.
+3. Update the version and the URL in `tools/sentinel_sources.json`.
+4. Run `python3 tools/gen_facts.py --write`, then `make gate`.
+
+For the FpML lists, download the archives first: the coding schemes are public, and the schemas need an ISDA sign-in. Update the hashes, versions and dates in `tools/vendor_fpml.py`, then run it with `--write`. When a list has changed, the tool prints its new hash and stops. Check the change, put the hash in the table, and run it again.
+
+`tools/sentinel_gates.schema.json` has no tool. Copy the file from qlf-sentinel at the new commit, then update its `.meta.json` and the hash in `tests/test_sentinel.py`.
+
+A review date that has passed fails CI even when nothing else changed. Refresh the list, or run the same command again to confirm it.
