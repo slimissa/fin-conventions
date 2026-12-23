@@ -28,7 +28,7 @@ These are the release and hygiene rules this repository follows, and the place w
 | H5 | No pipe or fallback may hide the exit code of a check | `tests/test_ci.py` refuses pipes, chains and `continue-on-error` around checks |
 | H6 | When text quotes something the code decides, both change together | `tools/gen_facts.py` computes the numbers. `tests/test_sentinel.py` compares the inventories with the Makefile, the workflow and the vendoring tools |
 | H6b | What was committed can differ from what is on disk | `tools/gen_registry_release.py` can read a release from its tag alone, and the daily workflow does |
-| H6c | A claim about a file states what is in it, not what was meant to be | Not applicable yet: the first release claims come later in phase F0 |
+| H6c | A claim about a file states what is in it, not what was meant to be | `tools/check_release.py` compares each claim in `tools/release_claims.json` with the file it names |
 | H6d | A check says something only about the object it was made for | `tools/validate.py` checks each data file against its own definition. `tools/gen_registry_release.py` refuses a shallow clone, where a release could be missed |
 | H7 | A check that could not run has failed | `tools/common.py` gives it exit code 2, and `tools/sentinel_gates.json` accepts only 0 |
 | H8 | Every tool runs somewhere, or its broken parts stay unseen | `tests/test_ci.py` fails on a tool that is neither in the gate nor excused with a reason |

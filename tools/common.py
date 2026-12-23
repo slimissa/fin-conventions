@@ -160,6 +160,25 @@ def release_versions(tags: Iterable[str]) -> set[Version]:
     return {version for version in parsed if version is not None}
 
 
+def changelog_sections(text: str) -> dict[str, list[tuple[str, str]]]:
+    """The sections of CHANGELOG.md by name, such as Unreleased or 1.2.3.
+
+    Each is (what follows the name on the heading line, the body as it is written). A name maps
+    to a list, so that a caller can refuse a section that appears twice.
+    """
+    found: dict[str, list[tuple[str, str]]] = {}
+    parts = re.split(r"^## \[([^\]\n]+)\]([^\n]*)\n", text, flags=re.MULTILINE)
+    for index in range(1, len(parts), 3):
+        name, rest, body = parts[index : index + 3]
+        found.setdefault(name, []).append((rest.strip(), body))
+    return found
+
+
+def canonical_json(data: Any) -> bytes:
+    """The one layout of an authored file: keys stay in the order they were written."""
+    return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
 def vendored_files(root: Path) -> list[str]:
     """Every vendored file under tools/, by its name pattern or by the meta file beside it."""
     tools = root / "tools"

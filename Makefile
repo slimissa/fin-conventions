@@ -19,4 +19,5 @@ gate:
 	$(PYTHON) tools/check_mojibake.py
 	$(PYTHON) tools/check_doc_links.py
 	$(PYTHON) tools/gen_facts.py --check
+	$(PYTHON) tools/check_release.py
 	$(PYTHON) -m pytest -q

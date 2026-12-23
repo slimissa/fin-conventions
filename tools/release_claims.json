@@ -1,0 +1,140 @@
+{
+  "0.1.0": [
+    {
+      "file": "schema.json",
+      "contains": "\"$id\": \"https://github.com/slimissa/fin-conventions/schema/1.0.0\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"conventions_file\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"markets_file\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"fixings_file\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"verification\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"day_count\": []"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"compounding\": []"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"schema_version\": \"1.0.0\""
+    },
+    {
+      "file": "markets.json",
+      "contains": "\"settlement_cycles\": []"
+    },
+    {
+      "file": "markets.json",
+      "contains": "\"currency_conventions\": []"
+    },
+    {
+      "file": "fixings.json",
+      "contains": "\"fixings\": []"
+    },
+    {
+      "file": "tools/fpml/day_count_fraction.json",
+      "contains": "\"ACT/360\""
+    },
+    {
+      "file": "tools/fpml/business_day_convention.json",
+      "contains": "\"MODFOLLOWING\""
+    },
+    {
+      "file": "tools/fpml/roll_convention.json",
+      "contains": "\"EOM\""
+    },
+    {
+      "file": "tools/fpml/period.json",
+      "contains": "\"M\""
+    },
+    {
+      "file": "tools/fpml/stub_period_type.json",
+      "contains": "\"ShortInitial\""
+    },
+    {
+      "file": "tools/fpml/compounding_method.json",
+      "contains": "\"Straight\""
+    },
+    {
+      "file": "tools/iso4217_snapshot.json",
+      "contains": "\"status\": \"active\""
+    },
+    {
+      "file": "tools/exchange_calendar_snapshot.json",
+      "contains": "\"XNYS\""
+    },
+    {
+      "file": "tools/mic_aliases.json",
+      "contains": "\"exchange_calendar_mic\": \"XBSP\""
+    },
+    {
+      "file": "tools/mic_aliases.json",
+      "contains": "\"exchange_calendar_mic\": \"XJKT\""
+    },
+    {
+      "file": "tools/mic_aliases.json",
+      "contains": "\"exchange_calendar_mic\": \"XTAD\""
+    },
+    {
+      "file": "tools/mic_aliases.json",
+      "contains": "\"iso10383_evidence\""
+    },
+    {
+      "file": "tools/validate.py",
+      "contains": "quantlib_oracle is an oracle and never the only evidence"
+    },
+    {
+      "file": "tools/validate.py",
+      "contains": "is not evidence for a market fact"
+    },
+    {
+      "file": "tools/check_coverage.py",
+      "contains": "missing   universe values with neither"
+    },
+    {
+      "file": "registry_release.schema.json",
+      "contains": "\"sha256\""
+    },
+    {
+      "file": "registry_release.schema.json",
+      "contains": "\"vendors\""
+    },
+    {
+      "file": "tools/check_release.py",
+      "contains": "release_claims.json"
+    },
+    {
+      "file": ".github/workflows/scheduled-checks.yml",
+      "contains": "cron: \"17 5 * * *\""
+    },
+    {
+      "file": ".github/workflows/scheduled-checks.yml",
+      "contains": "tools/check_snapshot_freshness.py"
+    },
+    {
+      "file": ".github/workflows/scheduled-checks.yml",
+      "contains": "tools/check_recheck_dates.py"
+    },
+    {
+      "file": ".github/workflows/scheduled-checks.yml",
+      "contains": "tools/check_siblings_current.py"
+    },
+    {
+      "file": "NOTICE",
+      "contains": "The FpML Specifications of this document are subject to the FpML Public"
+    }
+  ]
+}

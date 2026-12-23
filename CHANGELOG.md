@@ -15,5 +15,6 @@ The foundation of the registry. It holds no conventions yet: the data files are 
 - `tools/validate.py`, which refuses contradictory records, broken references, and evidence labels that do not match what they rest on. QuantLib is never the only evidence for a formula, and never evidence for a market fact.
 - `tools/check_coverage.py`, which counts what is recorded, ruled out or missing for every concept.
 - `registry_release.schema.json`, which describes the manifest of a release: every file with its size and SHA-256, and where each vendored list comes from.
+- `tools/check_release.py`, which holds the version, this changelog and the files to each other.
 - A daily workflow that reports an overdue review, a missed recheck date, or a sibling registry whose codes have changed.
 - `NOTICE`, with the terms of the FpML code lists.

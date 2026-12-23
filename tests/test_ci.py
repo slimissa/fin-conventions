@@ -26,6 +26,7 @@ SCHEDULE_ONLY = "check_siblings_current.py"
 NOT_IN_THE_GATE = {
     "common.py": "a library",
     SCHEDULE_ONLY: "runs on the schedule and in the release script",
+    "bump_version.py": "changes files, so only the release script runs it",
     "gen_registry_release.py": "describes a release, so it runs on the schedule and in the script",
 }
 
