@@ -125,7 +125,7 @@
       }
     },
     "verification_coverage": {
-      "description": "A date range over which the record was checked, and the source it was checked against.",
+      "description": "A date range over which the record was checked, and the source it was checked against. validate.py checks that from is not after to.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -488,7 +488,9 @@
           },
           "then": {
             "properties": {
-              "days": false
+              "days": {
+                "not": {}
+              }
             }
           }
         }
@@ -505,7 +507,7 @@
       ]
     },
     "business_day_adjustment": {
-      "description": "How a date on a non-business day moves. stay_in_month: the move reverses rather than leave the calendar month.",
+      "description": "How a date on a non-business day moves. stay_in_month: the move reverses rather than leave the calendar month. It is false when direction is none, because nothing moves.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -526,10 +528,33 @@
         "stay_in_month": {
           "type": "boolean"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "direction"
+            ],
+            "properties": {
+              "direction": {
+                "enum": [
+                  "none"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stay_in_month": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
     },
     "roll_rule": {
-      "description": "Which day a schedule rolls on. months limits the rule to some months (1 to 12). business_day_offset moves the result by business days.",
+      "description": "Which day a schedule rolls on. day goes with day_of_month only, nth with nth_weekday_of_month only, and weekday with weekday or nth_weekday_of_month. months limits the rule to some months (1 to 12). business_day_offset moves the result by business days. none takes no other field.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -632,6 +657,101 @@
               "weekday"
             ]
           }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "none",
+                  "end_of_month",
+                  "weekday",
+                  "nth_weekday_of_month"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "day": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "none",
+                  "end_of_month",
+                  "day_of_month"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "weekday": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "none",
+                  "end_of_month",
+                  "day_of_month",
+                  "weekday"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "nth": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "none"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "months": {
+                "not": {}
+              },
+              "business_day_offset": {
+                "not": {}
+              }
+            }
+          }
         }
       ]
     },
@@ -709,7 +829,7 @@
       }
     },
     "day_count_record": {
-      "description": "A day-count convention.",
+      "description": "A day-count convention. validate.py checks that needs names every input the formula uses.",
       "type": "object",
       "additionalProperties": false,
       "required": [

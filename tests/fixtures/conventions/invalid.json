@@ -5,6 +5,11 @@
     "error": {"path": "$.records.day_count[0].aliases.fpml", "message": "'TEST/A' is not of type 'array'"}
   },
   {
+    "name": "business_day_offset_with_no_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "none", "business_day_offset": -1}},
+    "error": {"path": "$.records.roll[0].rule.business_day_offset", "message": "-1 should not be valid under {}"}
+  },
+  {
     "name": "d1_rules_without_thirty_360",
     "change": {"op": "append", "path": ["records", "day_count", 1, "numerator", "d1_rules"], "value": "d1_31_to_30"},
     "error": {"path": "$.records.day_count[1].numerator.d1_rules", "message": "['d1_31_to_30'] is expected to be empty"}
@@ -15,9 +20,14 @@
     "error": {"path": "$.records.day_count[1].numerator.d2_rules", "message": "['d2_31_to_30'] is expected to be empty"}
   },
   {
+    "name": "day_without_day_of_month",
+    "change": {"op": "set", "path": ["records", "roll", 1, "rule", "day"], "value": 15},
+    "error": {"path": "$.records.roll[1].rule.day", "message": "15 should not be valid under {}"}
+  },
+  {
     "name": "days_without_fixed_denominator",
     "change": {"op": "set", "path": ["records", "day_count", 1, "denominator", "days"], "value": 365},
-    "error": {"path": "$.records.day_count[1].denominator", "message": "False schema does not allow 365"}
+    "error": {"path": "$.records.day_count[1].denominator.days", "message": "365 should not be valid under {}"}
   },
   {
     "name": "missing_adjustment_in_business_day_record",
@@ -525,6 +535,16 @@
     "error": {"path": "$.records.roll[1].rule", "message": "'weekday' is a required property"}
   },
   {
+    "name": "months_with_no_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "none", "months": [3]}},
+    "error": {"path": "$.records.roll[0].rule.months", "message": "[3] should not be valid under {}"}
+  },
+  {
+    "name": "nth_without_nth_weekday_of_month",
+    "change": {"op": "set", "path": ["records", "roll", 1, "rule", "nth"], "value": 2},
+    "error": {"path": "$.records.roll[1].rule.nth", "message": "2 should not be valid under {}"}
+  },
+  {
     "name": "null_section_in_licensed_source",
     "change": {"op": "set", "path": ["records", "day_count", 0, "source", "section"], "value": null},
     "error": {"path": "$.records.day_count[0].source.section", "message": "None is not of type 'string'"}
@@ -533,6 +553,11 @@
     "name": "null_version_in_licensed_source",
     "change": {"op": "set", "path": ["records", "day_count", 0, "source", "version"], "value": null},
     "error": {"path": "$.records.day_count[0].source.version", "message": "None is not of type 'string'"}
+  },
+  {
+    "name": "stay_in_month_without_direction",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment", "direction"], "value": "none"},
+    "error": {"path": "$.records.business_day[0].adjustment.stay_in_month", "message": "False was expected"}
   },
   {
     "name": "unknown_basis_in_verification",
@@ -633,5 +658,10 @@
     "name": "unknown_weekday",
     "change": {"op": "set", "path": ["records", "roll", 1, "rule", "weekday"], "value": "not_a_value"},
     "error": {"path": "$.records.roll[1].rule.weekday", "message": "'not_a_value' is not one of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']"}
+  },
+  {
+    "name": "weekday_without_weekday_kind",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule", "weekday"], "value": "monday"},
+    "error": {"path": "$.records.roll[0].rule.weekday", "message": "'monday' should not be valid under {}"}
   }
 ]

@@ -1,7 +1,7 @@
 """Read the testable rules out of schema.json, and name the rule an error broke.
 
-A rule is one enum, one const, one required field or one conditional. Rules are
-identified by their place in the schema after following every $ref, so a shared
+A rule is one enum, one const, one required field, one forbidden field (a field
+whose schema is {"not": {}}, which nothing satisfies) or one conditional. Rules are identified by their place in the schema after following every $ref, so a shared
 definition counts once however many places refer to it.
 """
 
@@ -15,6 +15,9 @@ import jsonschema
 LAYERS = ("conventions", "markets", "fixings")
 
 Rule = tuple[str, ...]
+
+# Preferred to the schema false, whose errors do not name the field.
+FORBIDDEN: dict[str, Any] = {"not": {}}
 
 
 def pointer(path: list[str]) -> str:
@@ -55,6 +58,8 @@ def rules(schema: dict[str, Any], layer: str) -> set[Rule]:
     def visit(node: Any, path: list[str]) -> None:
         node, path = follow(schema, node, path)
         here = pointer(path)
+        if node == FORBIDDEN:
+            found.add(("forbidden", here))
         if not isinstance(node, dict) or here in seen:
             return
         seen.add(here)
@@ -100,5 +105,7 @@ def rules_broken_by(
         for field in error.validator_value:
             if field not in error.instance and f"'{field}'" in error.message:
                 yield ("required", pointer(path), field)
+    elif keyword == "not":
+        yield ("forbidden", pointer(path))
     elif keyword in ("enum", "const"):
         yield (keyword, pointer(path))

@@ -6,6 +6,8 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
   meta      version equals VERSION, and schema_version agrees across the files
   ids       unique per concept, per fixing, per market and instrument class, and per currency
   dates     effective_from strictly increasing in every dated list
+  coverage  no range in verification.coverage ends before it starts
+  needs     the needs of a day count name every input its formula uses
   day_count every reference from Layer B or Layer C resolves to a Layer A id
   codes     every currency is in the iso4217 snapshot, and every Layer B MIC is ACTIVE in the
             iso10383 snapshot (D11)
@@ -42,6 +44,13 @@ MIC_ALIAS_KEYS = [
     "reason",
     "iso10383_evidence",
 ]
+
+# What a formula needs beyond the two dates, by the part of the record that uses it.
+KIND_NEEDS = {
+    "business_days": ("business_calendar",),
+    "period_length_times_frequency": ("schedule", "frequency"),
+}
+RULE_NEEDS = {"d2_eom_feb_to_30_unless_termination": ("termination_date",)}
 
 
 class Snapshots:
@@ -87,6 +96,13 @@ def schema_errors(
     checker = jsonschema.Draft7Validator.FORMAT_CHECKER
     validator = jsonschema.Draft7Validator(layer_schema, format_checker=checker)
     yield from sorted(validator.iter_errors(data), key=lambda error: error.json_path)
+
+
+def describe(error: jsonschema.ValidationError) -> str:
+    """The library's message, except for a field that the schema forbids with {"not": {}}."""
+    if error.validator == "not" and error.validator_value == {}:
+        return "is not allowed with the other values of this object"
+    return error.message
 
 
 def load_schema(root: Path) -> dict[str, Any]:
@@ -139,6 +155,29 @@ def check_increasing(values: list[dict[str, Any]], where: str, report: Report) -
             )
 
 
+def check_verification(
+    file: str, where: str, verification: dict[str, Any], report: Report
+) -> None:
+    for index, span in enumerate(verification.get("coverage", [])):
+        if span["from"] > span["to"]:
+            report.problem(
+                file, f"{where}.coverage[{index}]", f"from {span['from']} is after to {span['to']}"
+            )
+
+
+def check_needs(file: str, where: str, record: dict[str, Any], report: Report) -> None:
+    """One problem per missing need. A record may name a need that no rule here requires."""
+    parts = [
+        (record["numerator"]["kind"], KIND_NEEDS),
+        (record["denominator"]["kind"], KIND_NEEDS),
+        *((rule, RULE_NEEDS) for rule in record["numerator"]["d2_rules"]),
+    ]
+    for part, table in parts:
+        for need in table.get(part, ()):
+            if need not in record["needs"]:
+                report.problem(file, f"{where}.needs", f"{part} needs {need}")
+
+
 def check_conventions(data: dict[str, Any], snapshots: Snapshots, report: Report) -> None:
     file = "conventions.json"
     users: dict[tuple[str, str, str], str] = {}
@@ -147,6 +186,9 @@ def check_conventions(data: dict[str, Any], snapshots: Snapshots, report: Report
         ids = [(f"{at}.id", record["id"]) for at, record in zip(where, records, strict=True)]
         check_unique(ids, file, "the id", report)
         for at, record in zip(where, records, strict=True):
+            check_verification(file, f"{at}.verification", record["verification"], report)
+            if concept == "day_count":
+                check_needs(file, at, record, report)
             aliases = record["aliases"]
             in_scheme = record["fpml_status"] == "in_scheme"
             if in_scheme and not aliases["fpml"]:
@@ -217,6 +259,7 @@ def check_markets(
         covered.setdefault(key, at)
         check_mic(f"{at}.mic", cycle["mic"], snapshots, report)
         check_increasing(cycle["values"], f"{at}.values", report)
+        check_verification(file, f"{at}.verification", cycle["verification"], report)
 
     currencies = data["currency_conventions"]
     names = [
@@ -226,6 +269,7 @@ def check_markets(
     check_unique(names, file, "the currency", report)
     for (at, currency), entry in zip(names, currencies, strict=True):
         check_currency(f"{at}.currency", currency, snapshots, report)
+        check_verification(file, f"{at}.verification", entry["verification"], report)
         for field in ("money_market_basis", "spot_lag"):
             check_increasing(entry[field], f"{at}.{field}", report)
             if entry[field]:
@@ -257,8 +301,9 @@ def check_fixings(
     ids = [(f"$.fixings[{i}].id", fixing["id"]) for i, fixing in enumerate(data["fixings"])]
     check_unique(ids, file, "the id", report)
     for index, fixing in enumerate(data["fixings"]):
-        where = f"$.fixings[{index}].day_count"
-        check_day_count(file, where, fixing["day_count"], conventions, report)
+        at = f"$.fixings[{index}]"
+        check_day_count(file, f"{at}.day_count", fixing["day_count"], conventions, report)
+        check_verification(file, f"{at}.verification", fixing["verification"], report)
 
 
 def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
@@ -342,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             errors = list(schema_errors(schema, layer, content))
             for error in errors:
-                report.problem(file, error.json_path, error.message)
+                report.problem(file, error.json_path, describe(error))
             if not errors:
                 data[layer] = content
     except CannotRun as error:

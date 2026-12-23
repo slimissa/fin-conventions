@@ -58,6 +58,23 @@ def quantlib_record_and_verdict(data: Any) -> None:
     data["verdicts"].append({**data["verdicts"][0], "universe": "quantlib", "value": "Invented()"})
 
 
+def reverse_coverage(record: Any) -> None:
+    record["verification"]["coverage"] = [
+        {"from": "2026-01-01", "to": "2020-12-31", "source": "Invented source"}
+    ]
+
+
+def use_formula(data: Any, part: str, kind: str, needs: list[str]) -> None:
+    """Give the second day count another numerator or denominator kind."""
+    day_counts(data)[1][part]["kind"] = kind
+    day_counts(data)[1]["needs"] = needs
+
+
+def use_termination_rule(data: Any, needs: list[str]) -> None:
+    day_counts(data)[0]["numerator"]["d2_rules"] = ["d2_eom_feb_to_30_unless_termination"]
+    day_counts(data)[0]["needs"] = needs
+
+
 def cycle(data: Any) -> Any:
     return data["settlement_cycles"][0]
 
@@ -72,6 +89,12 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         "fixings.json",
         lambda d: d["fixings"][0].pop("administrator"),
         "fixings.json: $.fixings[0]: 'administrator' is a required property",
+    ),
+    "forbidden_field": (
+        "conventions.json",
+        lambda d: d["records"]["roll"][1]["rule"].update(day=15),
+        "conventions.json: $.records.roll[1].rule.day: is not allowed with the other values of "
+        "this object",
     ),
     "meta_version": (
         "markets.json",
@@ -218,6 +241,60 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         "markets.json: $.verdicts.currency_conventions[0]: AAA spot_lag also has a value at "
         "$.currency_conventions[0].spot_lag",
     ),
+    "reversed_coverage_in_convention": (
+        "conventions.json",
+        lambda d: reverse_coverage(day_counts(d)[1]),
+        "conventions.json: $.records.day_count[1].verification.coverage[0]: "
+        "from 2026-01-01 is after to 2020-12-31",
+    ),
+    "reversed_coverage_in_settlement_cycle": (
+        "markets.json",
+        lambda d: reverse_coverage(cycle(d)),
+        "markets.json: $.settlement_cycles[0].verification.coverage[0]: "
+        "from 2026-01-01 is after to 2020-12-31",
+    ),
+    "reversed_coverage_in_currency": (
+        "markets.json",
+        lambda d: reverse_coverage(currency(d)),
+        "markets.json: $.currency_conventions[0].verification.coverage[0]: "
+        "from 2026-01-01 is after to 2020-12-31",
+    ),
+    "reversed_coverage_in_fixing": (
+        "fixings.json",
+        lambda d: reverse_coverage(d["fixings"][0]),
+        "fixings.json: $.fixings[0].verification.coverage[0]: "
+        "from 2026-01-01 is after to 2020-12-31",
+    ),
+    "missing_need_business_calendar": (
+        "conventions.json",
+        lambda d: use_formula(
+            d, "numerator", "business_days", []
+        ),
+        "conventions.json: $.records.day_count[1].needs: "
+        "business_days needs business_calendar",
+    ),
+    "missing_need_schedule": (
+        "conventions.json",
+        lambda d: use_formula(
+            d, "denominator", "period_length_times_frequency", ["frequency"]
+        ),
+        "conventions.json: $.records.day_count[1].needs: "
+        "period_length_times_frequency needs schedule",
+    ),
+    "missing_need_frequency": (
+        "conventions.json",
+        lambda d: use_formula(
+            d, "denominator", "period_length_times_frequency", ["schedule"]
+        ),
+        "conventions.json: $.records.day_count[1].needs: "
+        "period_length_times_frequency needs frequency",
+    ),
+    "missing_need_termination_date": (
+        "conventions.json",
+        lambda d: use_termination_rule(d, []),
+        "conventions.json: $.records.day_count[0].needs: "
+        "d2_eom_feb_to_30_unless_termination needs termination_date",
+    ),
     "exchange_mic_without_alias": (
         "tools/mic_aliases.json",
         lambda d: d.clear(),
@@ -273,6 +350,54 @@ def test_broken_rule_is_reported(
     edit(tree, file, change)
     assert run(tree) == 1
     assert capsys.readouterr().err.splitlines() == [expected]
+
+
+ALLOWED: dict[str, tuple[str, Edit]] = {
+    "business_days_with_calendar": (
+        "conventions.json",
+        lambda d: use_formula(d, "numerator", "business_days", ["business_calendar"]),
+    ),
+    "period_formula_with_schedule_and_frequency": (
+        "conventions.json",
+        lambda d: use_formula(
+            d, "denominator", "period_length_times_frequency", ["schedule", "frequency"]
+        ),
+    ),
+    "termination_rule_with_termination_date": (
+        "conventions.json",
+        lambda d: use_termination_rule(d, ["termination_date"]),
+    ),
+    "coverage_of_one_day": (
+        "conventions.json",
+        lambda d: day_counts(d)[0]["verification"]["coverage"][0].update(to="2000-01-01"),
+    ),
+    "no_adjustment": (
+        "conventions.json",
+        lambda d: d["records"]["business_day"][0].update(
+            adjustment={"direction": "none", "stay_in_month": False}
+        ),
+    ),
+    "no_roll": (
+        "conventions.json",
+        lambda d: d["records"]["roll"][0].update(rule={"kind": "none"}),
+    ),
+    "end_of_month_roll_in_some_months": (
+        "conventions.json",
+        lambda d: d["records"]["roll"][0].update(
+            rule={"kind": "end_of_month", "months": [3, 9], "business_day_offset": -2}
+        ),
+    ),
+    "recheck_date_on_a_confirmed_value": (
+        "markets.json",
+        lambda d: cycle(d)["values"][0].update(recheck_date="2026-06-01"),
+    ),
+}
+
+
+@pytest.mark.parametrize("name", ALLOWED)
+def test_allowed_data_passes(tree: Path, name: str) -> None:
+    edit(tree, *ALLOWED[name])
+    assert run(tree) == 0
 
 
 def test_schema_version_must_agree(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
