@@ -1,9 +1,18 @@
 PYTHON ?= python3
 
-.PHONY: test validate
+.PHONY: test validate gate
 
 test:
 	$(PYTHON) -m pytest -q
 
 validate:
 	$(PYTHON) tools/validate.py
+
+# The same commands, in the same order, as .github/workflows/validate.yml.
+gate:
+	$(PYTHON) tools/validate.py
+	$(PYTHON) tools/vendor_snapshots.py --check
+	$(PYTHON) tools/vendor_fpml.py --check
+	$(PYTHON) tools/check_snapshot_freshness.py
+	$(PYTHON) tools/check_coverage.py
+	$(PYTHON) -m pytest -q

@@ -1,0 +1,44 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the pinned dependencies
+        run: python3 -m pip install -r requirements-dev.txt -c constraints.txt
+
+      - name: Validate the data files
+        run: python3 tools/validate.py
+
+      - name: Check the registry snapshots against their pinned tags
+        run: python3 tools/vendor_snapshots.py --check
+
+      - name: Check the FpML universes
+        run: python3 tools/vendor_fpml.py --check
+
+      - name: Check that no vendored file is due for review
+        run: python3 tools/check_snapshot_freshness.py
+
+      - name: Measure coverage
+        run: python3 tools/check_coverage.py
+
+      - name: Run the tests
+        run: python3 -m pytest -q
