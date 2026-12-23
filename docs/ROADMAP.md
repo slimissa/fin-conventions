@@ -2,7 +2,7 @@
 
 As of 2026-12-23 (first written 2026-11-21) · Owner: LASS · Repo: `slimissa/fin-conventions`
 
-Amended 2026-12-23 by control directives 001: `health.json` replaced by the qlf-sentinel client contract (D3), Layer B keyed by ACTIVE ISO 10383 MICs (D11), FpML universes corrected to the 5.14 Recommendation.
+Amended 2026-12-23 by control directives 001: `health.json` replaced by the qlf-sentinel client contract (D3), Layer B keyed by ACTIVE ISO 10383 MICs (D11), FpML universes corrected to the 5.14 Recommendation. Amended again in session F0c: US calendars follow control directives 002 (`NYFD` and `USGS`, not `USNY`), and the integrity tools in §1.3 match what this registry needs.
 
 Confidence tags: [Confirmed] = read in a primary source or a sibling repo today · [Likely] = strong inference · [Guess] = gap filled, verify before relying on it.
 
@@ -53,7 +53,7 @@ A coverage tool (`tools/check_coverage.py`) prints the ratio per concept. CI fai
 - [ ] A cross-language fixture: one JSON of queries, identical outputs from all four runners, `--strict` (a skipped suite fails).
 - [ ] A command-line tool (`fincon`), as iso10383 has `iso10383_cli.py`.
 - [ ] `scripts/release.sh` with the essential eight (E1–E8) and the hygiene rules (H1–H10), cited by ID from `docs/rules.md`.
-- [ ] `registry_release.json` + schema, `tools/release_claims.json`, `checksums.json`, `docs/facts.json`, `check_doc_facts.py`, `check_mojibake.py`, `check_doc_links.py`, `check_stale_year_urls.py`, `check_expiring_sources.py`, `check_recheck_dates.py`.
+- [ ] `registry_release.json` + schema (the only list of file hashes: no separate `checksums.json`), `tools/release_claims.json`, `docs/facts.json` with a generated README table, `check_mojibake.py`, `check_doc_links.py`, `check_recheck_dates.py`, `check_siblings_current.py`. Not used here: `check_stale_year_urls.py` and `check_expiring_sources.py`, which serve registries with fetchers. A legal source keeps its year for good; a doubtful value carries a `recheck_date` instead.
 - [ ] **Date-driven checks run on a daily cron**, not only on push. In exchange-calendar today, `check_recheck_dates.py` runs only in `validate.yml` on push and PR. [Confirmed] fin-conventions fixes this from day one.
 - [ ] Vendored snapshots of iso4217, iso3166, iso10383, settlement-calendar and the FpML schemes, each with `review_by` and a freshness check.
 - [ ] A verification report per release (`docs/vX.Y.Z-verification.md`) listing every gate and its exit code, as iso10383 does.
@@ -118,7 +118,7 @@ Each phase is one or more executor sessions in the fixed prompt format, ending w
 | **F0 Scaffold** | Repo shape copied from iso4217 / iso10383; schema 1.0.0; every integrity gate; daily cron; `release.sh`; vendored iso4217, iso3166, iso10383, exchange-calendar and FpML universes; ADR 0001; qlf-sentinel client contract CC-1 to CC-4 | Empty data validates; CI green; `DRY_RUN=1` release passes; every gate has a test that makes it fail (H10) | 0.1.0 |
 | **F1 Day count, core** | ACT/360, ACT/365F, ACT/365L, ACT/364, ACT/365.25, NL/365, 1/1, the 30/360 family (Bond Basis, US, 30E, 30E ISDA, 30E+), ACT/ACT ISDA and AFB; Python reference engine | QuantLib oracle grid green or triaged; Hypothesis invariants green; exact rationals | 0.2.0 |
 | **F2 Schedules and ACT/ACT ICMA** | Frequency, stubs (short or long, first or last), schedule generation, ACT/ACT ICMA, BUS/252 placeholder (needs calendars) | Schedule fixtures against QuantLib; ICMA worked examples where public | 0.3.0 |
-| **F3 Business days and rolls** | Following, Modified Following, Preceding, Modified Preceding, Nearest, None; EOM, IMM family, day-of-month rolls; joint calendars via settlement-calendar | **Needs settlement-calendar S1 (0.2.0)**; adjustment fixtures on `EUTA`, `USNY`, `GBLO`, `JPTO` and their joins | 0.4.0 |
+| **F3 Business days and rolls** | Following, Modified Following, Preceding, Modified Preceding, Nearest, None; EOM, IMM family, day-of-month rolls; joint calendars via settlement-calendar | **Needs settlement-calendar S1 (0.2.0)**; adjustment fixtures on `EUTA`, `NYFD`, `GBLO`, `JPTO` and their joins, plus `USGS` for bond schedules; `USNY` fails as a dangling calendar until settlement-calendar resolves it | 0.4.0 |
 | **F4 Distribution** | SQL ×4, CSV ×4, Parquet; JS, Go and Rust engines; cross-language fixture; `fincon` CLI | All four runners agree byte for byte, `--strict`; dialect tests on real PostgreSQL and MySQL | **1.0.0** |
 | **F5 Coverage close-out, Layer A** | Every remaining FpML scheme value implemented or `out_of_scope`; BUS/252 complete | `check_coverage.py` = 100% for Layer A | 1.1.0 |
 | **F6 Settlement cycles (Layer B)** | Dated cycles for all 74 exchange-calendar MICs × instrument classes, from regulators and CSDs (SEC, ESMA, FCA, SEBI, …); EU/UK/CH move to T+1 recorded with sources [Likely: 2027-10-11, verify] | Every pair has a value or verdict; recheck dates on every announced change | 1.2.0 |
