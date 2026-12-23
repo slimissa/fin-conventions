@@ -6,6 +6,8 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
   meta      version equals VERSION, and schema_version agrees across the files
   ids       unique per concept, per fixing, per market and instrument class, and per currency
   dates     effective_from strictly increasing in every dated list
+  evidence  the class of a verification agrees with its basis, and neither QuantLib nor a
+            defining document is evidence for a market fact (Layers B and C)
   coverage  no range in verification.coverage ends before it starts
   needs     the needs of a day count name every input its formula uses
   day_count every reference from Layer B or Layer C resolves to a Layer A id
@@ -51,6 +53,19 @@ KIND_NEEDS = {
     "period_length_times_frequency": ("schedule", "frequency"),
 }
 RULE_NEEDS = {"d2_eom_feb_to_30_unless_termination": ("termination_date",)}
+
+# The basis each verification class rests on: one of these is required.
+FORMULA_EVIDENCE = {
+    "source_verified": ("defining_document", "issuer_document"),
+    "example_verified": ("published_example",),
+    "reference_compared": ("quantlib_oracle",),
+}
+# Layers B and C state market facts, so what defines or computes a formula proves nothing there.
+MARKET_EVIDENCE = {
+    "source_verified": ("issuer_document",),
+    "example_verified": ("published_example",),
+}
+FORMULA_ONLY_BASIS = ("defining_document", "quantlib_oracle")
 
 
 class Snapshots:
@@ -158,6 +173,21 @@ def check_increasing(values: list[dict[str, Any]], where: str, report: Report) -
 def check_verification(
     file: str, where: str, verification: dict[str, Any], report: Report
 ) -> None:
+    label, basis = verification["class"], verification["basis"]
+    formulas = file == "conventions.json"
+    if not formulas:
+        for index, item in enumerate(basis):
+            if item in FORMULA_ONLY_BASIS:
+                report.problem(
+                    file, f"{where}.basis[{index}]", f"{item} is not evidence for a market fact"
+                )
+    if label == "reference_compared" and not formulas:
+        report.problem(file, f"{where}.class", f"{label} is for formulas, not for market facts")
+    needed = (FORMULA_EVIDENCE if formulas else MARKET_EVIDENCE).get(label)
+    if needed is not None and not set(needed) & set(basis):
+        report.problem(file, f"{where}.basis", f"{label} needs {' or '.join(needed)}")
+    if label == "single_source" and len(basis) != 1:
+        report.problem(file, f"{where}.basis", f"{label} needs exactly one entry, not {len(basis)}")
     for index, span in enumerate(verification.get("coverage", [])):
         if span["from"] > span["to"]:
             report.problem(

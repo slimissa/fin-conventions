@@ -400,6 +400,125 @@ def test_allowed_data_passes(tree: Path, name: str) -> None:
     assert run(tree) == 0
 
 
+LAYER_RECORDS: dict[str, tuple[str, Callable[[Any], Any], str]] = {
+    "A": ("conventions.json", lambda d: d["records"]["roll"][0], "$.records.roll[0]"),
+    "B cycle": ("markets.json", cycle, "$.settlement_cycles[0]"),
+    "B currency": ("markets.json", currency, "$.currency_conventions[0]"),
+    "C": ("fixings.json", lambda d: d["fixings"][0], "$.fixings[0]"),
+}
+MARKET = ("B cycle", "B currency", "C")
+EVERY = ("A", *MARKET)
+
+# (rule, layers, class, basis, the problem or None)
+EVIDENCE: list[tuple[str, tuple[str, ...], str, list[str], str | None]] = [
+    (
+        "quantlib_is_no_market_evidence",
+        MARKET,
+        "source_verified",
+        ["issuer_document", "quantlib_oracle"],
+        "basis[1]: quantlib_oracle is not evidence for a market fact",
+    ),
+    ("quantlib_supports_a_formula", ("A",), "source_verified",
+     ["issuer_document", "quantlib_oracle"], None),
+    (
+        "defining_document_is_no_market_evidence",
+        MARKET,
+        "source_verified",
+        ["issuer_document", "defining_document"],
+        "basis[1]: defining_document is not evidence for a market fact",
+    ),
+    ("defining_document_supports_a_formula", ("A",), "single_source", ["defining_document"], None),
+    (
+        "formula_source_verified_without_document",
+        ("A",),
+        "source_verified",
+        ["quantlib_oracle"],
+        "basis: source_verified needs defining_document or issuer_document",
+    ),
+    ("formula_source_verified_by_definition", ("A",), "source_verified",
+     ["defining_document"], None),
+    ("formula_source_verified_by_issuer", ("A",), "source_verified", ["issuer_document"], None),
+    (
+        "market_source_verified_without_issuer",
+        MARKET,
+        "source_verified",
+        ["published_example"],
+        "basis: source_verified needs issuer_document",
+    ),
+    ("market_source_verified_by_issuer", MARKET, "source_verified", ["issuer_document"], None),
+    (
+        "example_verified_without_example",
+        EVERY,
+        "example_verified",
+        ["issuer_document"],
+        "basis: example_verified needs published_example",
+    ),
+    ("example_verified_by_example", EVERY, "example_verified", ["published_example"], None),
+    (
+        "reference_compared_without_quantlib",
+        ("A",),
+        "reference_compared",
+        ["defining_document"],
+        "basis: reference_compared needs quantlib_oracle",
+    ),
+    ("reference_compared_with_quantlib", ("A",), "reference_compared", ["quantlib_oracle"], None),
+    (
+        "reference_compared_in_a_market_layer",
+        MARKET,
+        "reference_compared",
+        ["issuer_document"],
+        "class: reference_compared is for formulas, not for market facts",
+    ),
+    (
+        "single_source_with_two",
+        EVERY,
+        "single_source",
+        ["issuer_document", "published_example"],
+        "basis: single_source needs exactly one entry, not 2",
+    ),
+    ("single_source_with_one", EVERY, "single_source", ["issuer_document"], None),
+]
+
+
+@pytest.mark.parametrize(
+    ("layer", "label", "basis", "problem"),
+    [
+        pytest.param(layer, label, basis, problem, id=f"{rule}-{layer}")
+        for rule, layers, label, basis, problem in EVIDENCE
+        for layer in layers
+    ],
+)
+def test_evidence_label_matches_its_basis(
+    tree: Path,
+    capsys: pytest.CaptureFixture[str],
+    layer: str,
+    label: str,
+    basis: list[str],
+    problem: str | None,
+) -> None:
+    file, record, at = LAYER_RECORDS[layer]
+    verification = {
+        "class": label,
+        "basis": basis,
+        "reference": "Invented reference",
+        "last_checked": "2026-01-02",
+    }
+    edit(tree, file, lambda d: record(d).update(verification=verification))
+    assert run(tree) == (0 if problem is None else 1)
+    expected = [] if problem is None else [f"{file}: {at}.verification.{problem}"]
+    assert capsys.readouterr().err.splitlines() == expected
+
+
+def test_example_resting_on_quantlib_alone_is_refused(tree: Path) -> None:
+    def change(data: Any) -> None:
+        day_counts(data)[0]["verification"].update(
+            {"class": "example_verified", "basis": ["quantlib_oracle"]}
+        )
+
+    edit(tree, "conventions.json", change)
+    assert run(tree) == 1
+
+
 def test_schema_version_must_agree(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     edit(tree, "fixings.json", lambda d: d["meta"].update(schema_version="1.1.0"))
     assert run(tree) == 1

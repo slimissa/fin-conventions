@@ -27,18 +27,18 @@
         ]
       },
       "verification": {
-        "class": "reference_compared",
+        "class": "example_verified",
         "basis": [
-          "defining_document",
-          "quantlib_oracle"
+          "issuer_document",
+          "published_example"
         ],
-        "reference": "Invented Library 1.0",
+        "reference": "Invented worked example 1",
         "last_checked": "2026-01-02",
         "coverage": [
           {
             "from": "2000-01-01",
             "to": "2020-12-31",
-            "source": "Invented grid"
+            "source": "Invented source"
           }
         ]
       }

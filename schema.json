@@ -146,7 +146,7 @@
       }
     },
     "verification": {
-      "description": "How a record was verified. Required on every record in all three layers. class says how strong the check is, and basis says what it rests on. QuantLib is an oracle for formulas and never a source for market facts, so quantlib_oracle belongs in Layer A only. reference names what the record was compared with: the library and its version, or the citation of the worked example.",
+      "description": "How a record was verified. Required on every record in all three layers. class says how strong the check is, and basis says what it rests on; validate.py checks that they agree. reference names the worked example or the implementation the record was compared with, and is required for example_verified and reference_compared.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -156,7 +156,7 @@
       ],
       "properties": {
         "class": {
-          "description": "source_verified: read in the defining or issuing document itself. example_verified: reproduces a published worked example. reference_compared: compared with an independent implementation. single_source: rests on one document that nothing else confirms.",
+          "description": "source_verified: read in the document itself; Layer A requires defining_document or issuer_document in basis, Layers B and C require issuer_document. example_verified: reproduces a published worked example; requires published_example. reference_compared: compared with an independent implementation; requires quantlib_oracle, and Layer A only. single_source: rests on exactly one basis.",
           "type": "string",
           "enum": [
             "source_verified",
@@ -170,7 +170,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "description": "defining_document: the text that defines the convention, for example a version of the ISDA Definitions. issuer_document: a document from the regulator, CSD, central bank or benchmark administrator. published_example: a worked example an authority publishes. quantlib_oracle: the pinned QuantLib release.",
+            "description": "defining_document: the text that defines the convention; Layer A only. issuer_document: a document from the regulator, CSD, central bank or benchmark administrator. published_example: a worked example an authority publishes. quantlib_oracle: the pinned QuantLib release; Layer A only, because it is an oracle for formulas and never evidence for a market fact.",
             "type": "string",
             "enum": [
               "defining_document",
