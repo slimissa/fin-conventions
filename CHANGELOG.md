@@ -10,6 +10,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - `docs/source-notes.md`, which says where sources disagree or leave a question open, and what the registry does about it.
 - Schema version 1.1.0. A day count can depend on the end of its calculation period: denominator `leap_year_of_period_end`, with the input `period_end`.
 - `fin_conventions`, a reference engine in Python. `year_fraction` computes a year fraction from a day-count record, as an exact fraction of two integers. It reads the formula from the record, and raises an exception for a formula it does not implement or an input that is missing.
+- The engine computes the 30/360 family, ACT/ACT ISDA and ACT/ACT AFB. `year_fraction` takes a `termination_date` for the conventions that need one. The two ACT/ACT reproduce the worked examples ISDA published in 1998.
 
 ### Changed
 
