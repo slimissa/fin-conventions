@@ -3,7 +3,12 @@
 
 Without an option, this checks the version the repository has now: VERSION and the meta.version
 of the three data files agree. Once VERSION is no longer 0.0.0, CHANGELOG.md must also have one
-dated section for it, and every claim for it in tools/release_claims.json must hold.
+dated section for it, and tools/release_claims.json at least one claim for it, all well-formed.
+
+The claims describe the files of that release. So they are compared with the files only while
+## [Unreleased] is empty, that is, while the tree still is the release. Once it says something,
+the repository has moved on, and the claims were checked when the version was released. A change
+that breaks a claim therefore needs a changelog entry.
 
   --target X.Y.Z  check that the next release can start: X.Y.Z is higher than VERSION and has no
                   section yet, ## [Unreleased] says something and holds no placeholder (TODO,
@@ -75,8 +80,21 @@ def one_section(root: Path, name: str, report: Report) -> tuple[str, str] | None
     return sections[0]
 
 
-def check_claims(root: Path, version: str, report: Report) -> int:
-    """Check every claim for a version, and return how many there are."""
+def unreleased_lines(root: Path) -> list[str]:
+    """What the changelog says under Unreleased, without blank lines and headings."""
+    return [
+        line
+        for _, body in changelog_sections(text_of(root, CHANGELOG)).get(UNRELEASED, [])
+        for line in body.splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+
+
+def check_claims(root: Path, version: str, report: Report, compare: bool = True) -> int:
+    """Check every claim for a version, and return how many there are.
+
+    Without compare, only their form is checked, and not the files they name.
+    """
     document = load_json(root, CLAIMS)
     claims = document.get(version) if isinstance(document, dict) else None
     if not isinstance(claims, list) or not claims:
@@ -86,6 +104,8 @@ def check_claims(root: Path, version: str, report: Report) -> int:
         at = f"$['{version}'][{index}]"
         if not usable(claim):
             report.problem(CLAIMS, at, "needs file, and either contains or absent, all texts")
+            continue
+        if not compare:
             continue
         name = claim["file"]
         if not (root / name).is_file():
@@ -115,7 +135,11 @@ def check_current(root: Path, version: str, report: Report) -> str:
         heading, _ = section
         if not heading.startswith("- ") or parse_date(heading[2:]) is None:
             report.problem(CHANGELOG, f"[{version}]", "has no date, such as ' - 2027-01-31'")
-    return f"{version}, {check_claims(root, version, report)} claims"
+    moved_on = bool(unreleased_lines(root))
+    count = check_claims(root, version, report, compare=not moved_on)
+    if moved_on:
+        return f"{version}, {count} claims checked when it was released"
+    return f"{version}, {count} claims hold"
 
 
 def check_target(root: Path, version: str, target: str, report: Report) -> str:
@@ -123,10 +147,8 @@ def check_target(root: Path, version: str, target: str, report: Report) -> str:
         report.problem("VERSION", "$", f"is {version}, and {target} is not higher")
     if target in changelog_sections(text_of(root, CHANGELOG)):
         report.problem(CHANGELOG, f"[{target}]", "already exists")
-    section = one_section(root, UNRELEASED, report)
-    if section is not None:
-        _, body = section
-        lines = [line for line in body.splitlines() if line.strip() and not line.startswith("#")]
+    if one_section(root, UNRELEASED, report) is not None:
+        lines = unreleased_lines(root)
         if not lines:
             report.problem(CHANGELOG, f"[{UNRELEASED}]", "is empty")
         for line in lines:

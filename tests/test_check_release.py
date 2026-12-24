@@ -57,13 +57,52 @@ def claims(version: str, value: Any) -> Callable[[Path], None]:
     return lambda tree: write(tree / CLAIMS, {**read(tree / CLAIMS), version: value})
 
 
+def nothing_unreleased(tree: Path) -> None:
+    """Make the tree the release itself: nothing changed since."""
+    replace("### Added\n\n- Something new.\n", "")(tree)
+
+
 def test_current_and_next_version_pass(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(tree) == 0
     assert run(tree, "--target", "1.1.0") == 0
     assert capsys.readouterr().out.splitlines() == [
-        "check_release: OK (1.0.0, 1 claims)",
+        "check_release: OK (1.0.0, 1 claims checked when it was released)",
         "check_release: OK (1.0.0 can become 1.1.0, 2 claims)",
     ]
+
+
+def test_claims_are_compared_while_the_tree_is_the_release(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nothing_unreleased(tree)
+    assert run(tree) == 0
+    assert capsys.readouterr().out == "check_release: OK (1.0.0, 1 claims hold)\n"
+
+
+def false_claim(tree: Path) -> None:
+    (tree / "a.txt").write_text("gamma\n", encoding="utf-8")
+
+
+def test_change_that_breaks_a_claim_needs_a_changelog_entry(tree: Path) -> None:
+    false_claim(tree)
+    assert run(tree) == 0
+    nothing_unreleased(tree)
+    assert run(tree) == 1
+
+
+def test_headings_alone_do_not_count_as_an_entry(tree: Path) -> None:
+    false_claim(tree)
+    replace("- Something new.\n", "")(tree)
+    assert run(tree) == 1
+
+
+def test_claims_must_be_there_after_the_release_too(tree: Path) -> None:
+    write(tree / CLAIMS, {"1.0.0": [{"file": "a.txt"}]})
+    assert run(tree) == 1
+    write(tree / CLAIMS, {})
+    assert run(tree) == 1
+    (tree / CLAIMS).write_text("{", encoding="utf-8")
+    assert run(tree) == 2
 
 
 def test_before_the_first_release_only_the_versions_count(tree: Path) -> None:
@@ -94,7 +133,7 @@ CURRENT: dict[str, tuple[Callable[[Path], None], str]] = {
         "CHANGELOG.md: [1.0.0]: has no date, such as ' - 2027-01-31'",
     ),
     "claim_does_not_hold": (
-        lambda t: (t / "a.txt").write_text("gamma\n", encoding="utf-8"),
+        lambda t: false_claim(t),
         "tools/release_claims.json: $['1.0.0'][0]: a.txt does not contain 'alpha'",
     ),
     "no_claim": (claims("1.0.0", []), "tools/release_claims.json: $['1.0.0']: has no claim"),
@@ -144,6 +183,8 @@ def test_current_version_problem(
     tree: Path, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
     change, expected = CURRENT[name]
+    if name != "two_sections":
+        nothing_unreleased(tree)
     change(tree)
     assert run(tree) == 1
     assert capsys.readouterr().err.splitlines() == [expected]

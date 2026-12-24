@@ -4,6 +4,10 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- The ISO 3166 list comes from iso3166 v1.15.7. Its codes are the same.
+
 ## [0.1.0] - 2026-12-23
 
 The foundation of the registry. It holds no conventions yet: the data files are valid and empty.

@@ -168,6 +168,8 @@ def test_full_release(world: World, language: str) -> None:
     assert_released(
         world, [f"docs: verification report for {TAG}", f"Release {TAG}", "Prepare the test repository"]
     )
+    # Between the bump and the tag, the tree is the release, so the gate compared its claims.
+    assert f"check_release: OK ({VERSION}, 1 claims hold)" in output
     body = git(world.origin, "log", "-1", "--format=%B", TAG)
     assert body == f"Release {TAG}"
     manifest = json.loads(git(world.origin, "show", f"{TAG}:registry_release.json"))
