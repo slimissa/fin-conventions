@@ -90,7 +90,10 @@ def test_weekly_workflow_runs_quantlib() -> None:
     assert workflow_commands(WEEKLY) == [
         INSTALL_QUANTLIB,
         "python3 tools/quantlib_oracle.py --check-live",
+        "python3 -m pytest -q tests/test_properties.py",
     ]
+    assert "\n          HYPOTHESIS_PROFILE: weekly\n" in WEEKLY
+    assert all("HYPOTHESIS_PROFILE" not in text for text in (VALIDATE, CHECKS, MAKEFILE))
 
 
 def test_quantlib_is_pinned_and_stays_out_of_the_gate() -> None:
@@ -103,10 +106,10 @@ def test_quantlib_is_pinned_and_stays_out_of_the_gate() -> None:
     assert "divergence" not in VALIDATE + CHECKS + MAKEFILE
 
 
-@pytest.mark.parametrize(("text", "count"), [(CHECKS, 5), (WEEKLY, 1)])
+@pytest.mark.parametrize(("text", "count"), [(CHECKS, 5), (WEEKLY, 2)])
 def test_scheduled_checks_all_run_after_a_failure(text: str, count: int) -> None:
     steps = re.findall(r"^      - name: .+\n(?:        .+\n?)+", text, flags=re.MULTILINE)
-    checks = [step for step in steps if "tools/" in step]
+    checks = [step for step in steps if re.search(r"run: python3 (tools/|-m pytest)", step)]
     assert len(checks) == count
     assert all("\n        if: ${{ !cancelled() }}\n" in step for step in checks)
 

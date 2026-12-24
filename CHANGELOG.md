@@ -12,6 +12,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - `NL/365`. The document does not say whether a 29 February at the end of a period counts. The record leaves it out, as QuantLib does.
 - `tools/quantlib_oracle.py`, which compares every convention that QuantLib also has with what QuantLib 1.44.1 gives. The records name the comparison and its range, and `docs/divergence_triage.json` explains the one difference. A weekly workflow runs QuantLib itself on new dates.
 - The names of QuantLib's day counters are now part of the coverage universe of day counts. `Actual/365.25` is ruled out, because no public standard defines it, and so is `Simple`, which is not a market convention.
+- Property tests of every day count: a fraction is never negative and never shrinks when the period grows, and a period can be cut in two for the conventions where that holds.
 - `docs/source-notes.md`, which says where sources disagree or leave a question open, and what the registry does about it.
 - Schema version 1.1.0. A day count can depend on the end of its calculation period: denominator `leap_year_of_period_end`, with the input `period_end`.
 - `fin_conventions`, a reference engine in Python. `year_fraction` computes a year fraction from a day-count record, as an exact fraction of two integers. It reads the formula from the record, and raises an exception for a formula it does not implement or an input that is missing.

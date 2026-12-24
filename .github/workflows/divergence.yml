@@ -1,6 +1,7 @@
 name: divergence
 
-# The gate compares the engine with a committed grid. This runs QuantLib itself, on new pairs.
+# The gate compares the engine with a committed grid. This runs QuantLib itself, on new pairs, and
+# the property tests on many more dates than the gate does.
 on:
   schedule:
     - cron: "41 4 * * 1"
@@ -31,6 +32,12 @@ jobs:
       - name: Compare the engine with QuantLib
         if: ${{ !cancelled() }}
         run: python3 tools/quantlib_oracle.py --check-live
+
+      - name: Run the property tests on many random dates
+        if: ${{ !cancelled() }}
+        env:
+          HYPOTHESIS_PROFILE: weekly
+        run: python3 -m pytest -q tests/test_properties.py
 
   report:
     needs: checks
