@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "0.1.0",
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "updated": "2026-12-23",
     "description": "Layer C: fixing definitions, not fixing values.",
     "project": "https://github.com/slimissa/fin-conventions",

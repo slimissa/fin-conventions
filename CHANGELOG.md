@@ -4,8 +4,13 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Schema version 1.1.0. A day count can depend on the end of its calculation period: denominator `leap_year_of_period_end`, with the input `period_end`.
+
 ### Changed
 
+- The schema says exactly which 29 February `actual_days_excluding_feb_29` leaves out: each one after the start date and up to the end date included. The denominator `leap_day_dependent` is reserved, and no record may use it yet.
 - The ISO 3166 list comes from iso3166 v1.15.7. Its codes are the same.
 
 ## [0.1.0] - 2026-12-23

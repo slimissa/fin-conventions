@@ -41,7 +41,7 @@ def duplicate(items: list[Any]) -> None:
 
 def test_valid_tree_passes(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(tree) == 0
-    assert capsys.readouterr().out == "validate: OK (3 data files, 12 records)\n"
+    assert capsys.readouterr().out == "validate: OK (3 data files, 13 records)\n"
 
 
 def test_repository_passes() -> None:
@@ -288,6 +288,17 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         ),
         "conventions.json: $.records.day_count[1].needs: "
         "period_length_times_frequency needs frequency",
+    ),
+    "missing_need_period_end": (
+        "conventions.json",
+        lambda d: use_formula(d, "denominator", "leap_year_of_period_end", []),
+        "conventions.json: $.records.day_count[1].needs: leap_year_of_period_end needs period_end",
+    ),
+    "reserved_denominator": (
+        "conventions.json",
+        lambda d: use_formula(d, "denominator", "leap_day_dependent", []),
+        "conventions.json: $.records.day_count[1].denominator.kind: leap_day_dependent is "
+        "reserved until F2 states which leap day counts",
     ),
     "missing_need_termination_date": (
         "conventions.json",

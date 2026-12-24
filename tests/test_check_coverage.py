@@ -53,10 +53,10 @@ def line(capsys: pytest.CaptureFixture[str], concept: str) -> str:
 def test_one_record_covers_two_fpml_values(
     tree: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # Two records, of which one covers TEST/A and TEST/B; TEST/Z has a verdict; TEST/C is missing.
+    # Three records, of which one covers TEST/A and TEST/B; TEST/Z has a verdict; TEST/C is missing.
     assert run(tree) == 0
     assert line(capsys, "day_count") == (
-        "day_count: records 2 / covered 2 / verdicts 1 / missing 1 / total 4"
+        "day_count: records 3 / covered 2 / verdicts 1 / missing 1 / total 4"
         " / universe: partial (quantlib absent) [gated from F5]"
     )
 

@@ -16,6 +16,7 @@ from schema_rules import LAYERS, follow, rules, rules_broken_by, validator
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
 SCHEMA: dict[str, Any] = json.loads((ROOT / "schema.json").read_text(encoding="utf-8"))
+SCHEMA_ID = "https://github.com/slimissa/fin-conventions/schema/"
 CASES = [(layer, case) for layer in LAYERS for case in load_cases(layer)]
 
 
@@ -56,7 +57,8 @@ def test_no_number_field_accepts_a_float() -> None:
 def test_data_file_is_valid(layer: str) -> None:
     data = load(ROOT / f"{layer}.json")
     assert errors(layer, data) == []
-    assert data["meta"]["schema_version"] == "1.0.0"
+    assert SCHEMA["$id"] == f"{SCHEMA_ID}{data['meta']['schema_version']}"
+    assert SCHEMA["description"].startswith(f"Schema {data['meta']['schema_version']} ")
     assert data["meta"]["version"] == (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 

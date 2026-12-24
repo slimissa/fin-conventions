@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/slimissa/fin-conventions/schema/1.0.0",
+  "$id": "https://github.com/slimissa/fin-conventions/schema/1.1.0",
   "title": "fin-conventions data schema",
-  "description": "Schema 1.0.0 for the three data files. Each file has its own definition: conventions_file (Layer A), markets_file (Layer B) and fixings_file (Layer C). validate.py checks each file against its own definition, so that an error names the exact field; the oneOf at the root serves editors and other tools. The rules a schema cannot express, such as unique ids and increasing dates, are in tools/validate.py.",
+  "description": "Schema 1.1.0 for the three data files. Each file has its own definition: conventions_file (Layer A), markets_file (Layer B) and fixings_file (Layer C). validate.py checks each file against its own definition, so that an error names the exact field; the oneOf at the root serves editors and other tools. The rules a schema cannot express, such as unique ids and increasing dates, are in tools/validate.py.",
   "oneOf": [
     {
       "$ref": "#/definitions/conventions_file"
@@ -369,7 +369,7 @@
       ],
       "properties": {
         "kind": {
-          "description": "actual_days: calendar days. actual_days_excluding_feb_29: calendar days, leaving out each 29 February. business_days: business days in a calendar. unit: always 1. thirty_360: 30-day months, after the d1 and d2 rules.",
+          "description": "actual_days: days from d1 to d2. actual_days_excluding_feb_29: days from d1 to d2, minus each 29 February that falls after d1 and up to d2 included. business_days: business days in a calendar. unit: always 1. thirty_360: 30-day months, after the d1 and d2 rules.",
           "type": "string",
           "enum": [
             "actual_days",
@@ -433,12 +433,13 @@
       ],
       "properties": {
         "kind": {
-          "description": "fixed: the number in days. split_by_calendar_year: the period is split at year ends and each part is divided by the length of its year. leap_day_dependent: 365 or 366, depending on a leap day. whole_years_then_remainder: whole years are counted first, then the remainder. period_length_times_frequency: days in the regular period times periods per year. unit: always 1.",
+          "description": "fixed: the number in days. split_by_calendar_year: the period is split at year ends and each part is divided by the length of its year. leap_day_dependent: reserved; validate.py refuses it until F2 states which leap day counts. leap_year_of_period_end: 366 if the calculation period ends in a leap year, otherwise 365. whole_years_then_remainder: whole years are counted first, then the remainder. period_length_times_frequency: days in the regular period times periods per year. unit: always 1.",
           "type": "string",
           "enum": [
             "fixed",
             "split_by_calendar_year",
             "leap_day_dependent",
+            "leap_year_of_period_end",
             "whole_years_then_remainder",
             "period_length_times_frequency",
             "unit"
@@ -479,6 +480,7 @@
                 "enum": [
                   "split_by_calendar_year",
                   "leap_day_dependent",
+                  "leap_year_of_period_end",
                   "whole_years_then_remainder",
                   "period_length_times_frequency",
                   "unit"
@@ -497,13 +499,14 @@
       ]
     },
     "need": {
-      "description": "An input a day count needs beyond the two dates.",
+      "description": "An input a day count needs beyond the two dates. period_end: the end of the calculation period that the dates belong to; for a compounding period, that period's compounding date.",
       "type": "string",
       "enum": [
         "termination_date",
         "schedule",
         "frequency",
-        "business_calendar"
+        "business_calendar",
+        "period_end"
       ]
     },
     "business_day_adjustment": {

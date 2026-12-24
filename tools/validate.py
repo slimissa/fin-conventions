@@ -10,7 +10,8 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
             defining document is evidence for a market fact (Layers B and C). In Layer A
             QuantLib is never the only evidence
   coverage  no range in verification.coverage ends before it starts
-  needs     the needs of a day count name every input its formula uses
+  needs     the needs of a day count name every input its formula uses, and the formula uses no
+            kind that is still reserved
   day_count every reference from Layer B or Layer C resolves to a Layer A id
   codes     every currency is in the iso4217 snapshot, and every Layer B MIC is in use, so
             ACTIVE or UPDATED, in the iso10383 snapshot (ADR 0002)
@@ -55,7 +56,10 @@ MIC_ALIAS_KEYS = [
 KIND_NEEDS = {
     "business_days": ("business_calendar",),
     "period_length_times_frequency": ("schedule", "frequency"),
+    "leap_year_of_period_end": ("period_end",),
 }
+# Kinds the schema keeps for later, with the reason no record may use them yet.
+RESERVED_KINDS = {"leap_day_dependent": "reserved until F2 states which leap day counts"}
 RULE_NEEDS = {"d2_eom_feb_to_30_unless_termination": ("termination_date",)}
 
 # The basis each verification class rests on: one of these is required.
@@ -203,13 +207,16 @@ def check_verification(
             )
 
 
-def check_needs(file: str, where: str, record: dict[str, Any], report: Report) -> None:
+def check_formula(file: str, where: str, record: dict[str, Any], report: Report) -> None:
     """One problem per missing need. A record may name a need that no rule here requires."""
     parts = [
         (record["numerator"]["kind"], KIND_NEEDS),
         (record["denominator"]["kind"], KIND_NEEDS),
         *((rule, RULE_NEEDS) for rule in record["numerator"]["d2_rules"]),
     ]
+    kind = record["denominator"]["kind"]
+    if kind in RESERVED_KINDS:
+        report.problem(file, f"{where}.denominator.kind", f"{kind} is {RESERVED_KINDS[kind]}")
     for part, table in parts:
         for need in table.get(part, ()):
             if need not in record["needs"]:
@@ -226,7 +233,7 @@ def check_conventions(data: dict[str, Any], snapshots: Snapshots, report: Report
         for at, record in zip(where, records, strict=True):
             check_verification(file, f"{at}.verification", record["verification"], report)
             if concept == "day_count":
-                check_needs(file, at, record, report)
+                check_formula(file, at, record, report)
             aliases = record["aliases"]
             in_scheme = record["fpml_status"] == "in_scheme"
             if in_scheme and not aliases["fpml"]:

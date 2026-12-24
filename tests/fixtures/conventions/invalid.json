@@ -25,6 +25,11 @@
     "error": {"path": "$.records.roll[1].rule.day", "message": "15 should not be valid under {}"}
   },
   {
+    "name": "days_with_leap_year_of_period_end",
+    "change": {"op": "set", "path": ["records", "day_count", 2, "denominator", "days"], "value": 365},
+    "error": {"path": "$.records.day_count[2].denominator.days", "message": "365 should not be valid under {}"}
+  },
+  {
     "name": "days_without_fixed_denominator",
     "change": {"op": "set", "path": ["records", "day_count", 1, "denominator", "days"], "value": 365},
     "error": {"path": "$.records.day_count[1].denominator.days", "message": "365 should not be valid under {}"}
@@ -607,7 +612,7 @@
   {
     "name": "unknown_kind_in_denominator",
     "change": {"op": "set", "path": ["records", "day_count", 0, "denominator", "kind"], "value": "not_a_value"},
-    "error": {"path": "$.records.day_count[0].denominator.kind", "message": "'not_a_value' is not one of ['fixed', 'split_by_calendar_year', 'leap_day_dependent', 'whole_years_then_remainder', 'period_length_times_frequency', 'unit']"}
+    "error": {"path": "$.records.day_count[0].denominator.kind", "message": "'not_a_value' is not one of ['fixed', 'split_by_calendar_year', 'leap_day_dependent', 'leap_year_of_period_end', 'whole_years_then_remainder', 'period_length_times_frequency', 'unit']"}
   },
   {
     "name": "unknown_kind_in_numerator",
@@ -632,7 +637,7 @@
   {
     "name": "unknown_need",
     "change": {"op": "set", "path": ["records", "day_count", 0, "needs", 0], "value": "not_a_value"},
-    "error": {"path": "$.records.day_count[0].needs[0]", "message": "'not_a_value' is not one of ['termination_date', 'schedule', 'frequency', 'business_calendar']"}
+    "error": {"path": "$.records.day_count[0].needs[0]", "message": "'not_a_value' is not one of ['termination_date', 'schedule', 'frequency', 'business_calendar', 'period_end']"}
   },
   {
     "name": "unknown_position_in_stub_period",

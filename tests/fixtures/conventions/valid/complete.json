@@ -97,6 +97,43 @@
           "last_checked": "2026-01-02"
         },
         "note": "Invented record."
+      },
+      {
+        "id": "TEST/PERIOD",
+        "family": "TEST",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "Invented name"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "leap_year_of_period_end"
+        },
+        "needs": [
+          "period_end"
+        ],
+        "source": {
+          "document": "Invented Public Guide",
+          "version": null,
+          "section": null,
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "issuer_document"
+          ],
+          "last_checked": "2026-01-02"
+        },
+        "note": "Invented record."
       }
     ],
     "business_day": [
