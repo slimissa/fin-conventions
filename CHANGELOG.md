@@ -7,6 +7,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 ### Added
 
 - Schema version 1.1.0. A day count can depend on the end of its calculation period: denominator `leap_year_of_period_end`, with the input `period_end`.
+- `fin_conventions`, a reference engine in Python. `year_fraction` computes a year fraction from a day-count record, as an exact fraction of two integers. It reads the formula from the record, and raises an exception for a formula it does not implement or an input that is missing.
 
 ### Changed
 

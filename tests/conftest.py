@@ -1,4 +1,8 @@
-"""Shared pytest setup: tools/ on the import path, no network access, no personal git settings."""
+"""Shared pytest setup.
+
+tools/ and the engine are on the import path. Tests have no network access and do not see
+personal git settings.
+"""
 
 from __future__ import annotations
 
@@ -10,7 +14,7 @@ from typing import Any, NoReturn
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT)]
 
 
 @pytest.fixture(autouse=True)
