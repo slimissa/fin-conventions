@@ -300,6 +300,12 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         "conventions.json: $.records.day_count[1].denominator.kind: leap_day_dependent is "
         "reserved until F2 states which leap day counts",
     ),
+    "thirty_360_without_a_fixed_denominator": (
+        "conventions.json",
+        lambda d: day_counts(d)[0].update(denominator={"kind": "split_by_calendar_year"}),
+        "conventions.json: $.records.day_count[0].denominator.kind: thirty_360 needs fixed, not "
+        "split_by_calendar_year",
+    ),
     "missing_need_termination_date": (
         "conventions.json",
         lambda d: use_termination_rule(d, []),

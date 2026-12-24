@@ -12,6 +12,7 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
   coverage  no range in verification.coverage ends before it starts
   needs     the needs of a day count name every input its formula uses, and the formula uses no
             kind that is still reserved
+  30/360    a thirty_360 numerator has a fixed denominator
   day_count every reference from Layer B or Layer C resolves to a Layer A id
   codes     every currency is in the iso4217 snapshot, and every Layer B MIC is in use, so
             ACTIVE or UPDATED, in the iso10383 snapshot (ADR 0002)
@@ -217,6 +218,8 @@ def check_formula(file: str, where: str, record: dict[str, Any], report: Report)
     kind = record["denominator"]["kind"]
     if kind in RESERVED_KINDS:
         report.problem(file, f"{where}.denominator.kind", f"{kind} is {RESERVED_KINDS[kind]}")
+    if record["numerator"]["kind"] == "thirty_360" and kind != "fixed":
+        report.problem(file, f"{where}.denominator.kind", f"thirty_360 needs fixed, not {kind}")
     for part, table in parts:
         for need in table.get(part, ()):
             if need not in record["needs"]:

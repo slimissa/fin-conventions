@@ -340,7 +340,7 @@
       ]
     },
     "d1_rule": {
-      "description": "Adjustments to the first day of a 30/360 period.",
+      "description": "Adjustments to D1, the day of the month of d1, in a 30/360 period. d1_31_to_30: a 31st becomes 30. d1_eom_feb_to_30: the last day of February becomes 30. Rules about the end of February look at the dates as given.",
       "type": "string",
       "enum": [
         "d1_31_to_30",
@@ -348,7 +348,7 @@
       ]
     },
     "d2_rule": {
-      "description": "Adjustments to the last day of a 30/360 period.",
+      "description": "Adjustments to D2, the day of the month of d2, in a 30/360 period. d2_31_to_30: a 31st becomes 30. d2_31_to_30_if_d1_30_or_31: the same, but only when D1 is 30 or 31 after the d1_rules. d2_31_to_next_month_1: a 31st becomes the 1st of the next month. d2_eom_feb_to_30_if_d1_eom_feb: the last day of February becomes 30, but only when d1 is the last day of February too. d2_eom_feb_to_30_unless_termination: the last day of February becomes 30, unless it is termination_date. Rules about the end of February look at the dates as given.",
       "type": "string",
       "enum": [
         "d2_31_to_30",
@@ -359,7 +359,7 @@
       ]
     },
     "numerator": {
-      "description": "How the days are counted. d1_rules and d2_rules apply in the order listed, and only thirty_360 uses them; every other kind has two empty lists.",
+      "description": "How the days are counted. d1_rules apply first, then d2_rules, each in the order listed, and only thirty_360 uses them; every other kind has two empty lists.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -369,7 +369,7 @@
       ],
       "properties": {
         "kind": {
-          "description": "actual_days: days from d1 to d2. actual_days_excluding_feb_29: days from d1 to d2, minus each 29 February that falls after d1 and up to d2 included. business_days: business days in a calendar. unit: always 1. thirty_360: 30-day months, after the d1 and d2 rules.",
+          "description": "actual_days: days from d1 to d2. actual_days_excluding_feb_29: days from d1 to d2, minus each 29 February that falls after d1 and up to d2 included. business_days: business days in a calendar. unit: always 1. thirty_360: 360 x years + 30 x months + days, taken from the two dates after the d1 and d2 rules; equal dates give 0.",
           "type": "string",
           "enum": [
             "actual_days",
@@ -433,7 +433,7 @@
       ],
       "properties": {
         "kind": {
-          "description": "fixed: the number in days. split_by_calendar_year: the period is split at year ends and each part is divided by the length of its year. leap_day_dependent: reserved; validate.py refuses it until F2 states which leap day counts. leap_year_of_period_end: 366 if the calculation period ends in a leap year, otherwise 365. whole_years_then_remainder: whole years are counted first, then the remainder. period_length_times_frequency: days in the regular period times periods per year. unit: always 1.",
+          "description": "fixed: the number in days. split_by_calendar_year: d1 counts and d2 does not; the days in leap years are divided by 366 and the others by 365. leap_day_dependent: reserved; validate.py refuses it until F2 states which leap day counts. leap_year_of_period_end: 366 if the calculation period ends in a leap year, otherwise 365. whole_years_then_remainder: whole years are counted back from d2, one at a time, while the result is not before d1. A step back from 28 or 29 February lands on the last day of February of the previous year; any other date keeps its day and month. The days left are divided by 366 if a 29 February falls from d1 included to the end of that remainder excluded, otherwise by 365. period_length_times_frequency: days in the regular period times periods per year. unit: always 1.",
           "type": "string",
           "enum": [
             "fixed",
@@ -499,7 +499,7 @@
       ]
     },
     "need": {
-      "description": "An input a day count needs beyond the two dates. period_end: the end of the calculation period that the dates belong to; for a compounding period, that period's compounding date.",
+      "description": "An input a day count needs beyond the two dates. termination_date: the date on which the transaction ends. period_end: the end of the calculation period that the dates belong to; for a compounding period, that period's compounding date.",
       "type": "string",
       "enum": [
         "termination_date",
