@@ -212,6 +212,317 @@
           "last_checked": "2026-12-24"
         },
         "note": "The year in which the calculation period ends decides, for every coupon frequency, and not the payment date. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (ix). ICMA is reported to use another rule for annual coupons, which looks for a 29 February inside the period; this record does not hold it. See docs/source-notes.md."
+      },
+      {
+        "id": "30/360",
+        "family": "30/360",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "30/360"
+          ],
+          "document": [
+            "30/360",
+            "360/360",
+            "Bond Basis"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "thirty_360",
+          "d1_rules": [
+            "d1_31_to_30"
+          ],
+          "d2_rules": [
+            "d2_31_to_30_if_d1_30_or_31"
+          ]
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A001, FpML column",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The end of February is never moved. The FIX column of the same row has rules that move it: they are the record 30/360.US.EOM. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (vi). See docs/source-notes.md."
+      },
+      {
+        "id": "30/360.US.EOM",
+        "family": "30/360",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "30/360 (30U/360 Bond Basis)",
+            "ThirtyThreeSixtyUS"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "numerator": {
+          "kind": "thirty_360",
+          "d1_rules": [
+            "d1_eom_feb_to_30",
+            "d1_31_to_30"
+          ],
+          "d2_rules": [
+            "d2_eom_feb_to_30_if_d1_eom_feb",
+            "d2_31_to_30_if_d1_30_or_31"
+          ]
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A001, FIX column",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "For investments that pay at the end of the month. For any other investment the FIX rules give the same result as 30/360, so use that record. FpML has no code of its own for these rules, so the id is this registry's own. See docs/source-notes.md."
+      },
+      {
+        "id": "30E/360",
+        "family": "30/360",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "30E/360"
+          ],
+          "document": [
+            "IC30360ICMAor30360basicrule",
+            "30E/360 (Eurobond Basis)",
+            "30/360.ISMA",
+            "30S/360",
+            "Special German",
+            "ThirtyEThreeSixty",
+            "30E/360",
+            "Eurobond Basis"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "thirty_360",
+          "d1_rules": [
+            "d1_31_to_30"
+          ],
+          "d2_rules": [
+            "d2_31_to_30"
+          ]
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A011",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The end of February is never moved. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (vii)."
+      },
+      {
+        "id": "30E/360.ISDA",
+        "family": "30/360",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "30E/360.ISDA"
+          ],
+          "document": [
+            "IC30E360orEuroBondBasismodel1",
+            "30E/360 (ISDA)",
+            "ThirtyEThreeSixtyISDA"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "thirty_360",
+          "d1_rules": [
+            "d1_31_to_30",
+            "d1_eom_feb_to_30"
+          ],
+          "d2_rules": [
+            "d2_31_to_30",
+            "d2_eom_feb_to_30_unless_termination"
+          ]
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [
+          "termination_date"
+        ],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A007",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The last day of February counts as the 30th, except when the transaction ends on it. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (viii). See docs/source-notes.md."
+      },
+      {
+        "id": "30E+/360",
+        "family": "30/360",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "30E+/360",
+            "ThirtyEPlusThreeSixty"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "numerator": {
+          "kind": "thirty_360",
+          "d1_rules": [
+            "d1_31_to_30"
+          ],
+          "d2_rules": [
+            "d2_31_to_next_month_1"
+          ]
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A016, FIX column",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The guidance cites no ISDA paragraph and gives no FpML code, so the id is the FIX name. The ISO 20022 column of the row contradicts itself about February and says that its method equals the FIX one. See docs/source-notes.md."
+      },
+      {
+        "id": "ACT/ACT.ISDA",
+        "family": "ACT/ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ACT/ACT.ISDA"
+          ],
+          "document": [
+            "ActualActualISDA",
+            "Act/Act (ISDA)",
+            "ActActISDA",
+            "Actual/Actual",
+            "Actual/Actual (ISDA)",
+            "Act/Act"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "split_by_calendar_year"
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A008",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document",
+            "published_example"
+          ],
+          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9",
+          "last_checked": "2026-12-24"
+        },
+        "note": "The first day counts and the last one does not, so 31 December belongs to the year that ends. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (ii). See docs/source-notes.md."
+      },
+      {
+        "id": "ACT/ACT.AFB",
+        "family": "ACT/ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ACT/ACT.AFB"
+          ],
+          "document": [
+            "ActualActualAFB",
+            "Act/Act (AFB)",
+            "ActActAFB",
+            "BASE EXACT/EXACT"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "whole_years_then_remainder"
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A010",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document",
+            "published_example"
+          ],
+          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9",
+          "last_checked": "2026-12-24"
+        },
+        "note": "The guidance cites no ISDA paragraph. It names the 1994 definitions of the Association Française des Banques, which this project has not read, and ISDA's memo of 1998. The memo does not say whether a 29 February on the last day counts; this record does not count it. See docs/source-notes.md."
       }
     ],
     "business_day": [],

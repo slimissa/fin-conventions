@@ -4,6 +4,8 @@ Some sources disagree with each other, or leave a question open. This page says 
 
 **The CDE guidance** below is *Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4*, published by the Regulatory Oversight Committee in December 2025 (ROC/2025/31): [public PDF](https://www.leiroc.org/publications/gls/Final_ROC202531-Revised-CDE-Technical-Guidance-Version-4.pdf), read on 2026-12-24. Its Table 4 sets the names that ISO 20022, FIX and FpML give to a day count side by side. Page numbers are the printed ones. "Section 4.6.1" is the one in the 2021 ISDA Definitions, a licensed text that this project has not read.
 
+**The ISDA memo** is *EMU and Market Conventions: Recent Developments*, published by ISDA on 25 November 1998 (BS:9951.1): [public PDF](https://www.isda.org/a/AIJEE/1998-ISDA-memo-%E2%80%9CEMU-and-Market-Conventions-Recent-Developments%E2%80%9D.pdf), read on 2026-12-24. Its section 4 has worked examples for three ACT/ACT methods.
+
 ## BUS/252
 
 The sources cite different paragraphs of section 4.6.1 for the same convention.
@@ -53,3 +55,62 @@ QuantLib is reported to do the same. **There is no record yet.** It waits until 
 - the [FIX code set for day counts](https://orchimate.org/fixtrading/fix-latest/codeSets/CouponDayCountCodeSet), read on 2026-12-24
 
 Software libraries do offer it. The [OpenGamma Strata documentation](https://strata.opengamma.io/day_counts/), read on 2026-12-24, lists it without naming a source. The registry records a convention only when a real text defines it (D9 in [ADR 0001](decisions/0001-registry-charter.md)). The value will be ruled `out_of_scope` when the list of QuantLib day counters is vendored.
+
+## 30/360: one name, two rules
+
+Row A001 of the CDE guidance, pages 166-168, gives two rules under one name. Both columns count 30-day months, and both treat the 31st the same way. They differ at the end of February.
+
+| Column | The last day of February | Record |
+| --- | --- | --- |
+| FpML (the ISDA text, Bond Basis) | Never moved | `30/360` |
+| FIX | Becomes the 30th, if the investment pays at the end of the month | `30/360.US.EOM` |
+
+From 28 February to 31 March 2007, the first counts 33 days and the second 30.
+
+**The registry has two records.** `30/360.US.EOM` always applies the rules for February, and its `id` says so. For an investment that does not pay at the end of the month, only the two FIX rules about the 31st are left, and these are the rules of `30/360`. So use that record. One record with a switch would give a wrong result to anyone who overlooks the switch.
+
+## 30E/360.ISDA and the termination date
+
+Row A007 of the CDE guidance, pages 171-172, turns the last day of February into the 30th at both ends of a period, with one exception: the end date stays as it is when it is the termination date of the transaction. The ISO 20022 and FIX columns say the same about the maturity date.
+
+The two dates of a period do not show whether the transaction ends there, so the record needs `termination_date`. From 31 August 2006 to 28 February 2007, the result is 180 days, or 178 if the transaction ends on that day.
+
+## 30E+/360
+
+Row A016 of the CDE guidance, page 182, says two things about February in its ISO 20022 column. It first treats the last day of February as the 30th. It then says that the method equals the FIX one, and the FIX rules do not mention February at all.
+
+**The record follows the FIX column**, which is a complete rule: a 31st at the start becomes the 30th, and a 31st at the end becomes the 1st of the next month. The guidance gives no FpML code and cites no ISDA paragraph.
+
+## 30/360 conventions and equal dates
+
+Taken literally, some of these formulas give a length to a period that starts and ends on the same day:
+
+| Convention | Day | Days, taken literally |
+| --- | --- | --- |
+| `30E+/360` | 31 January | 1 |
+| `30E/360.ISDA`, ending on that day | 29 February 2024 | -1 |
+| `30E/360.ISDA`, ending on that day | 28 February 2023 | -2 |
+
+None of the texts read here mentions this case. **The registry gives 0 to equal dates in every 30/360 convention**, because an empty period earns nothing.
+
+## ACT/ACT.AFB
+
+The CDE guidance, row A010, page 176, and page 3 of the ISDA memo describe the same method. Whole years are counted back from the end of the period, and what is left is divided by 366 if it contains a 29 February, otherwise by 365. A step back from 28 February lands on 29 February in a leap year.
+
+**Neither says whether a 29 February counts when it is the last day of what is left.** The memo counts days from the first day included to the last day excluded, but says so only for the numerator. From 28 February 2004 to 29 February 2008, four years lead back to 29 February 2004, and one day is left:
+
+| Source | Result | A 29 February on the last day |
+| --- | --- | --- |
+| This registry | 4 + 1/365 | Does not count, like the last day of any period |
+| QuantLib 1.44.1, run on 2026-12-24 | 4 + 1/365 | Does not count |
+| [OpenGamma Strata documentation](https://strata.opengamma.io/apidocs/com/opengamma/strata/basics/date/DayCounts.html), read on 2026-12-24 | 4 + 1/366, in a table of examples | Counts, going by that example. The same page says that the last day is excluded, and the [source code](https://github.com/OpenGamma/Strata/blob/main/modules/basics/src/main/java/com/opengamma/strata/basics/date/StandardDayCounts.java) excludes it, which gives 4 + 1/365 |
+
+Strata also steps back differently on purpose. It rejects ISDA's rule for 28 February and lets only 29 February land on the end of February. From 28 February 2004 to 28 February 2008 it gives 4, where the ISDA rule gives 4 + 1/365. The record follows the ISDA rule, because the CDE guidance repeats it.
+
+This boundary is the opposite of the one in `NL/365`, where a 29 February on the last day is left out and one on the first day is not. The two conventions come from different texts.
+
+## An apparent error in the ISDA memo
+
+On page 6, the memo's third example has a second period from 15 July 2003 to 15 January 2004. For the ISDA method it divides all 184 days by 365 and prints £504.11. The period runs into 2004, a leap year, and the memo's own description of the method on page 3 splits it: 170 days in 2003 and 14 in 2004. That gives 170/365 + 14/366, or £504.00. The fourth example, on page 7, splits such a period correctly.
+
+The registry follows the description, and `tests/fixtures/engine/published.json` leaves this amount out. The engine reproduces every other ISDA and AFB amount in the memo's section 4.

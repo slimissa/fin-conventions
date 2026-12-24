@@ -62,20 +62,6 @@ UNIT = formula("unit", "unit")
 # Formulas with reference values and no record yet, with the reason in docs/source-notes.md.
 WITHOUT_RECORD = {
     "NL/365": NO_LEAP,
-    "30/360": thirty(["d1_31_to_30"], ["d2_31_to_30_if_d1_30_or_31"]),
-    "30/360.US.EOM": thirty(
-        ["d1_eom_feb_to_30", "d1_31_to_30"],
-        ["d2_eom_feb_to_30_if_d1_eom_feb", "d2_31_to_30_if_d1_30_or_31"],
-    ),
-    "30E/360": thirty(["d1_31_to_30"], ["d2_31_to_30"]),
-    "30E/360.ISDA": thirty(
-        ["d1_31_to_30", "d1_eom_feb_to_30"],
-        ["d2_31_to_30", "d2_eom_feb_to_30_unless_termination"],
-        "termination_date",
-    ),
-    "30E+/360": thirty(["d1_31_to_30"], ["d2_31_to_next_month_1"]),
-    "ACT/ACT.ISDA": formula("actual_days", "split_by_calendar_year"),
-    "ACT/ACT.AFB": formula("actual_days", "whole_years_then_remainder"),
 }
 RECORDS = DAY_COUNTS | WITHOUT_RECORD
 TERMINATION = RECORDS["30E/360.ISDA"]
