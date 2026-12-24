@@ -15,6 +15,7 @@ from repo_tree import read, write
 from vendor_fpml import UNIVERSES
 
 ROOT = Path(__file__).resolve().parent.parent
+QUANTLIB = "tools/quantlib/day_counters.json"
 
 
 @pytest.fixture
@@ -54,6 +55,7 @@ def test_one_record_covers_two_fpml_values(
     tree: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # Three records, of which one covers TEST/A and TEST/B; TEST/Z has a verdict; TEST/C is missing.
+    (tree / QUANTLIB).unlink()
     assert run(tree) == 0
     assert line(capsys, "day_count") == (
         "day_count: records 3 / covered 2 / verdicts 1 / missing 1 / total 4"
@@ -135,6 +137,7 @@ def test_gated_with_a_partial_universe_exits_1(
     conventions = read(tree / "conventions.json")
     verdict = conventions["verdicts"][0]
     conventions["verdicts"].append({**verdict, "value": "TEST/C"})
+    (tree / QUANTLIB).unlink()
     write(tree / "conventions.json", conventions)
     only(tree, "day_count")
     assert run(tree) == 1
@@ -146,13 +149,10 @@ def test_gated_with_a_partial_universe_exits_1(
 def test_second_universe_is_measured_through_its_own_aliases(
     tree: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write(tree / "tools/quantlib.json", {"codes": ["InventedA()", "InventedB()"]})
     conventions = read(tree / "conventions.json")
-    conventions["records"]["day_count"][1]["aliases"]["quantlib"] = ["InventedA()"]
+    conventions["records"]["day_count"][1]["aliases"]["quantlib"] = ["Invented()"]
     write(tree / "conventions.json", conventions)
-    fpml = {"name": "fpml", "file": "tools/fpml/day_count_fraction.json"}
-    quantlib = {"name": "quantlib", "file": "tools/quantlib.json"}
-    only(tree, "day_count", universes=[fpml, quantlib])
+    only(tree, "day_count")
     assert run(tree) == 1
     assert "covered 3 / verdicts 1 / missing 2 / total 6 [" in line(capsys, "day_count")
 
@@ -177,6 +177,7 @@ def test_phase_comparison(current: str, blocking: str, gated: bool) -> None:
 
 def test_current_phase_opens_the_gates(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     set_phase(tree, "F5")
+    (tree / QUANTLIB).unlink()
     assert run(tree) == 1
     out, err = capsys.readouterr()
     assert err.splitlines() == [
@@ -239,13 +240,14 @@ def test_repository_gates() -> None:
         if universe["name"] == "fpml"
     }
     assert files == {universe.concept: universe.file for universe in UNIVERSES}
+    assert gates["concepts"][0]["universes"][1] == {"name": "quantlib", "file": QUANTLIB}
 
 
 def test_repository_coverage(capsys: pytest.CaptureFixture[str]) -> None:
     assert main([]) == 0
     rows = capsys.readouterr().out.splitlines()
     assert [row.split(":")[0] for row in rows if "universe: absent" in row] == ["fixing"]
-    assert [row.split(":")[0] for row in rows if "universe: partial" in row] == ["day_count"]
+    assert [row for row in rows if "universe: partial" in row] == []
 
 
 @pytest.mark.parametrize("name", ["coverage_gates.json", "mic_aliases.json"])

@@ -11,7 +11,7 @@
         },
         {
           "name": "quantlib",
-          "file": null
+          "file": "tools/quantlib/day_counters.json"
         }
       ]
     },

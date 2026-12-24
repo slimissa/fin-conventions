@@ -1,0 +1,27 @@
+{
+  "codes": [
+    "1/1",
+    "30/360 (Bond Basis)",
+    "30/360 (Italian)",
+    "30/360 (NASD)",
+    "30/360 (US)",
+    "30/365",
+    "30E/360 (Eurobond Basis)",
+    "30E/360 (ISDA)",
+    "Actual/360",
+    "Actual/360 (inc)",
+    "Actual/364",
+    "Actual/365 (Fixed)",
+    "Actual/365 (Fixed) Canadian Bond",
+    "Actual/365 (No Leap)",
+    "Actual/365.25",
+    "Actual/365.25 (inc)",
+    "Actual/366",
+    "Actual/366 (inc)",
+    "Actual/Actual (AFB)",
+    "Actual/Actual (ISDA)",
+    "Actual/Actual (ISMA)",
+    "Business/252(Brazil)",
+    "Simple"
+  ]
+}

@@ -13,7 +13,9 @@
         "id": "1/1",
         "family": "1/1",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "1/1"
+          ],
           "fpml": [
             "1/1"
           ],
@@ -41,9 +43,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, 1/1",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The fraction is 1 whatever the dates are. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (i)."
       },
@@ -51,7 +62,9 @@
         "id": "ACT/360",
         "family": "ACT",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "Actual/360"
+          ],
           "fpml": [
             "ACT/360"
           ],
@@ -83,9 +96,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, Actual/360",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (v)."
       },
@@ -93,7 +115,9 @@
         "id": "ACT/364",
         "family": "ACT",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "Actual/364"
+          ],
           "fpml": [],
           "document": [
             "Actual364",
@@ -121,9 +145,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, Actual/364",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The guidance cites no ISDA paragraph and gives no FpML code, so the id is this registry's own."
       },
@@ -131,7 +164,9 @@
         "id": "ACT/365.FIXED",
         "family": "ACT",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "Actual/365 (Fixed)"
+          ],
           "fpml": [
             "ACT/365.FIXED"
           ],
@@ -165,9 +200,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, Actual/365 (Fixed)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The year has 365 days in leap years too. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (iv)."
       },
@@ -217,7 +261,9 @@
         "id": "30/360",
         "family": "30/360",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "30/360 (Bond Basis)"
+          ],
           "fpml": [
             "30/360"
           ],
@@ -251,9 +297,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, 30/360 (Bond Basis)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The end of February is never moved. The FIX column of the same row has rules that move it: they are the record 30/360.US.EOM. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (vi). See docs/source-notes.md."
       },
@@ -261,7 +316,9 @@
         "id": "30/360.US.EOM",
         "family": "30/360",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "30/360 (US)"
+          ],
           "fpml": [],
           "document": [
             "30/360 (30U/360 Bond Basis)",
@@ -294,9 +351,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, 30/360 (US)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "For investments that pay at the end of the month. For any other investment the FIX rules give the same result as 30/360, so use that record. FpML has no code of its own for these rules, so the id is this registry's own. See docs/source-notes.md."
       },
@@ -304,7 +370,9 @@
         "id": "30E/360",
         "family": "30/360",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "30E/360 (Eurobond Basis)"
+          ],
           "fpml": [
             "30E/360"
           ],
@@ -343,9 +411,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, 30E/360 (Eurobond Basis)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The end of February is never moved. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (vii)."
       },
@@ -353,7 +430,9 @@
         "id": "30E/360.ISDA",
         "family": "30/360",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "30E/360 (ISDA)"
+          ],
           "fpml": [
             "30E/360.ISDA"
           ],
@@ -391,9 +470,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-24"
+          "reference": "QuantLib 1.44.1, 30E/360 (ISDA)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The last day of February counts as the 30th, except when the transaction ends on it. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (viii). See docs/source-notes.md."
       },
@@ -442,7 +530,9 @@
         "id": "ACT/ACT.ISDA",
         "family": "ACT/ACT",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "Actual/Actual (ISDA)"
+          ],
           "fpml": [
             "ACT/ACT.ISDA"
           ],
@@ -475,10 +565,18 @@
           "class": "source_verified",
           "basis": [
             "defining_document",
-            "published_example"
+            "published_example",
+            "quantlib_oracle"
           ],
-          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9",
-          "last_checked": "2026-12-24"
+          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9; QuantLib 1.44.1, Actual/Actual (ISDA)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The first day counts and the last one does not, so 31 December belongs to the year that ends. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (ii). See docs/source-notes.md."
       },
@@ -486,7 +584,9 @@
         "id": "ACT/ACT.AFB",
         "family": "ACT/ACT",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "Actual/Actual (AFB)"
+          ],
           "fpml": [
             "ACT/ACT.AFB"
           ],
@@ -517,12 +617,69 @@
           "class": "source_verified",
           "basis": [
             "defining_document",
-            "published_example"
+            "published_example",
+            "quantlib_oracle"
           ],
-          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9",
-          "last_checked": "2026-12-24"
+          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9; QuantLib 1.44.1, Actual/Actual (AFB)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The guidance cites no ISDA paragraph. It names the 1994 definitions of the Association Française des Banques, which this project has not read, and ISDA's memo of 1998. The memo does not say whether a 29 February on the last day counts; this record does not count it. See docs/source-notes.md."
+      },
+      {
+        "id": "NL/365",
+        "family": "ACT",
+        "aliases": {
+          "quantlib": [
+            "Actual/365 (No Leap)"
+          ],
+          "fpml": [],
+          "document": [
+            "Actual365NL",
+            "NL365",
+            "NLThreeSixtyFive"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "numerator": {
+          "kind": "actual_days_excluding_feb_29",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 365
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A014",
+          "licensed": false
+        },
+        "verification": {
+          "class": "reference_compared",
+          "basis": [
+            "defining_document",
+            "quantlib_oracle"
+          ],
+          "reference": "QuantLib 1.44.1, Actual/365 (No Leap)",
+          "last_checked": "2026-12-24",
+          "coverage": [
+            {
+              "from": "1903-01-30",
+              "to": "2101-02-28",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
+        },
+        "note": "The guidance leaves out 29 February, and does not say what happens when a period starts or ends on that day. This record leaves out each one that falls after the first day and up to the last day included, as QuantLib does. The guidance cites no ISDA paragraph and gives no FpML code, so the id is this registry's own. See docs/source-notes.md."
       }
     ],
     "business_day": [],
@@ -531,5 +688,27 @@
     "stub": [],
     "compounding": []
   },
-  "verdicts": []
+  "verdicts": [
+    {
+      "concept": "day_count",
+      "universe": "quantlib",
+      "value": "Actual/365.25",
+      "verdict": "out_of_scope",
+      "reason": "No public standard was found that defines it. See docs/source-notes.md."
+    },
+    {
+      "concept": "day_count",
+      "universe": "quantlib",
+      "value": "Actual/365.25 (inc)",
+      "verdict": "out_of_scope",
+      "reason": "No public standard was found that defines Actual/365.25, with or without the last day. See docs/source-notes.md."
+    },
+    {
+      "concept": "day_count",
+      "universe": "quantlib",
+      "value": "Simple",
+      "verdict": "out_of_scope",
+      "reason": "Not a market convention: QuantLib describes it as a device for reproducing theoretical calculations, in which whole months are simple fractions of a year. See https://github.com/lballabio/QuantLib/blob/v1.44.1/ql/time/daycounters/simpledaycounter.hpp."
+    }
+  ]
 }

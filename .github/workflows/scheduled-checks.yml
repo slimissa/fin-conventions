@@ -64,11 +64,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TITLE: Scheduled checks failing
+          SUBJECT: The daily checks
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           number="$(gh issue list --state open --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE).number) | min // empty')"
           if [ -z "$number" ]; then
-            gh issue create --title "$TITLE" --body "The daily checks failed: $RUN_URL"
+            gh issue create --title "$TITLE" --body "$SUBJECT failed: $RUN_URL"
           else
-            gh issue comment "$number" --body "The daily checks failed again: $RUN_URL"
+            gh issue comment "$number" --body "$SUBJECT failed again: $RUN_URL"
           fi

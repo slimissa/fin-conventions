@@ -1,0 +1,8 @@
+[
+  {
+    "convention": "30E/360.ISDA",
+    "applies_to": "equal_dates",
+    "verdict": "convention_difference",
+    "reason": "When the transaction ends on the last day of February, QuantLib applies the formula to equal dates and gives -1 or -2 days. The registry gives 0, because an empty period earns nothing. See docs/source-notes.md."
+  }
+]

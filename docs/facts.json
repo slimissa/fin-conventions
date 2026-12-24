@@ -16,9 +16,9 @@
       "verdicts": 0
     },
     "day_count": {
-      "records": 12,
-      "universe": 13,
-      "verdicts": 0
+      "records": 13,
+      "universe": 36,
+      "verdicts": 3
     },
     "fixing": {
       "records": 0,
@@ -46,7 +46,7 @@
       "verdicts": 0
     }
   },
-  "gates": 13,
+  "gates": 14,
   "schema_version": "1.1.0",
   "sources": [
     {
@@ -56,6 +56,10 @@
     {
       "name": "FpML",
       "version": "5.14.5"
+    },
+    {
+      "name": "QuantLib",
+      "version": "1.44.1"
     },
     {
       "name": "exchange-calendar",

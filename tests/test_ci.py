@@ -9,6 +9,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from quantlib_oracle import VERSION as QUANTLIB
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / ".github/workflows"
@@ -16,8 +17,14 @@ MAKEFILE = (ROOT / "Makefile").read_text(encoding="utf-8")
 WORKFLOWS = {path.name: path.read_text(encoding="utf-8") for path in sorted(FOLDER.iterdir())}
 VALIDATE = WORKFLOWS["validate.yml"]
 SCHEDULED = WORKFLOWS["scheduled-checks.yml"]
+DIVERGENCE = WORKFLOWS["divergence.yml"]
 CHECKS, REPORT = SCHEDULED.split("\n  report:\n")
+WEEKLY, WEEKLY_REPORT = DIVERGENCE.split("\n  report:\n")
 INSTALL = "python3 -m pip install -r requirements-dev.txt -c constraints.txt"
+INSTALL_QUANTLIB = (
+    "python3 -m pip install -r requirements-divergence.txt -c constraints.txt "
+    "-c constraints-divergence.txt"
+)
 EVERY_WORKFLOW = pytest.mark.parametrize("name", WORKFLOWS)
 
 # A sibling's release must not turn a push red, so this one runs on the schedule only.
@@ -49,7 +56,7 @@ def report_script() -> str:
 
 
 def test_the_workflows() -> None:
-    assert list(WORKFLOWS) == ["scheduled-checks.yml", "validate.yml"]
+    assert list(WORKFLOWS) == ["divergence.yml", "scheduled-checks.yml", "validate.yml"]
 
 
 def test_make_gate_runs_what_the_workflow_runs() -> None:
@@ -79,10 +86,28 @@ def test_scheduled_workflow_runs_the_checks_that_depend_on_the_day() -> None:
     assert "          fetch-depth: 0\n" in CHECKS
 
 
-def test_scheduled_checks_all_run_after_a_failure() -> None:
-    steps = re.findall(r"^      - name: .+\n(?:        .+\n?)+", CHECKS, flags=re.MULTILINE)
+def test_weekly_workflow_runs_quantlib() -> None:
+    assert workflow_commands(WEEKLY) == [
+        INSTALL_QUANTLIB,
+        "python3 tools/quantlib_oracle.py --check-live",
+    ]
+
+
+def test_quantlib_is_pinned_and_stays_out_of_the_gate() -> None:
+    pins = (ROOT / "constraints-divergence.txt").read_text(encoding="utf-8")
+    assert pins == f"quantlib=={QUANTLIB}\n"
+    wanted = (ROOT / "requirements-divergence.txt").read_text(encoding="utf-8")
+    assert wanted == "-r requirements-dev.txt\nquantlib\n"
+    for name in ("requirements.txt", "requirements-dev.txt", "constraints.txt"):
+        assert "quantlib" not in (ROOT / name).read_text(encoding="utf-8").lower()
+    assert "divergence" not in VALIDATE + CHECKS + MAKEFILE
+
+
+@pytest.mark.parametrize(("text", "count"), [(CHECKS, 5), (WEEKLY, 1)])
+def test_scheduled_checks_all_run_after_a_failure(text: str, count: int) -> None:
+    steps = re.findall(r"^      - name: .+\n(?:        .+\n?)+", text, flags=re.MULTILINE)
     checks = [step for step in steps if "tools/" in step]
-    assert len(checks) == 5
+    assert len(checks) == count
     assert all("\n        if: ${{ !cancelled() }}\n" in step for step in checks)
 
 
@@ -124,12 +149,23 @@ def test_common_settings(name: str) -> None:
 def test_when_the_workflows_run() -> None:
     assert "\non:\n  push:\n    branches: [main]\n  pull_request:\n\n" in VALIDATE
     assert '\non:\n  schedule:\n    - cron: "17 5 * * *"\n  workflow_dispatch:\n\n' in SCHEDULED
+    assert '\non:\n  schedule:\n    - cron: "41 4 * * 1"\n  workflow_dispatch:\n\n' in DIVERGENCE
 
 
 def test_only_the_report_job_may_write_and_only_issues() -> None:
     writes = {name: re.findall(r"\S+: write", text) for name, text in WORKFLOWS.items()}
-    assert writes == {"scheduled-checks.yml": ["issues: write"], "validate.yml": []}
+    assert writes == {
+        "divergence.yml": ["issues: write"],
+        "scheduled-checks.yml": ["issues: write"],
+        "validate.yml": [],
+    }
     assert "    permissions:\n      issues: write\n    steps:\n" in REPORT
+
+
+def test_both_report_jobs_differ_only_in_their_words() -> None:
+    expected = REPORT.replace("Scheduled checks failing", "QuantLib divergence check failing")
+    expected = expected.replace("The daily checks", "The weekly QuantLib comparison")
+    assert WEEKLY_REPORT == expected != REPORT
 
 
 def test_report_runs_only_after_a_scheduled_failure() -> None:
@@ -163,6 +199,7 @@ def run_report(folder: Path, listing: str) -> tuple[int, list[str]]:
         "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}",
         "LOG": str(log),
         "TITLE": "Scheduled checks failing",
+        "SUBJECT": "The daily checks",
         "RUN_URL": "https://example.org/run/1",
     }
     # The options GitHub uses for `shell: bash`.
@@ -180,6 +217,7 @@ def test_report_opens_an_issue_when_none_is_open(tmp_path: Path) -> None:
     ]
     assert "        shell: bash\n" in REPORT
     assert "          TITLE: Scheduled checks failing\n" in REPORT
+    assert "          SUBJECT: The daily checks\n" in REPORT
 
 
 def test_report_comments_on_the_open_issue(tmp_path: Path) -> None:

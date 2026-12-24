@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "licence": "BSD-3-Clause",
+    "refresh_cadence": "quarterly",
+    "review_by": "2027-03-01",
+    "snapshot_sha256": "75cfdaced8728424f7acc87973f918fea3469df10b42d18ba521e3cc01a43dbd",
+    "source": "QuantLib",
+    "source_url": "https://pypi.org/project/quantlib/1.44.1/",
+    "source_version": "1.44.1",
+    "vendored_at": "2026-12-24"
+  }
+}

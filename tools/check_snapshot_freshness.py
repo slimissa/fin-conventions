@@ -5,8 +5,8 @@ Reads meta.review_by from every *.meta.json under tools/, in any subfolder. A fi
 to and including its review_by date.
 
 Exits 1 when a review_by date has passed, is missing or is not a date, and when a vendored
-JSON file (tools/*_snapshot.json, tools/*.schema.json, tools/fpml/*.json) has no .meta.json
-beside it, or a .meta.json describes a file that does not exist. Exits 2 when a meta file is not
+JSON file (tools/*_snapshot.json, tools/*.schema.json, tools/fpml/*.json,
+tools/quantlib/*.json) or the QuantLib grid has no .meta.json, or a .meta.json describes a file that does not exist. Exits 2 when a meta file is not
 valid JSON, or when there is no meta file at all: a check that finds nothing to check has not run.
 
 Usage:

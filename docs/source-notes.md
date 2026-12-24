@@ -37,14 +37,16 @@ The numerator is not in doubt: the actual number of days. The sources differ on 
 
 The CDE guidance, row A014, page 181, says that 29 February is left out of the count. It does not say what happens when a period starts or ends on that day. It names no FpML code and no ISDA paragraph.
 
-The engine supports the formula as `actual_days_excluding_feb_29`. It leaves out each 29 February that falls after the start date and up to the end date included:
+The formula is `actual_days_excluding_feb_29`. It leaves out each 29 February that falls after the start date and up to the end date included:
 
 | Period | Days counted |
 | --- | --- |
 | 28 February to 29 February 2024 | 0 |
 | 29 February to 1 March 2024 | 1 |
 
-QuantLib is reported to do the same. **There is no record yet.** It waits until the comparison with QuantLib is in this repository.
+**The record `NL/365` does the same**, and rests on two sources for it. QuantLib 1.44.1 gives these numbers of days, and `tools/quantlib_oracle.py` compares the two on every change. The [OpenGamma Strata documentation](https://strata.opengamma.io/apidocs/com/opengamma/strata/basics/date/DayCounts.html), read on 2026-12-24, says that the first day is left out and the last one counted. The class of the record is `reference_compared`, because the defining document alone does not settle the question.
+
+`ACT/ACT.AFB` treats a 29 February at the ends of a period the other way round: see [its section](#actactafb).
 
 ## ACT/365.25
 
@@ -54,7 +56,7 @@ QuantLib is reported to do the same. **There is no record yet.** It waits until 
 - the CDE guidance, Table 4, read on 2026-12-24
 - the [FIX code set for day counts](https://orchimate.org/fixtrading/fix-latest/codeSets/CouponDayCountCodeSet), read on 2026-12-24
 
-Software libraries do offer it. The [OpenGamma Strata documentation](https://strata.opengamma.io/day_counts/), read on 2026-12-24, lists it without naming a source. The registry records a convention only when a real text defines it (D9 in [ADR 0001](decisions/0001-registry-charter.md)). The value will be ruled `out_of_scope` when the list of QuantLib day counters is vendored.
+Software libraries do offer it. The [OpenGamma Strata documentation](https://strata.opengamma.io/day_counts/), read on 2026-12-24, lists it without naming a source. The registry records a convention only when a real text defines it (D9 in [ADR 0001](decisions/0001-registry-charter.md)). QuantLib has it under two names, `Actual/365.25` and `Actual/365.25 (inc)`, and both have the verdict `out_of_scope` in `conventions.json`.
 
 ## 30/360: one name, two rules
 
@@ -91,7 +93,7 @@ Taken literally, some of these formulas give a length to a period that starts an
 | `30E/360.ISDA`, ending on that day | 29 February 2024 | -1 |
 | `30E/360.ISDA`, ending on that day | 28 February 2023 | -2 |
 
-None of the texts read here mentions this case. **The registry gives 0 to equal dates in every 30/360 convention**, because an empty period earns nothing.
+None of the texts read here mentions this case. **The registry gives 0 to equal dates in every 30/360 convention**, because an empty period earns nothing. QuantLib gives the last two results of the table, and `docs/divergence_triage.json` records the difference.
 
 ## ACT/ACT.AFB
 
@@ -102,7 +104,7 @@ The CDE guidance, row A010, page 176, and page 3 of the ISDA memo describe the s
 | Source | Result | A 29 February on the last day |
 | --- | --- | --- |
 | This registry | 4 + 1/365 | Does not count, like the last day of any period |
-| QuantLib 1.44.1, run on 2026-12-24 | 4 + 1/365 | Does not count |
+| QuantLib 1.44.1, compared by `tools/quantlib_oracle.py` | 4 + 1/365 | Does not count |
 | [OpenGamma Strata documentation](https://strata.opengamma.io/apidocs/com/opengamma/strata/basics/date/DayCounts.html), read on 2026-12-24 | 4 + 1/366, in a table of examples | Counts, going by that example. The same page says that the last day is excluded, and the [source code](https://github.com/OpenGamma/Strata/blob/main/modules/basics/src/main/java/com/opengamma/strata/basics/date/StandardDayCounts.java) excludes it, which gives 4 + 1/365 |
 
 Strata also steps back differently on purpose. It rejects ISDA's rule for 28 February and lets only 29 February land on the end of February. From 28 February 2004 to 28 February 2008 it gives 4, where the ISDA rule gives 4 + 1/365. The record follows the ISDA rule, because the CDE guidance repeats it.

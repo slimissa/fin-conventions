@@ -1,0 +1,576 @@
+"""tools/quantlib_oracle.py, without QuantLib: the tests bring a stand-in for the library."""
+
+from __future__ import annotations
+
+import ast
+import csv
+import io
+import json
+import shutil
+import sys
+from collections.abc import Callable
+from datetime import date
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+from common import QUANTLIB_GRID, meta_name, sha256, tracked_files
+from quantlib_oracle import (
+    COMPARISONS,
+    CONVENTIONS,
+    COUNTERS,
+    FILES,
+    LATER,
+    NOT_COMPARED,
+    REVIEW_BY,
+    TRIAGE,
+    UNIVERSE,
+    VERSION,
+    engine_fraction,
+    grid_pairs,
+    main,
+    random_pairs,
+)
+from repo_tree import read, write
+
+from fin_conventions import load_day_counts
+
+ROOT = Path(__file__).resolve().parent.parent
+RECORDS = load_day_counts(ROOT / CONVENTIONS)
+VENDORED_AT = read(ROOT / meta_name(UNIVERSE))["meta"]["vendored_at"]
+Edit = Callable[[Any], Any]
+
+
+def committed_grid() -> dict[tuple[str, date, date], str]:
+    """The grid by column and pair, with the empty values filled in."""
+    header, *rows = csv.reader(io.StringIO((ROOT / QUANTLIB_GRID).read_text(encoding="utf-8")))
+    found = {}
+    for row in rows:
+        d1, d2, left = date.fromisoformat(row[0]), date.fromisoformat(row[1]), ""
+        for column, value in zip(header[2:], row[2:], strict=True):
+            left = value or left
+            found[column, d1, d2] = left
+    return found
+
+
+GRID = committed_grid()
+
+
+def names_of_variants() -> dict[tuple[str, tuple[Any, ...]], str]:
+    """A name for every variant. Those that are compared have their real one."""
+    names = {(c.counter, c.arguments): c.name for c in COMPARISONS}
+    others = sorted(set(read(ROOT / UNIVERSE)["codes"]) - set(names.values()))
+    rest = [(name, a) for name, variants in COUNTERS.items() for a in variants]
+    rest = [variant for variant in rest if variant not in names]
+    return names | {v: others[index % len(others)] for index, v in enumerate(rest)}
+
+
+NAMES = names_of_variants()
+
+
+class Counter:
+    """A day counter that repeats the grid, and the engine for any other pair."""
+
+    def __init__(self, *arguments: Any) -> None:
+        self.end = next((a for a in arguments if isinstance(a, date)), None)
+        constants = {id(value): key for key, value in vars(type(self)).items()}
+        self.arguments = tuple(
+            a if isinstance(a, bool) else constants[id(a)]
+            for a in arguments
+            if not isinstance(a, date)
+        )
+
+    def name(self) -> str:
+        return NAMES[type(self).__name__, self.arguments]
+
+    def value(self, d1: date, d2: date) -> tuple[str | None, Any, Any]:
+        found = [c for c in COMPARISONS if c.name == self.name()]
+        if self.end is not None:
+            found = [c for c in found if c.termination and c.termination(d2) == self.end]
+        engine = engine_fraction(RECORDS[found[0].record], found[0], d1, d2)
+        return GRID.get((found[0].column, d1, d2)), engine, RECORDS[found[0].record]
+
+    def dayCount(self, d1: date, d2: date) -> int:
+        known, engine, record = self.value(d1, d2)
+        return int(engine * record["denominator"].get("days", 1)) if known is None else int(known)
+
+    def yearFraction(self, d1: date, d2: date) -> float:
+        known, engine, record = self.value(d1, d2)
+        if known is None:
+            return float(engine)
+        return float(known) if "." in known else int(known) / record["denominator"].get("days", 1)
+
+
+def install(monkeypatch: pytest.MonkeyPatch, version: str = VERSION) -> Any:
+    """Put a stand-in for QuantLib where the tool imports it from."""
+    module: Any = ModuleType("QuantLib")
+    module.__version__ = version
+    module.DayCounter = Counter
+    module.Date = lambda day, month, year: date(year, month, day)
+    for name, variants in COUNTERS.items():
+        texts = sorted({a for variant in variants for a in variant if isinstance(a, str)})
+        # Large numbers, so that each constant is an object of its own.
+        constants = {text: 10**6 + index for index, text in enumerate(texts)}
+        setattr(module, name, type(name, (Counter,), constants))
+    monkeypatch.setitem(sys.modules, "QuantLib", module)
+    return module
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    for name in (CONVENTIONS, TRIAGE, *FILES, *(meta_name(name) for name in FILES)):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / name, tmp_path / name)
+    return tmp_path
+
+
+def run(tree: Path, *args: str) -> int:
+    return main(["--root", str(tree), *(args or ("--check",))])
+
+
+def edit(tree: Path, name: str, change: Edit) -> None:
+    data = read(tree / name)
+    change(data)
+    write(tree / name, data)
+
+
+def edit_grid(tree: Path, change: Callable[[list[str]], Any]) -> None:
+    """Change the lines of the grid, and keep its hash right."""
+    lines = (tree / QUANTLIB_GRID).read_text(encoding="utf-8").splitlines()
+    change(lines)
+    content = ("\n".join(lines) + "\n").encode("utf-8")
+    (tree / QUANTLIB_GRID).write_bytes(content)
+    edit(
+        tree, meta_name(QUANTLIB_GRID), lambda d: d["meta"].update(snapshot_sha256=sha256(content))
+    )
+
+
+def record(data: Any, name: str) -> Any:
+    return next(r for r in data["records"]["day_count"] if r["id"] == name)
+
+
+def errors(capsys: pytest.CaptureFixture[str]) -> list[str]:
+    return capsys.readouterr().err.splitlines()
+
+
+def test_repository_passes(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--check"]) == 0
+    values = len(grid_pairs()) * len(COMPARISONS)
+    assert capsys.readouterr().out == (
+        f"quantlib_oracle: OK ({values} values from QuantLib {VERSION}, 1 verdicts used)\n"
+    )
+
+
+def test_the_grid() -> None:
+    pairs = grid_pairs()
+    assert pairs == sorted(set(pairs)) and all(d1 <= d2 for d1, d2 in pairs)
+    assert 6000 < len(pairs) < 7000
+    assert (ROOT / QUANTLIB_GRID).stat().st_size < 500_000
+    for d1, d2 in (
+        ("2004-02-28", "2008-02-29"),
+        ("2005-03-01", "2008-03-31"),
+        ("2000-02-29", "2000-02-29"),
+        ("2100-02-28", "2100-03-01"),
+        ("1903-01-30", "1904-02-28"),
+        ("2023-03-03", "2023-03-31"),
+    ):
+        assert (date.fromisoformat(d1), date.fromisoformat(d2)) in pairs
+
+
+def test_the_universe_is_sorted_and_unique() -> None:
+    codes = read(ROOT / UNIVERSE)["codes"]
+    assert codes == sorted(set(codes))
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_meta_files(name: str) -> None:
+    meta = read(ROOT / meta_name(name))["meta"]
+    assert meta.pop("snapshot_sha256") == sha256((ROOT / name).read_bytes())
+    assert meta == {
+        "source": "QuantLib",
+        "source_version": VERSION,
+        "source_url": f"https://pypi.org/project/quantlib/{VERSION}/",
+        "licence": "BSD-3-Clause",
+        "vendored_at": VENDORED_AT,
+        "review_by": REVIEW_BY,
+        "refresh_cadence": "quarterly",
+    }
+
+
+def test_the_verdicts_have_the_canonical_layout() -> None:
+    raw = (ROOT / TRIAGE).read_bytes().decode("utf-8")
+    assert raw == json.dumps(json.loads(raw), indent=2, ensure_ascii=False) + "\n"
+
+
+def test_only_this_tool_imports_quantlib_and_inside_a_function() -> None:
+    users = {}
+    for name in tracked_files(ROOT):
+        if not name.endswith(".py"):
+            continue
+        parsed = ast.parse((ROOT / name).read_text(encoding="utf-8"))
+        for node in ast.walk(parsed):
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else []
+            names += [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+            if any(module.split(".")[0] == "QuantLib" for module in names):
+                users[name] = node in parsed.body
+    assert users == {"tools/quantlib_oracle.py": False}
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_wrong_hash(tree: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
+    edit(tree, meta_name(name), lambda d: d["meta"].update(snapshot_sha256="0" * 64))
+    assert run(tree) == 1
+    [line] = errors(capsys)
+    assert line.startswith(f"{name}: $: SHA-256 is ") and line.endswith(f", not {'0' * 64}")
+
+
+def test_wrong_version_in_a_meta_file(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    edit(tree, meta_name(UNIVERSE), lambda d: d["meta"].update(source_version="1.0"))
+    assert run(tree) == 1
+    assert errors(capsys) == [
+        f"{meta_name(UNIVERSE)}: $.meta.source_version: is 1.0, not {VERSION}"
+    ]
+
+
+# The second pair of the grid is 1903-01-30 to 1903-01-31, on line 3 of the file.
+@pytest.mark.parametrize(
+    ("index", "value", "column", "quantlib", "engine"),
+    [
+        (3, "2", "ACT/360", "2", "1"),
+        (12, "0.0027397261", "ACT/ACT.ISDA", "0.0027397261", "1/365"),
+        (13, "text", "ACT/ACT.AFB", "text", "1/365"),
+        (2, "", "1/1", "1903-01-31", "1"),
+    ],
+)
+def test_changed_value(
+    tree: Path,
+    capsys: pytest.CaptureFixture[str],
+    index: int,
+    value: str,
+    column: str,
+    quantlib: str,
+    engine: str,
+) -> None:
+    def change(lines: list[str]) -> None:
+        cells = lines[2].split(",")
+        assert cells[:2] == ["1903-01-30", "1903-01-31"]
+        # Written out, so that a change does not spread to the values on the right.
+        for spot in range(3, len(cells)):
+            cells[spot] = cells[spot] or cells[spot - 1]
+        cells[index] = value
+        lines[2] = ",".join(cells)
+
+    edit_grid(tree, change)
+    assert run(tree) == 1
+    assert errors(capsys) == [
+        f"{QUANTLIB_GRID}: line 3, {column}: QuantLib gives {quantlib} and the engine {engine}, "
+        "for 1903-01-30 to 1903-01-31"
+    ]
+
+
+def test_a_difference_of_one_rounding_is_accepted(tree: Path) -> None:
+    def change(lines: list[str]) -> None:
+        assert lines[2].endswith(",0.002739726027397249,0.0027397260273972603")
+        lines[2] = lines[2].replace("0.002739726027397249", "0.002739726031")
+
+    edit_grid(tree, change)
+    assert run(tree) == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda lines: lines.pop(),
+        lambda lines: lines.insert(1, lines[1]),
+        lambda lines: lines.__setitem__(0, lines[0].replace("ACT/364", "ACT/366")),
+        lambda lines: lines.clear(),
+    ],
+)
+def test_grid_of_another_shape(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
+) -> None:
+    edit_grid(tree, change)
+    assert run(tree) == 1
+    assert errors(capsys) == [
+        f"{QUANTLIB_GRID}: $: does not have the columns and pairs of this tool"
+    ]
+
+
+def test_line_with_a_missing_value(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    edit_grid(tree, lambda lines: lines.__setitem__(2, lines[2].rpartition(",")[0]))
+    assert run(tree) == 1
+    assert errors(capsys) == [f"{QUANTLIB_GRID}: line 3: has 13 values"]
+
+
+def test_difference_without_a_verdict(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    edit(tree, TRIAGE, lambda d: d.clear())
+    assert run(tree) == 1
+    lines = errors(capsys)
+    assert lines and all("30E/360.ISDA (terminates on d2): QuantLib gives -" in x for x in lines)
+    assert any(line.endswith("for 2000-02-29 to 2000-02-29") for line in lines)
+
+
+def test_verdict_that_covers_nothing(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    edit(tree, TRIAGE, lambda d: d.append({**d[0], "convention": "30E/360"}))
+    assert run(tree) == 1
+    assert errors(capsys) == [f"{TRIAGE}: $[1]: covers no difference: 30E/360 equal_dates"]
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda d: d[0].update(verdict="fine"), "$[0].verdict: fine is not known"),
+        (lambda d: d[0].update(applies_to="always"), "$[0].applies_to: always is not known"),
+        (lambda d: d[0].update(convention="X"), "$[0].convention: X is not known"),
+        (lambda d: d[0].pop("reason"), "$[0]: needs exactly the texts convention, applies_to"),
+        (lambda d: d[0].update(reason=" "), "$[0]: needs exactly the texts convention"),
+    ],
+)
+def test_bad_verdict(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Edit, message: str
+) -> None:
+    edit(tree, TRIAGE, change)
+    assert run(tree) == 1
+    assert errors(capsys)[0].startswith(f"{TRIAGE}: {message}")
+
+
+def test_changed_formula(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    def change(data: Any) -> None:
+        record(data, "30E/360")["numerator"]["d2_rules"] = ["d2_31_to_30_if_d1_30_or_31"]
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    lines = errors(capsys)
+    assert lines and all(", 30E/360: QuantLib gives " in line for line in lines)
+
+
+def test_record_that_nobody_compares(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    def change(data: Any) -> None:
+        records = data["records"]["day_count"]
+        records.append({**record(data, "ACT/365L"), "id": "NEW"})
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    assert errors(capsys) == [f"{CONVENTIONS}: NEW: is neither compared nor named in NOT_COMPARED"]
+
+
+@pytest.mark.parametrize("name", ["ACT/360", *NOT_COMPARED])
+def test_name_without_a_record(tree: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
+    def change(data: Any) -> None:
+        data["records"]["day_count"].remove(record(data, name))
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    message = f"{CONVENTIONS}: {name}: is named in quantlib_oracle.py, but has no record"
+    assert errors(capsys) == [message]
+
+
+@pytest.mark.parametrize(
+    ("name", "change", "message"),
+    [
+        (
+            "ACT/360",
+            lambda r: r["verification"]["coverage"][0].update({"from": "1901-01-01"}),
+            "$.records.day_count[1].verification.coverage: is not the range of the grid",
+        ),
+        (
+            "ACT/360",
+            lambda r: r["verification"].pop("coverage"),
+            "$.records.day_count[1].verification.coverage: is not the range of the grid",
+        ),
+        (
+            "ACT/360",
+            lambda r: r["verification"]["basis"].remove("quantlib_oracle"),
+            "$.records.day_count[1].verification.basis: does not match the comparison",
+        ),
+        (
+            "ACT/365L",
+            lambda r: r["verification"]["basis"].append("quantlib_oracle"),
+            "$.records.day_count[4].verification.basis: does not match the comparison",
+        ),
+        (
+            "ACT/360",
+            lambda r: r["aliases"].update(quantlib=["Actual/366"]),
+            "$.records.day_count[1].aliases.quantlib: is not the name that was compared",
+        ),
+        (
+            "ACT/360",
+            lambda r: r["verification"].update(reference="QuantLib 1.0, Actual/360"),
+            f"$.records.day_count[1].verification.reference: does not end with QuantLib {VERSION}, "
+            "Actual/360",
+        ),
+    ],
+)
+def test_record_states_other_evidence(
+    tree: Path, capsys: pytest.CaptureFixture[str], name: str, change: Edit, message: str
+) -> None:
+    edit(tree, CONVENTIONS, lambda d: change(record(d, name)))
+    assert run(tree) == 1
+    assert errors(capsys) == [f"{CONVENTIONS}: {message}"]
+
+
+@pytest.mark.parametrize(
+    "name", [CONVENTIONS, TRIAGE, *FILES, *(meta_name(name) for name in FILES)]
+)
+def test_missing_file_cannot_run(tree: Path, name: str) -> None:
+    (tree / name).unlink()
+    assert run(tree) == 2
+
+
+@pytest.mark.parametrize("name", [CONVENTIONS, TRIAGE, meta_name(UNIVERSE)])
+def test_unexpected_structure_cannot_run(tree: Path, name: str) -> None:
+    write(tree / name, {"other": {}})
+    assert run(tree) == 2
+
+
+LIVE = ("--check-live", "--pairs", "300", "--seed", "5")
+WRITE = ("--write", "--date", VENDORED_AT)
+
+
+@pytest.mark.parametrize("args", [LIVE, WRITE])
+def test_without_quantlib_cannot_run(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, args: Any
+) -> None:
+    monkeypatch.setitem(sys.modules, "QuantLib", None)
+    assert run(tree, *args) == 2
+    assert errors(capsys) == ["quantlib_oracle: $: QuantLib is not installed"]
+
+
+@pytest.mark.parametrize("args", [LIVE, WRITE])
+def test_another_version_cannot_run(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, args: Any
+) -> None:
+    install(monkeypatch, version="1.44")
+    assert run(tree, *args) == 2
+    assert errors(capsys) == [f"quantlib_oracle: $: QuantLib is 1.44, not {VERSION}"]
+
+
+def test_live(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+    assert run(tree, *LIVE) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:3] == [
+        f"{UNIVERSE}: the same bytes from QuantLib {VERSION}",
+        f"{QUANTLIB_GRID}: the same bytes from QuantLib {VERSION}",
+        "random pairs: 300, seed 5",
+    ]
+
+
+def test_live_draws_and_prints_a_seed(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+    seeds = set()
+    for _ in range(3):
+        assert run(tree, "--check-live", "--pairs", "1") == 0
+        seeds.add(capsys.readouterr().out.splitlines()[2])
+    assert len(seeds) == 3
+
+
+def test_live_notices_a_file_that_quantlib_does_not_give(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+    edit_grid(tree, lambda lines: lines.pop())
+    assert run(tree, *LIVE) == 1
+    assert errors(capsys) == [f"{QUANTLIB_GRID}: $: is not what QuantLib {VERSION} gives"]
+
+
+@pytest.mark.parametrize("method", ["dayCount", "yearFraction"])
+def test_live_notices_a_difference_on_a_random_pair(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, method: str
+) -> None:
+    module = install(monkeypatch)
+    original = getattr(Counter, method)
+
+    def wrong(self: Counter, d1: date, d2: date) -> Any:
+        off = 0 if (d1, d2) in set_of_pairs else 1
+        return original(self, d1, d2) + off
+
+    set_of_pairs = set(grid_pairs())
+    monkeypatch.setattr(module.Actual364, method, wrong, raising=False)
+    assert run(tree, *LIVE) == 1
+    lines = errors(capsys)
+    assert len(lines) == 300 and all(line.startswith("QuantLib: ACT/364, ") for line in lines)
+
+
+def test_two_writes_give_the_committed_bytes(tree: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch)
+    names = [*FILES, *(meta_name(name) for name in FILES)]
+    for _ in range(2):
+        for name in names:
+            (tree / name).unlink()
+        assert run(tree, *WRITE) == 0
+        assert [(tree / n).read_bytes() for n in names] == [(ROOT / n).read_bytes() for n in names]
+
+
+@pytest.mark.parametrize("args", [LIVE, WRITE])
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (
+            lambda m: setattr(m, "Actual999", type("Actual999", (Counter,), {})),
+            "QuantLib: Actual999: is not in COUNTERS",
+        ),
+        (
+            lambda m: delattr(m, "Thirty365"),
+            "QuantLib: Thirty365: is in COUNTERS, but not in QuantLib",
+        ),
+        (
+            lambda m: setattr(m.Thirty360, "Lunar", 9),
+            "QuantLib: Thirty360.Lunar: is not in COUNTERS",
+        ),
+        (
+            lambda m: delattr(m.ActualActual, "Euro"),
+            "QuantLib: ActualActual.Euro: is not in QuantLib",
+        ),
+    ],
+)
+def test_day_counter_that_the_table_does_not_name(
+    tree: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    args: Any,
+    change: Edit,
+    message: str,
+) -> None:
+    change(install(monkeypatch))
+    before = (tree / UNIVERSE).read_bytes()
+    assert run(tree, *args) == 1
+    assert errors(capsys) == [message]
+    assert (tree / UNIVERSE).read_bytes() == before
+
+
+def test_random_pairs() -> None:
+    pairs = list(random_pairs(2000, 1))
+    assert pairs == list(random_pairs(2000, 1)) != list(random_pairs(2000, 2))
+    assert all(date(1901, 1, 1) <= d1 <= d2 <= LATER for d1, d2 in pairs)
+    short = sum((d2 - d1).days <= 5 * 366 + 3 for d1, d2 in pairs)
+    assert 1000 < short < 1400
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--check", "--write"],
+        ["--write"],
+        ["--write", "--date", "today"],
+        ["--check", "--date", "2026-01-01"],
+        ["--check", "--seed", "1"],
+        ["--check-live", "--pairs", "0"],
+        ["--check-live", "--pairs", "many"],
+    ],
+)
+def test_bad_arguments_exit_2(tree: Path, args: list[str]) -> None:
+    with pytest.raises(SystemExit) as caught:
+        run(tree, *args)
+    assert caught.value.code == 2
+
+
+def test_a_mode_is_required() -> None:
+    with pytest.raises(SystemExit) as caught:
+        main([])
+    assert caught.value.code == 2

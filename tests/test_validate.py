@@ -58,6 +58,11 @@ def quantlib_record_and_verdict(data: Any) -> None:
     data["verdicts"].append({**data["verdicts"][0], "universe": "quantlib", "value": "Invented()"})
 
 
+def share_quantlib_value(data: Any) -> None:
+    for record in day_counts(data)[:2]:
+        record["aliases"]["quantlib"] = ["Invented()"]
+
+
 def reverse_coverage(record: Any) -> None:
     record["verification"]["coverage"] = [
         {"from": "2026-01-01", "to": "2020-12-31", "source": "Invented source"}
@@ -222,6 +227,23 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         quantlib_record_and_verdict,
         "conventions.json: $.verdicts[1]: quantlib value Invented() also has a record at "
         "$.records.day_count[0]",
+    ),
+    "unknown_quantlib_value": (
+        "conventions.json",
+        lambda d: day_counts(d)[1]["aliases"].update(quantlib=["None()"]),
+        "conventions.json: $.records.day_count[1].aliases.quantlib[0]: None() is not in "
+        "tools/quantlib/day_counters.json",
+    ),
+    "quantlib_value_in_two_records": (
+        "conventions.json",
+        share_quantlib_value,
+        "conventions.json: $.records.day_count[1].aliases.quantlib[0]: Invented() already belongs "
+        "to $.records.day_count[0]",
+    ),
+    "unknown_quantlib_value_in_verdict": (
+        "conventions.json",
+        lambda d: d["verdicts"][0].update(universe="quantlib", value="None()"),
+        "conventions.json: $.verdicts[0].value: None() is not in tools/quantlib/day_counters.json",
     ),
     "unknown_fpml_value_in_verdict": (
         "conventions.json",
@@ -605,6 +627,13 @@ def test_absent_file_cannot_run(
     (tree / name).unlink()
     assert run(tree) == 2
     assert f"{name}: $: cannot read the file" in capsys.readouterr().err
+
+
+def test_absent_quantlib_names_cannot_run_when_a_record_has_one(tree: Path) -> None:
+    (tree / "tools/quantlib/day_counters.json").unlink()
+    assert run(tree) == 0
+    edit(tree, "conventions.json", lambda d: day_counts(d)[1]["aliases"].update(quantlib=["Other()"]))
+    assert run(tree) == 2
 
 
 def test_absent_universe_matters_only_when_a_record_needs_it(tree: Path) -> None:

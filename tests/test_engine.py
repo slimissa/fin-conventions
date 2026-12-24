@@ -53,17 +53,12 @@ def thirty(d1_rules: list[str], d2_rules: list[str], *needs: str) -> Any:
     return record
 
 
-DAY_COUNTS = load_day_counts(CONVENTIONS)
+RECORDS = load_day_counts(CONVENTIONS)
 ACTUAL = formula("actual_days", "fixed", 360)
 NO_LEAP = formula("actual_days_excluding_feb_29", "fixed", 365)
 PERIOD_END = formula("actual_days", "leap_year_of_period_end", None, "period_end")
 UNIT = formula("unit", "unit")
 
-# Formulas with reference values and no record yet, with the reason in docs/source-notes.md.
-WITHOUT_RECORD = {
-    "NL/365": NO_LEAP,
-}
-RECORDS = DAY_COUNTS | WITHOUT_RECORD
 TERMINATION = RECORDS["30E/360.ISDA"]
 
 
@@ -109,22 +104,20 @@ def test_published_example(row: dict[str, Any]) -> None:
 
 
 def test_every_record_has_a_reference_value() -> None:
-    assert DAY_COUNTS
-    assert not DAY_COUNTS.keys() & WITHOUT_RECORD.keys()
-    names = {row["convention"] for row in REFERENCE}
-    assert names == DAY_COUNTS.keys() | WITHOUT_RECORD.keys()
+    assert RECORDS
+    assert {row["convention"] for row in REFERENCE} == RECORDS.keys()
 
 
 def test_every_record_is_computed_or_waits_for_a_listed_kind() -> None:
     waiting = [
         name
-        for name, record in DAY_COUNTS.items()
+        for name, record in RECORDS.items()
         if any(record[part]["kind"] in kinds for part, kinds in NOT_IMPLEMENTED.items())
     ]
     assert waiting == []
     d1, d2 = date(2024, 1, 15), date(2024, 7, 15)
-    for name in DAY_COUNTS.keys() - waiting:
-        result = year_fraction(DAY_COUNTS[name], d1, d2, period_end=d2, termination_date=d2)
+    for name in RECORDS.keys() - waiting:
+        result = year_fraction(RECORDS[name], d1, d2, period_end=d2, termination_date=d2)
         assert result.denominator >= 1, name
 
 
@@ -362,7 +355,7 @@ def names_in(source: str, names: set[str]) -> set[str]:
 
 def test_the_engine_names_no_convention() -> None:
     names = {row["convention"] for row in REFERENCE}
-    for record in DAY_COUNTS.values():
+    for record in RECORDS.values():
         names |= {record["id"], *(name for group in record["aliases"].values() for name in group)}
     assert names_in('if record["id"] == "ACT/360": pass', names) == {"ACT/360"}
     assert SOURCES

@@ -75,6 +75,19 @@
       ]
     },
     {
+      "id": "quantlib_oracle",
+      "argv": [
+        "python3",
+        "tools/quantlib_oracle.py",
+        "--check"
+      ],
+      "network": false,
+      "timeout_s": 60,
+      "ok_exit_codes": [
+        0
+      ]
+    },
+    {
       "id": "check_mojibake",
       "argv": [
         "python3",

@@ -44,6 +44,9 @@ jobs:
       - name: Measure coverage
         run: python3 tools/check_coverage.py
 
+      - name: Compare the engine with what QuantLib gives
+        run: python3 tools/quantlib_oracle.py --check
+
       - name: Check the text encoding
         run: python3 tools/check_mojibake.py
 

@@ -51,6 +51,7 @@ def build(root: Path) -> Path:
         tools / "iso10383_snapshot.json",
         {"codes": [{"mic": mic, "status": status} for mic, status in mics.items()]},
     )
+    write(tools / "quantlib/day_counters.json", {"codes": ["Invented()", "Other()"]})
     write(tools / "exchange_calendar_snapshot.json", {"codes": ["XAAA", "XOLD"]})
     write(tools / "mic_aliases.json", [alias("XOLD", "XNEW")])
     return root

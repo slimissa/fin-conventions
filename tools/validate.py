@@ -18,8 +18,10 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
             ACTIVE or UPDATED, in the iso10383 snapshot (ADR 0002)
   fpml      every aliases.fpml value is in the concept's FpML universe and in one record only;
             fpml_status agrees with aliases.fpml
-  verdicts  no value has both a record and a verdict, and every fpml verdict names a value of
-            its universe
+  quantlib  every aliases.quantlib value of a day count is in the list of QuantLib day counters
+            and in one record only
+  verdicts  no value has both a record and a verdict, and every fpml verdict, and every quantlib
+            verdict on a day count, names a value of its universe
   aliases   tools/mic_aliases.json maps exactly the exchange-calendar MICs that are not in use,
             each to its own MIC in use
 
@@ -40,6 +42,7 @@ import jsonschema
 from common import CannotRun, Report, argument_parser, load_json, read_bytes
 from vendor_fpml import UNIVERSES
 
+QUANTLIB_COUNTERS = "tools/quantlib/day_counters.json"
 LAYERS = ("conventions", "markets", "fixings")
 FPML_FILES = {universe.concept: universe.file for universe in UNIVERSES}
 MIC_ALIASES = "tools/mic_aliases.json"
@@ -252,6 +255,13 @@ def check_conventions(data: dict[str, Any], snapshots: Snapshots, report: Report
                 if (concept, "fpml", value) in users:
                     other = users[concept, "fpml", value]
                     report.problem(file, spot, f"{value} already belongs to {other}")
+            for index, value in enumerate(aliases["quantlib"] if concept == "day_count" else []):
+                spot = f"{at}.aliases.quantlib[{index}]"
+                if value not in snapshots.codes(QUANTLIB_COUNTERS):
+                    report.problem(file, spot, f"{value} is not in {QUANTLIB_COUNTERS}")
+                if (concept, "quantlib", value) in users:
+                    other = users[concept, "quantlib", value]
+                    report.problem(file, spot, f"{value} already belongs to {other}")
             for universe in ("fpml", "quantlib"):
                 for value in aliases[universe]:
                     users.setdefault((concept, universe, value), at)
@@ -263,6 +273,9 @@ def check_conventions(data: dict[str, Any], snapshots: Snapshots, report: Report
             report.problem(file, at, f"{universe} value {value} also has a record at {other}")
         if universe == "fpml" and value not in snapshots.codes(FPML_FILES[concept]):
             report.problem(file, f"{at}.value", f"{value} is not in {FPML_FILES[concept]}")
+        if (universe, concept) == ("quantlib", "day_count"):
+            if value not in snapshots.codes(QUANTLIB_COUNTERS):
+                report.problem(file, f"{at}.value", f"{value} is not in {QUANTLIB_COUNTERS}")
 
 
 def check_day_count(

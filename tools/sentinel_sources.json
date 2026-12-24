@@ -19,6 +19,15 @@
       "access": "sign_in"
     },
     {
+      "id": "quantlib",
+      "publisher": "The QuantLib contributors",
+      "url": "https://pypi.org/project/quantlib/1.44.1/",
+      "version": "1.44.1",
+      "used_for": "The names of its day counters, a Layer A coverage universe, and the year fractions the engine is compared with.",
+      "licence": "BSD-3-Clause",
+      "access": "public"
+    },
+    {
       "id": "iso4217",
       "publisher": "QuantOS",
       "url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v1.9.7/iso4217.json",
