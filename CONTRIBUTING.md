@@ -40,6 +40,34 @@ A value that cannot be traced is recorded as `unconfirmed` with a date to look a
 - Add a line to `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) when a user of the registry would notice the change.
 - A change to a decision in [docs/decisions](docs/decisions/) needs a new decision record.
 
+## Compare with QuantLib
+
+The gate compares the engine with a committed grid, so it does not need QuantLib. To run QuantLib itself, use a second environment:
+
+```bash
+python3 -m venv .venv-quantlib
+.venv-quantlib/bin/python -m pip install -r requirements-divergence.txt -c constraints.txt -c constraints-divergence.txt
+.venv-quantlib/bin/python tools/quantlib_oracle.py --check-live
+```
+
+It builds the grid again, compares it byte for byte, then tries random pairs of dates. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
+
+**When the engine and QuantLib differ, change neither one to make the check pass.** Look for the answer in the document that the record cites.
+
+- **The engine is wrong:** fix the engine or the record, and add a reference value that shows it.
+- **The document agrees with the engine, or leaves the case open:** add an entry to `docs/divergence_triage.json`, and explain it in [source notes](docs/source-notes.md). An entry that covers no difference fails the check.
+
+| Verdict | Meaning |
+| --- | --- |
+| `library_error` | The document is clear, and QuantLib does something else |
+| `registry_error` | The registry is wrong, and the fix is not made yet |
+| `convention_difference` | Both are defensible, because the document leaves the case open or the two follow different texts |
+| `unpublished` | No public text settles the case |
+
+`applies_to` names a case that the tool can recognise. A new kind of case goes into `CASES` in the tool.
+
+To move to another version of QuantLib, change it in `constraints-divergence.txt`, in the tool and in `tools/sentinel_sources.json`, and run the tool with `--write`. Then update the version in the evidence of the records. The check names each one.
+
 ## Refresh a vendored list
 
 For a sibling registry:

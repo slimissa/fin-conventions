@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +63,12 @@ def test_manifest_content(tree: Path) -> None:
         "LICENSE",
         "NOTICE",
         "VERSION",
+        "docs/source-notes.md",
+        "docs/divergence_triage.json",
+        "fin_conventions/__init__.py",
+        "fin_conventions/day_count.py",
+        "tests/fixtures/engine/day_count.json",
+        "tests/fixtures/engine/published.json",
         *vendored,
         *(meta_name(name) for name in vendored),
     } == set(paths)
@@ -75,11 +82,29 @@ def test_manifest_content(tree: Path) -> None:
 
 def test_new_vendored_file_is_listed_without_a_change_here(tree: Path) -> None:
     meta = read(tree / "tools/iso4217_snapshot.meta.json")
-    write(tree / "tools/quantlib/day_counters.json", {"codes": []})
-    write(tree / "tools/quantlib/day_counters.meta.json", meta)
+    write(tree / "tools/new/list.json", {"codes": []})
+    write(tree / "tools/new/list.meta.json", meta)
     assert run(tree, *WRITE) == 0
     paths = [entry["path"] for entry in read(tree / MANIFEST)["files"]]
-    assert {"tools/quantlib/day_counters.json", "tools/quantlib/day_counters.meta.json"} <= {*paths}
+    assert {"tools/new/list.json", "tools/new/list.meta.json"} <= {*paths}
+
+
+def test_new_engine_file_and_reference_value_are_listed(tree: Path) -> None:
+    new = {"fin_conventions/new.py", "fin_conventions/deep/er.py", "tests/fixtures/engine/new.csv"}
+    left_out = {"fin_conventions/notes.txt", "tests/fixtures/engine/.hidden"}
+    for name in new | left_out:
+        (tree / name).parent.mkdir(exist_ok=True)
+        (tree / name).write_text("new\n", encoding="utf-8")
+    assert run(tree, *WRITE) == 0
+    paths = {entry["path"] for entry in read(tree / MANIFEST)["files"]}
+    assert new <= paths
+    assert not left_out & paths
+
+
+@pytest.mark.parametrize("folder", ["fin_conventions", "tests/fixtures/engine"])
+def test_empty_folder_cannot_run(tree: Path, folder: str) -> None:
+    shutil.rmtree(tree / folder)
+    assert run(tree, *WRITE) == 2
 
 
 def test_crlf_is_hashed_as_git_stores_it(tree: Path) -> None:

@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 .venv/
+.venv-quantlib/
 venv/
 build/
 dist/

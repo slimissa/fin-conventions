@@ -111,6 +111,20 @@ def test_a_typed_count_is_noticed(text: str) -> None:
     assert A_COUNT.search(text)
 
 
+# What a README says about a branch or a version goes stale at the next release.
+STALE = re.compile(r"\bmain\b|\d+\.\d+\.\d+\b")
+
+
+def test_readme_stays_true_after_a_release() -> None:
+    text = outside_the_table((ROOT / README).read_text(encoding="utf-8"))
+    assert STALE.findall(re.sub(r"\]\([^)]*\)", "]", text)) == []
+
+
+@pytest.mark.parametrize("text", ["on `main`", "the main branch", "0.1.0 is empty", "v1.2.3"])
+def test_a_branch_or_a_version_is_noticed(text: str) -> None:
+    assert STALE.search(text)
+
+
 def test_readme_sections_and_badge() -> None:
     text = (ROOT / README).read_text(encoding="utf-8")
     assert re.findall(r"^## (.+)$", text, flags=re.MULTILINE) == [

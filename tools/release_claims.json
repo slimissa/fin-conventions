@@ -237,6 +237,98 @@
     {
       "file": "tools/iso3166_snapshot.meta.json",
       "contains": "\"1.15.7\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"NL/365\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"30/360\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"30/360.US.EOM\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"30E/360\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"30E/360.ISDA\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"30E+/360\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/ACT.ISDA\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/ACT.AFB\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"value\": \"Actual/365.25\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"value\": \"Simple\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "BS:9951.1"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"class\": \"reference_compared\""
+    },
+    {
+      "file": "fin_conventions/day_count.py",
+      "contains": "termination_date: date | None = None"
+    },
+    {
+      "file": "tests/fixtures/engine/published.json",
+      "contains": "\"amount\": \"1,001.38\""
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_grid.csv",
+      "contains": "ACT/ACT.AFB"
+    },
+    {
+      "file": "tools/quantlib/day_counters.json",
+      "contains": "\"Actual/Actual (AFB)\""
+    },
+    {
+      "file": "tools/quantlib_oracle.py",
+      "contains": "VERSION = \"1.44.1\""
+    },
+    {
+      "file": "docs/divergence_triage.json",
+      "contains": "\"convention\": \"30E/360.ISDA\""
+    },
+    {
+      "file": ".github/workflows/divergence.yml",
+      "contains": "--check-live"
+    },
+    {
+      "file": "tests/test_properties.py",
+      "contains": "def test_two_parts_add_up_to_the_whole("
+    },
+    {
+      "file": "tools/validate.py",
+      "contains": "thirty_360 needs fixed"
+    },
+    {
+      "file": "schema.json",
+      "contains": "whole years are counted back from d2, one at a time"
+    },
+    {
+      "file": "tools/gen_registry_release.py",
+      "contains": "\"docs/divergence_triage.json\""
     }
   ]
 }

@@ -20,8 +20,9 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ### Changed
 
-- The schema says exactly which 29 February `actual_days_excluding_feb_29` leaves out: each one after the start date and up to the end date included. The denominator `leap_day_dependent` is reserved, and no record may use it yet.
+- The schema says exactly which 29 February `actual_days_excluding_feb_29` leaves out: each one after the start date and up to the end date included. The denominator `leap_day_dependent` can't be used: it is reserved until the registry states which leap day counts.
 - The schema also says exactly how the 30/360 rules work and in which order, and how the denominators `split_by_calendar_year` and `whole_years_then_remainder` count.
+- The release manifest also lists the engine, its reference values, the source notes and the verdicts on differences with QuantLib.
 - The ISO 3166 list comes from iso3166 v1.15.7. Its codes are the same.
 
 ## [0.1.0] - 2026-12-23

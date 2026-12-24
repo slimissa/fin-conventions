@@ -2,8 +2,10 @@
 """Write and check registry_release.json, the manifest of one release (contract CC-1).
 
 The manifest lists every file a user of the registry relies on, with its size and SHA-256, the
-counts per concept, and every vendored source. The list of vendored files is computed, so a new
-one cannot be forgotten. The manifest never lists itself.
+counts per concept, and every vendored source. The files are the data, the schemas, the vendored
+lists, the engine, its reference values, the source notes and the verdicts on differences. The
+lists of vendored files, of engine modules and of reference values are computed, so a new one
+cannot be forgotten. The manifest never lists itself.
 
   --write --version X.Y.Z --date YYYY-MM-DD
                       write registry_release.json from the working tree
@@ -57,12 +59,38 @@ from common import (
 MANIFEST = "registry_release.json"
 MANIFEST_SCHEMA = "registry_release.schema.json"
 REGISTRY = "fin-conventions"
-FIXED_FILES = (*LAYER_FILES, "schema.json", MANIFEST_SCHEMA, "LICENSE", "NOTICE", "VERSION")
+FIXED_FILES = (
+    *LAYER_FILES,
+    "schema.json",
+    MANIFEST_SCHEMA,
+    "docs/source-notes.md",
+    "docs/divergence_triage.json",
+    "LICENSE",
+    "NOTICE",
+    "VERSION",
+)
+# (folder, name pattern). Every matching file at any depth is listed, except hidden ones.
+FOLDERS = (("fin_conventions", "*.py"), ("tests/fixtures/engine", "*"))
 
 
 def stored(root: Path, name: str) -> bytes:
     """A file as git stores it: .gitattributes turns CRLF into LF. Every listed file is text."""
     return read_bytes(root / name, name).replace(b"\r\n", b"\n")
+
+
+def folder_files(root: Path) -> set[str]:
+    """The engine and its reference values."""
+    names = set()
+    for folder, pattern in FOLDERS:
+        found = {
+            path.relative_to(root).as_posix()
+            for path in (root / folder).rglob(pattern)
+            if path.is_file() and not path.name.startswith(".")
+        }
+        if not found:
+            raise CannotRun(f"{folder}: $: holds no {pattern} file")
+        names |= found
+    return names
 
 
 def vendors(root: Path, names: list[str]) -> list[dict[str, Any]]:
@@ -98,7 +126,8 @@ def build(root: Path, version: str, released: str, report: Report) -> bytes:
     if current != version:
         report.problem("VERSION", "$", f"holds {current}, not {version}")
     vendored = vendored_files(root)
-    names = sorted({*FIXED_FILES, *vendored, *(meta_name(name) for name in vendored)})
+    metas = {meta_name(name) for name in vendored}
+    names = sorted({*FIXED_FILES, *folder_files(root), *vendored, *metas})
     files = []
     for name in names:
         content = stored(root, name)
