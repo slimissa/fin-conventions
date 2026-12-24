@@ -8,7 +8,212 @@
     "license": "Apache-2.0"
   },
   "records": {
-    "day_count": [],
+    "day_count": [
+      {
+        "id": "1/1",
+        "family": "1/1",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "1/1"
+          ],
+          "document": [
+            "1/1",
+            "OneOne"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "unit",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "unit"
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A020",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The fraction is 1 whatever the dates are. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (i)."
+      },
+      {
+        "id": "ACT/360",
+        "family": "ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ACT/360"
+          ],
+          "document": [
+            "Actual360",
+            "Act/360",
+            "ActThreeSixty",
+            "Actual/360",
+            "A/360"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 360
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A004",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (v)."
+      },
+      {
+        "id": "ACT/364",
+        "family": "ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [],
+          "document": [
+            "Actual364",
+            "Act/364",
+            "Act364"
+          ]
+        },
+        "fpml_status": "not_in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 364
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A017",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The guidance cites no ISDA paragraph and gives no FpML code, so the id is this registry's own."
+      },
+      {
+        "id": "ACT/365.FIXED",
+        "family": "ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ACT/365.FIXED"
+          ],
+          "document": [
+            "Actual365Fixed",
+            "Act/365 (FIXED)",
+            "ActThreeSixtyFiveFixed",
+            "Actual/365 (Fixed)",
+            "Act/365 (Fixed)",
+            "A/365 (Fixed)",
+            "A/365F"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 365
+        },
+        "needs": [],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A005",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The year has 365 days in leap years too. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (iv)."
+      },
+      {
+        "id": "ACT/365L",
+        "family": "ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ACT/365L"
+          ],
+          "document": [
+            "Actual365LorActuActubasisRule",
+            "Act/365L",
+            "ActThreeSixtyFiveL",
+            "ISMA Year"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "leap_year_of_period_end"
+        },
+        "needs": [
+          "period_end"
+        ],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A009",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-24"
+        },
+        "note": "The year in which the calculation period ends decides, for every coupon frequency, and not the payment date. The guidance cites 2021 ISDA Definitions, section 4.6.1, paragraph (ix). ICMA is reported to use another rule for annual coupons, which looks for a 29 February inside the period; this record does not hold it. See docs/source-notes.md."
+      }
+    ],
     "business_day": [],
     "roll": [],
     "frequency": [],
