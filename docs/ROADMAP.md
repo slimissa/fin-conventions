@@ -1,6 +1,6 @@
 # fin-conventions: roadmap to perfection
 
-As of 2026-12-23 (first written 2026-11-21) · Owner: LASS · Repo: `slimissa/fin-conventions`
+As of 2026-12-23 (first written 2026-11-21) · Owner: Le P'tit · Repo: `slimissa/fin-conventions`
 
 Amended 2026-12-23 by control directives 001: `health.json` replaced by the qlf-sentinel client contract (D3), Layer B keyed by ACTIVE ISO 10383 MICs (D11), FpML universes corrected to the 5.14 Recommendation. Amended again in session F0c: US calendars follow control directives 002 (`NYFD` and `USGS`, not `USNY`), and the integrity tools in §1.3 match what this registry needs.
 
@@ -161,7 +161,7 @@ The engine works in integers. A float appears only at the API edge. The fixture 
 | Benchmark administrators (NY Fed, ECB, BoE, SIX, BoJ, …) | Fixing definitions | Public |
 | QuantLib | Reference implementation | BSD-style licence; used as an oracle, no code copied [Likely] |
 
-When a site blocks the fetcher, the session asks LASS to save the page as a PDF in Firefox and gives him the exact URLs.
+When a site blocks the fetcher, the session asks Le P'tit to save the page as a PDF in Firefox and gives him the exact URLs.
 
 ---
 

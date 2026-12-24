@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
-- **Decided by:** LASS
+- **Decided by:** Le P'tit
 - **Source:** `docs/ROADMAP.md`, section 2, and control directives DIR-001-A, B and C
 
 ## Context
@@ -86,7 +86,7 @@ Two FpML types are left out of the universes on purpose:
 - `PeriodTimeEnum`: its own values are hours, minutes and seconds, which are intraday and out of scope.
 - `WeeklyRollConventionEnum`: its own value, `TBILL`, is already in `RollConventionEnum`.
 
-### D9: traceability to real-world texts decides (LASS, 2026-12-22)
+### D9: traceability to real-world texts decides (Le P'tit, 2026-12-22)
 
 A data decision is accepted only if it keeps traceability to real-world texts as high as possible and
 preserves trust in them.

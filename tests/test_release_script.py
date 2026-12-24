@@ -2,8 +2,8 @@
 
 Nothing here reaches GitHub. The script under test is the real one, and so are the tools it
 runs, with two differences in the repository it releases: the two tools that need the network
-are replaced by ones that do nothing, and the test suite holds one file, because the full suite
-would start these tests again. No step is left out.
+are replaced by ones that do nothing, and the test suite holds two short files, because the full
+suite would start these tests again. No step is left out.
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ class World:
 def world(tmp_path: Path) -> World:
     repo = copy_repository(tmp_path / "repo")
     for path in (repo / "tests").glob("test_*.py"):
-        if path.name != "test_version.py":
+        if path.name not in ("test_version.py", "test_check_author_name.py"):
             path.unlink()
     for name in ("vendor_snapshots.py", "check_siblings_current.py"):
         (repo / "tools" / name).write_text("print('stand-in: OK')\n", encoding="utf-8")

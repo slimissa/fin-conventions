@@ -47,6 +47,9 @@ jobs:
       - name: Check the text encoding
         run: python3 tools/check_mojibake.py
 
+      - name: Check the author's public name
+        run: python3 tools/check_author_name.py
+
       - name: Check the links between documents
         run: python3 tools/check_doc_links.py
 
