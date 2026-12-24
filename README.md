@@ -4,7 +4,7 @@
 
 ## What it is
 
-fin-conventions is an open registry of the conventions that turn dates into money: day counts, business-day adjustments, rolls, settlement cycles, spot lags and fixing definitions. Every value will name the document it comes from and how it was verified, in JSON files that a schema describes and that any language can read. **The data files are empty until 0.2.0**: what exists today is the schema, the lists that coverage is measured against, and the checks.
+fin-conventions is an open registry of the conventions that turn dates into money: day counts, business-day adjustments, rolls, settlement cycles, spot lags and fixing definitions. Every value names the document it comes from and how it was verified, in JSON files that a schema describes and that any language can read. **The registry is at its beginning**: the released 0.1.0 holds the schema, the lists that coverage is measured against and the checks, but no data. `main` holds the first day counts and [an engine in Python](fin_conventions/day_count.py) that computes them as exact fractions.
 
 ## At a glance
 
@@ -72,7 +72,9 @@ QuantLib will serve as an oracle for formulas. It is never the only evidence for
 
 ## Known limitations
 
-- There is no data yet, and no engine that computes a year fraction or a date.
+- The only data is the first day counts, on `main`. The 30/360 and ACT/ACT families are not there yet, and neither are market facts and fixings.
+- The engine exists in Python only. It computes year fractions, not adjusted dates or schedules.
+- Some sources disagree or leave a question open. [Source notes](docs/source-notes.md) says where, and what the registry does about it.
 - Nothing is published as a package.
 - The QuantLib day counters are not vendored yet, so coverage of day counts is measured against FpML only.
 - Fixings have no coverage universe yet.

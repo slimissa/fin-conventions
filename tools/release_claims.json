@@ -148,5 +148,95 @@
       "file": "tools/validate.py",
       "contains": "MIC_IN_USE = (\"ACTIVE\", \"UPDATED\")"
     }
+  ],
+  "0.2.0": [
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"1/1\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/360\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/364\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/365.FIXED\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/365L\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "Revised CDE Technical Guidance"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"section\": \"Table 4, A009\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"class\": \"source_verified\""
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## BUS/252"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## ACT/365L"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## NL/365"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## ACT/365.25"
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"$id\": \"https://github.com/slimissa/fin-conventions/schema/1.1.0\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"leap_year_of_period_end\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"period_end\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "each 29 February that falls after d1 and up to d2 included"
+    },
+    {
+      "file": "tools/validate.py",
+      "contains": "reserved until F2 states which leap day counts"
+    },
+    {
+      "file": "fin_conventions/day_count.py",
+      "contains": "def year_fraction("
+    },
+    {
+      "file": "fin_conventions/day_count.py",
+      "contains": "class UnsupportedConvention("
+    },
+    {
+      "file": "fin_conventions/day_count.py",
+      "contains": "class MissingInput("
+    },
+    {
+      "file": "tests/fixtures/engine/day_count.json",
+      "contains": "\"fraction\""
+    },
+    {
+      "file": "tools/iso3166_snapshot.meta.json",
+      "contains": "\"1.15.7\""
+    }
   ]
 }
