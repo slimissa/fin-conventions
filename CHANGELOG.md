@@ -4,6 +4,8 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
 - The first day counts in `conventions.json`: `1/1`, `ACT/360`, `ACT/364`, `ACT/365.FIXED` and `ACT/365L`. Each one was read in a public document, the Regulatory Oversight Committee's technical guidance on derivatives data elements, and names the row.

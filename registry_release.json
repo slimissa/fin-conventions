@@ -16,9 +16,9 @@
       "verdicts": 0
     },
     "day_count": {
-      "records": 0,
-      "universe": 13,
-      "verdicts": 0
+      "records": 13,
+      "universe": 36,
+      "verdicts": 3
     },
     "fixing": {
       "records": 0,
@@ -60,22 +60,42 @@
     {
       "bytes": 6,
       "path": "VERSION",
-      "sha256": "e9dd8507f4bf0c6f42458e41aea833ad0bd3f6127272335eee9bf4d58541ed67"
+      "sha256": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9"
     },
     {
-      "bytes": 488,
+      "bytes": 22069,
       "path": "conventions.json",
-      "sha256": "5f6b0e3fb27aa24bb63b5a1c09910a554a07a61ce82c3bf40d91527c68f43433"
+      "sha256": "4896e888dfc8d3dde0f5c7076bf3f4db6cacafcc59c08cd89bf6e59bd66ce9f1"
+    },
+    {
+      "bytes": 346,
+      "path": "docs/divergence_triage.json",
+      "sha256": "e2c60306dea64e9eec9b107aa88d24d416083a9c1777a977fbd16893942cacf4"
+    },
+    {
+      "bytes": 10533,
+      "path": "docs/source-notes.md",
+      "sha256": "d17fc796d3bc55c5f3e9c2165fbb47d8dbba3fa84407329f2e55bc3e0f618db1"
+    },
+    {
+      "bytes": 401,
+      "path": "fin_conventions/__init__.py",
+      "sha256": "51a4cff9a8e1f50ebcee1febc79af03522c3b695fa8e21958ae37670932b7ae9"
+    },
+    {
+      "bytes": 10229,
+      "path": "fin_conventions/day_count.py",
+      "sha256": "8c5aba759d5392fde7eefa631a2818b8f8da0ae63900e11fecb590c0535d5ae9"
     },
     {
       "bytes": 281,
       "path": "fixings.json",
-      "sha256": "b0c3d98dd98203a7a747ce75657db7f99776d0c6604bdc6e3746635dcc7c59e9"
+      "sha256": "e6ac69fe900342f2b728e5a6676eec3d2f5a3dd9ed6938782ebdcae8e7b4edfd"
     },
     {
       "bytes": 461,
       "path": "markets.json",
-      "sha256": "17dbff05321af22d90d3c888441ee2a71e450d34b52bb50fd29100cdd2d483b2"
+      "sha256": "3619326bfb88e50088ba5264aabbaf85262e4c543c32996efa1a952c703b8b41"
     },
     {
       "bytes": 4825,
@@ -83,9 +103,24 @@
       "sha256": "9950fb445af95593c195b78e0a2b9b339bd6f899f80d68e87b3557e706757f77"
     },
     {
-      "bytes": 43208,
+      "bytes": 44709,
       "path": "schema.json",
-      "sha256": "1603ac18d85914c0904ea89471d52720818dff424613c966b14d5ecbb78a3acc"
+      "sha256": "aef2a6a2b2682abd667dd70c26aa703b330982db528e7707bda1ee79577d08ea"
+    },
+    {
+      "bytes": 20591,
+      "path": "tests/fixtures/engine/day_count.json",
+      "sha256": "ea12dc3382181eafa54ff4c1f6556e683eaeea41b697e1e584ba9cdff4a74ff1"
+    },
+    {
+      "bytes": 3862,
+      "path": "tests/fixtures/engine/published.json",
+      "sha256": "4c64d1adeb9252e62f6b68880e84224b2cd7cd85e14ff08262664cc7b064715b"
+    },
+    {
+      "bytes": 496790,
+      "path": "tests/fixtures/engine/quantlib_grid.csv",
+      "sha256": "a3bdc4e8bac8aba58fd32879dcbec76aa581ae1a44043f811bfbf0976877e125"
     },
     {
       "bytes": 908,
@@ -95,7 +130,7 @@
     {
       "bytes": 545,
       "path": "tools/exchange_calendar_snapshot.meta.json",
-      "sha256": "10e1e85615411a3eda0734ad61fac1af0d467c802a23b57c24d52458dd1c9fbd"
+      "sha256": "04efac2c68319ef4d7d41efe7c8350f4692391bc46128a70d4acd83d2349311a"
     },
     {
       "bytes": 153,
@@ -165,7 +200,7 @@
     {
       "bytes": 527,
       "path": "tools/iso10383_snapshot.meta.json",
-      "sha256": "fe7a5959429df738d36125343ad79270d09fe9cda4112a0e5f6ea5cd324da667"
+      "sha256": "e1a68d1cbd809b42231ed1c0f11760ee39aea0a7e124d8864b68c808221c9d53"
     },
     {
       "bytes": 20588,
@@ -175,7 +210,7 @@
     {
       "bytes": 524,
       "path": "tools/iso3166_snapshot.meta.json",
-      "sha256": "bc720c542ddbe058decf7046bc20d12d208b4ef37e0c59b938fac90fed33df65"
+      "sha256": "548fa5c9c79035023ed96ca44eb3a7da2823e35864aabcd5cdf7b84599a50ae9"
     },
     {
       "bytes": 30806,
@@ -185,7 +220,22 @@
     {
       "bytes": 522,
       "path": "tools/iso4217_snapshot.meta.json",
-      "sha256": "eb45cef6b7913916846e00cefefd1ba2ec818d708c1cc7c0c688499b8d3cb094"
+      "sha256": "6a040a440eda345434de613918955eec479af4a6c181178282bb3ae998ec5940"
+    },
+    {
+      "bytes": 559,
+      "path": "tools/quantlib/day_counters.json",
+      "sha256": "75cfdaced8728424f7acc87973f918fea3469df10b42d18ba521e3cc01a43dbd"
+    },
+    {
+      "bytes": 362,
+      "path": "tools/quantlib/day_counters.meta.json",
+      "sha256": "502e115dc8e201bbf79540b7ff6c9df4461f44a63cb6379de92d786603d3ac4b"
+    },
+    {
+      "bytes": 362,
+      "path": "tools/quantlib/quantlib_grid.meta.json",
+      "sha256": "3efeaa706fa4857bb415b0847553a71e41b90c484302b82c101d131f534fe874"
     },
     {
       "bytes": 1639,
@@ -199,17 +249,25 @@
     }
   ],
   "registry": "fin-conventions",
-  "released": "2026-12-23",
-  "schema_version": "1.0.0",
-  "tag": "v0.1.0",
+  "released": "2026-12-25",
+  "schema_version": "1.1.0",
+  "tag": "v0.2.0",
   "vendors": [
+    {
+      "file": "tests/fixtures/engine/quantlib_grid.csv",
+      "name": "QuantLib",
+      "review_by": "2027-03-01",
+      "sha256": "a3bdc4e8bac8aba58fd32879dcbec76aa581ae1a44043f811bfbf0976877e125",
+      "source_version": "1.44.1",
+      "vendored_at": "2026-12-24"
+    },
     {
       "file": "tools/exchange_calendar_snapshot.json",
       "name": "exchange-calendar",
       "review_by": "2027-03-01",
       "sha256": "1e98ba990da742a4747bce645e41912c7ccc3b1968320361aa06624eee9a9adf",
       "source_version": "2.44.0",
-      "vendored_at": "2026-12-23"
+      "vendored_at": "2026-12-24"
     },
     {
       "file": "tools/fpml/business_day_convention.json",
@@ -265,15 +323,15 @@
       "review_by": "2027-03-01",
       "sha256": "3c4816cc8ceef5240daf778d0bb24d361cec7e9a215777bd6bfa5b57ae057747",
       "source_version": "1.1.10",
-      "vendored_at": "2026-12-23"
+      "vendored_at": "2026-12-24"
     },
     {
       "file": "tools/iso3166_snapshot.json",
       "name": "iso3166",
       "review_by": "2027-03-01",
       "sha256": "501d01c78db68530808b8e25e52e3eaf5d51deed8d0dc9c2b2fbb9c31c7cf4e2",
-      "source_version": "1.15.5",
-      "vendored_at": "2026-12-23"
+      "source_version": "1.15.7",
+      "vendored_at": "2026-12-24"
     },
     {
       "file": "tools/iso4217_snapshot.json",
@@ -281,7 +339,15 @@
       "review_by": "2027-03-01",
       "sha256": "aa3a212e05fb9b7ff4afba3ed61673e29154d8f580c367dd9a236d2c7be4c9fa",
       "source_version": "1.9.7",
-      "vendored_at": "2026-12-23"
+      "vendored_at": "2026-12-24"
+    },
+    {
+      "file": "tools/quantlib/day_counters.json",
+      "name": "QuantLib",
+      "review_by": "2027-03-01",
+      "sha256": "75cfdaced8728424f7acc87973f918fea3469df10b42d18ba521e3cc01a43dbd",
+      "source_version": "1.44.1",
+      "vendored_at": "2026-12-24"
     },
     {
       "file": "tools/sentinel_gates.schema.json",
@@ -292,5 +358,5 @@
       "vendored_at": "2026-12-23"
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
