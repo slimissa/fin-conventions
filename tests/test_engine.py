@@ -355,10 +355,12 @@ def names_in(source: str, names: set[str]) -> set[str]:
 
 def test_the_engine_names_no_convention() -> None:
     names = {row["convention"] for row in REFERENCE}
-    for record in RECORDS.values():
+    conventions = read(CONVENTIONS)["records"]
+    assert conventions["frequency"] and conventions["stub"]
+    for record in (record for records in conventions.values() for record in records):
         names |= {record["id"], *(name for group in record["aliases"].values() for name in group)}
     assert names_in('if record["id"] == "ACT/360": pass', names) == {"ACT/360"}
-    assert SOURCES
+    assert {path.name for path in SOURCES} >= {"day_count.py", "schedule.py"}
     for path in SOURCES:
         assert names_in(path.read_text(encoding="utf-8"), names) == set(), path.name
 

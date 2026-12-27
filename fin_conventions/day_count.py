@@ -9,19 +9,16 @@ The records are expected to be valid. tools/validate.py checks them.
 
 from __future__ import annotations
 
-import json
 from calendar import isleap
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from fractions import Fraction
 from math import gcd
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any
 
-
-class UnsupportedConvention(ValueError):
-    """The record uses a kind or a rule that this engine does not implement."""
+from fin_conventions._shared import UnsupportedConvention, check_date, load_records
 
 
 class MissingInput(ValueError):
@@ -198,12 +195,6 @@ def _check_supported(numerator: Mapping[str, Any], denominator: Mapping[str, Any
                 raise UnsupportedConvention(rule)
 
 
-def _check_date(name: str, value: object) -> None:
-    """A datetime is a date to Python, but its time of day would be lost without a word."""
-    if not isinstance(value, date) or isinstance(value, datetime):
-        raise TypeError(f"{name} must be a datetime.date, not {type(value).__name__}")
-
-
 def year_fraction(
     record: Mapping[str, Any],
     d1: date,
@@ -225,8 +216,8 @@ def year_fraction(
       MissingInput           the record needs an input that was not given; the message names it
       UnsupportedConvention  a kind or a rule is not implemented; the message names it
     """
-    _check_date("d1", d1)
-    _check_date("d2", d2)
+    check_date("d1", d1)
+    check_date("d2", d2)
     if d2 < d1:
         raise ValueError(f"d2 ({d2}) is before d1 ({d1})")
     numerator, denominator = record["numerator"], record["denominator"]
@@ -235,7 +226,7 @@ def year_fraction(
     optional = {"period_end": period_end, "termination_date": termination_date}
     for need in record["needs"]:
         value = _needed(optional.get(need), need)
-        _check_date(need, value)
+        check_date(need, value)
         if value < d2:
             raise ValueError(f"{need} ({value}) is before d2 ({d2})")
     used = {name: optional[name] if name in record["needs"] else None for name in optional}
@@ -246,17 +237,6 @@ def year_fraction(
     return YearFraction(exact.numerator, exact.denominator)
 
 
-def _refuse_float(text: str) -> NoReturn:
-    raise ValueError(f"the number {text} is not an integer")
-
-
 def load_day_counts(path: str | Path) -> dict[str, dict[str, Any]]:
     """The day-count records of a conventions.json file, by id."""
-    text = Path(path).read_text(encoding="utf-8")
-    data = json.loads(text, parse_float=_refuse_float, parse_constant=_refuse_float)
-    records: dict[str, dict[str, Any]] = {}
-    for record in data["records"]["day_count"]:
-        if record["id"] in records:
-            raise ValueError(f"the id {record['id']} is used twice")
-        records[record["id"]] = record
-    return records
+    return load_records(path, "day_count")

@@ -66,9 +66,12 @@ def test_manifest_content(tree: Path) -> None:
         "docs/source-notes.md",
         "docs/divergence_triage.json",
         "fin_conventions/__init__.py",
+        "fin_conventions/_shared.py",
         "fin_conventions/day_count.py",
+        "fin_conventions/schedule.py",
         "tests/fixtures/engine/day_count.json",
         "tests/fixtures/engine/published.json",
+        "tests/fixtures/engine/schedule.json",
         *vendored,
         *(meta_name(name) for name in vendored),
     } == set(paths)
