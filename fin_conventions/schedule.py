@@ -7,6 +7,11 @@ is 30 September, and two months after it is 31 October. Counting on from 30 Sept
 The dates are unadjusted: weekends and holidays play no part. Nothing here guesses. When the
 regular periods do not fill the schedule, the caller says where the odd one goes, and the caller
 always says whether the dates stay at the end of the month.
+
+An odd period also carries the regular periods that it lies in, because some day counts divide by
+their length. They are counted from the anchor of the schedule, like every other date, and not
+from the inner end of the odd period. That end can be shorter than the anchor: with coupons at
+the end of October and June, the one in February is on the 28th.
 """
 
 from __future__ import annotations
@@ -29,17 +34,33 @@ _REGULAR, _SHORT, _LONG = "regular", "short", "long"
 
 @dataclass(frozen=True)
 class Period:
-    """One period of a schedule. kind compares its length with a regular one."""
+    """One period of a schedule. kind compares its length with a regular one.
+
+    notional holds the regular periods that this one lies in, in order, each as its start and its
+    end. A regular period lies in itself. It is empty when there are none: a whole term has no
+    regular length, and a regular date can lie outside Python's calendar.
+    """
 
     start: date
     end: date
     kind: str
+    notional: tuple[tuple[date, date], ...]
 
     def __post_init__(self) -> None:
         if self.start >= self.end:
             raise ValueError(f"a period cannot run from {self.start} to {self.end}")
         if self.kind not in (_REGULAR, _SHORT, _LONG):
             raise ValueError(f"{self.kind} is not a kind of period")
+        if not self.notional:
+            return
+        if any(start >= end for start, end in self.notional):
+            raise ValueError("a regular period does not end after it starts")
+        if any(a[1] != b[0] for a, b in zip(self.notional, self.notional[1:], strict=False)):
+            raise ValueError("the regular periods do not touch")
+        if self.notional[0][0] > self.start or self.notional[-1][1] < self.end:
+            raise ValueError(f"the regular periods do not cover {self.start} to {self.end}")
+        if any(end <= self.start or start >= self.end for start, end in self.notional):
+            raise ValueError(f"a regular period lies outside {self.start} to {self.end}")
 
 
 def _is_end_of_month(day: date) -> bool:
@@ -128,6 +149,24 @@ def shift(
     return result
 
 
+def periods_per_year(frequency: Mapping[str, Any], *, multiplier: int) -> int:
+    """How many regular periods end in a year, for periods of 1, 2, 3, 4, 6 or 12 months.
+
+    One period is multiplier times the unit of the frequency record.
+
+    Raises ValueError for every other length, because no whole number of such periods makes a
+    year, TypeError when multiplier is not an integer, and UnsupportedConvention when the unit is
+    not implemented.
+    """
+    step = _step(frequency, multiplier, end_of_month=False)
+    if step.unit not in _MONTHS:
+        raise ValueError(f"the unit is {step.unit}, and only months and years divide a year")
+    months = step.count * _MONTHS[step.unit]
+    if months > 12 or 12 % months:
+        raise ValueError(f"periods of {months} months do not divide a year")
+    return 12 // months
+
+
 def _count(step: _Step, anchor: date, limit: date) -> list[date]:
     """anchor and every regular date on the way to limit, in that order, limit included."""
     direction = 1 if limit > anchor else -1
@@ -152,10 +191,30 @@ def _divide(step: _Step, start: date, end: date) -> tuple[list[date], date]:
     raise ValueError(f"regular periods do not fill {start} to {end}: a stub is needed")
 
 
-def _periods(dates: list[date], first: str = _REGULAR, last: str = _REGULAR) -> tuple[Period, ...]:
-    kinds = [_REGULAR] * (len(dates) - 1)
-    kinds[0], kinds[-1] = first, last
-    return tuple(Period(*period) for period in zip(dates, dates[1:], kinds, strict=False))
+def _regular_periods(dates: list[date]) -> tuple[Period, ...]:
+    pairs = zip(dates, dates[1:], strict=False)
+    return tuple(Period(start, end, _REGULAR, ((start, end),)) for start, end in pairs)
+
+
+def _notional(
+    step: _Step, anchor: date, index: int, direction: int, limit: date
+) -> tuple[tuple[date, date], ...]:
+    """The regular periods around an odd one, from its inner end outwards until they reach limit.
+
+    index is the number of periods from the anchor to the inner end. direction is 1 when the odd
+    period comes after that end, and -1 when it comes before. Empty when the calendar ends first.
+    """
+    boundaries = []
+    while True:
+        day = step.from_anchor(anchor, index)
+        if day is None:
+            return ()
+        boundaries.append(day)
+        if day >= limit if direction == 1 else day <= limit:
+            break
+        index += direction
+    boundaries.sort()
+    return tuple(zip(boundaries, boundaries[1:], strict=False))
 
 
 def _with_stub(
@@ -171,18 +230,18 @@ def _with_stub(
     step.check_anchor("termination" if at_the_start else "effective", anchor)
 
     dates = _count(step, anchor, limit)
-    kind = _REGULAR
-    if dates[-1] != limit:
-        # With no regular period to join, even a long stub is all there is, and it is short.
-        kind = length if len(dates) > 1 else _SHORT
-        if kind == _LONG:
-            dates.pop()
-        dates.append(limit)
+    if dates[-1] == limit:
+        return _regular_periods(sorted(dates))
+    # With no regular period to join, even a long stub is all there is, and it is short.
+    kind = length if len(dates) > 1 else _SHORT
+    if kind == _LONG:
+        dates.pop()
+    direction = -1 if at_the_start else 1
+    around = _notional(step, anchor, direction * (len(dates) - 1), direction, limit)
+    regular = _regular_periods(sorted(dates))
     if at_the_start:
-        dates.reverse()
-    if len(dates) == 2:
-        return _periods(dates, kind, kind)
-    return _periods(dates, first=kind) if at_the_start else _periods(dates, last=kind)
+        return (Period(effective, dates[-1], kind, around), *regular)
+    return (*regular, Period(dates[-1], termination, kind, around))
 
 
 def _with_inner_dates(
@@ -194,17 +253,17 @@ def _with_inner_dates(
         raise ValueError(f"the inner dates are not inside the schedule and in order: {shown}")
     dates, anchor = _divide(step, first or effective, last or termination)
     count = len(dates) - 1
-    periods = _periods(dates)
-    # The regular period on each side is counted from the same anchor as the ones in between.
+    # The regular periods on each side are counted from the same anchor as the ones in between.
+    start_index, end_index = (0, count) if anchor == dates[0] else (-count, 0)
+    periods = _regular_periods(dates)
     if first is not None:
-        regular = step.from_anchor(anchor, -1 if anchor == dates[0] else -count - 1)
-        periods = (Period(effective, first, _compare(regular, effective, before=True)), *periods)
+        kind = _compare(step.from_anchor(anchor, start_index - 1), effective, before=True)
+        around = _notional(step, anchor, start_index, -1, effective)
+        periods = (Period(effective, first, kind, around), *periods)
     if last is not None:
-        regular = step.from_anchor(anchor, count + 1 if anchor == dates[0] else 1)
-        periods = (
-            *periods,
-            Period(last, termination, _compare(regular, termination, before=False)),
-        )
+        kind = _compare(step.from_anchor(anchor, end_index + 1), termination, before=False)
+        around = _notional(step, anchor, end_index, 1, termination)
+        periods = (*periods, Period(last, termination, kind, around))
     return periods
 
 
@@ -242,7 +301,8 @@ def schedule(
     are then counted from the other end of the schedule. first_regular_start and last_regular_end
     give the inner end of an odd period at the start and at the end instead. Without any of
     these, the regular periods must fill the schedule exactly, counted from effective or, failing
-    that, from termination.
+    that, from termination. Each odd period also names the regular periods that it lies in,
+    counted from the same day.
 
     Raises TypeError when an input has the wrong type, ValueError when the inputs do not fit
     together or a stub is needed, and UnsupportedConvention when a record is not implemented.
@@ -265,7 +325,7 @@ def schedule(
     if step.unit == _WHOLE_TERM:
         if stub is not None or has_inner_date:
             raise ValueError(f"the unit {step.unit} is one period, with no stub or inner date")
-        return (Period(effective, termination, _REGULAR),)
+        return (Period(effective, termination, _REGULAR, ()),)
     if stub is not None:
         return _with_stub(step, effective, termination, stub)
     return _with_inner_dates(step, effective, termination, first_regular_start, last_regular_end)

@@ -1,0 +1,348 @@
+{
+  "periods": [
+    {
+      "effective": "2003-11-01",
+      "termination": "2004-05-01",
+      "multiplier": 6,
+      "stub": null,
+      "end_of_month": false,
+      "start": "2003-11-01",
+      "end": "2004-05-01",
+      "kind": "regular",
+      "notional": [
+        [
+          "2003-11-01",
+          "2004-05-01"
+        ]
+      ]
+    },
+    {
+      "effective": "1999-02-01",
+      "termination": "2000-07-01",
+      "multiplier": 12,
+      "stub": "ShortInitial",
+      "end_of_month": false,
+      "start": "1999-02-01",
+      "end": "1999-07-01",
+      "kind": "short",
+      "notional": [
+        [
+          "1998-07-01",
+          "1999-07-01"
+        ]
+      ]
+    },
+    {
+      "effective": "1999-02-01",
+      "termination": "2000-07-01",
+      "multiplier": 12,
+      "stub": "ShortInitial",
+      "end_of_month": false,
+      "start": "1999-07-01",
+      "end": "2000-07-01",
+      "kind": "regular",
+      "notional": [
+        [
+          "1999-07-01",
+          "2000-07-01"
+        ]
+      ]
+    },
+    {
+      "effective": "2002-08-15",
+      "termination": "2004-01-15",
+      "multiplier": 6,
+      "stub": "LongInitial",
+      "end_of_month": false,
+      "start": "2002-08-15",
+      "end": "2003-07-15",
+      "kind": "long",
+      "notional": [
+        [
+          "2002-07-15",
+          "2003-01-15"
+        ],
+        [
+          "2003-01-15",
+          "2003-07-15"
+        ]
+      ]
+    },
+    {
+      "effective": "2002-08-15",
+      "termination": "2004-01-15",
+      "multiplier": 6,
+      "stub": "LongInitial",
+      "end_of_month": false,
+      "start": "2003-07-15",
+      "end": "2004-01-15",
+      "kind": "regular",
+      "notional": [
+        [
+          "2003-07-15",
+          "2004-01-15"
+        ]
+      ]
+    },
+    {
+      "effective": "1999-07-30",
+      "termination": "2000-06-30",
+      "multiplier": 6,
+      "stub": "ShortFinal",
+      "end_of_month": false,
+      "start": "1999-07-30",
+      "end": "2000-01-30",
+      "kind": "regular",
+      "notional": [
+        [
+          "1999-07-30",
+          "2000-01-30"
+        ]
+      ]
+    },
+    {
+      "effective": "1999-07-30",
+      "termination": "2000-06-30",
+      "multiplier": 6,
+      "stub": "ShortFinal",
+      "end_of_month": false,
+      "start": "2000-01-30",
+      "end": "2000-06-30",
+      "kind": "short",
+      "notional": [
+        [
+          "2000-01-30",
+          "2000-07-30"
+        ]
+      ]
+    },
+    {
+      "effective": "1999-11-30",
+      "termination": "2000-04-30",
+      "multiplier": 3,
+      "stub": "LongFinal",
+      "end_of_month": true,
+      "start": "1999-11-30",
+      "end": "2000-04-30",
+      "kind": "long",
+      "notional": [
+        [
+          "1999-11-30",
+          "2000-02-29"
+        ],
+        [
+          "2000-02-29",
+          "2000-05-31"
+        ]
+      ]
+    },
+    {
+      "effective": "1999-11-30",
+      "termination": "2000-04-30",
+      "multiplier": 3,
+      "stub": "LongFinal",
+      "end_of_month": false,
+      "start": "1999-11-30",
+      "end": "2000-04-30",
+      "kind": "long",
+      "notional": [
+        [
+          "1999-11-30",
+          "2000-02-29"
+        ],
+        [
+          "2000-02-29",
+          "2000-05-30"
+        ]
+      ]
+    },
+    {
+      "effective": "2019-01-03",
+      "termination": "2019-10-31",
+      "multiplier": 4,
+      "stub": "ShortInitial",
+      "end_of_month": false,
+      "start": "2019-01-03",
+      "end": "2019-02-28",
+      "kind": "short",
+      "notional": [
+        [
+          "2018-10-31",
+          "2019-02-28"
+        ]
+      ]
+    },
+    {
+      "effective": "2019-01-03",
+      "termination": "2019-10-31",
+      "multiplier": 4,
+      "stub": "ShortInitial",
+      "end_of_month": false,
+      "start": "2019-02-28",
+      "end": "2019-06-30",
+      "kind": "regular",
+      "notional": [
+        [
+          "2019-02-28",
+          "2019-06-30"
+        ]
+      ]
+    },
+    {
+      "effective": "2019-01-03",
+      "termination": "2019-10-31",
+      "multiplier": 4,
+      "stub": "ShortInitial",
+      "end_of_month": false,
+      "start": "2019-06-30",
+      "end": "2019-10-31",
+      "kind": "regular",
+      "notional": [
+        [
+          "2019-06-30",
+          "2019-10-31"
+        ]
+      ]
+    },
+    {
+      "effective": "2024-03-01",
+      "termination": "2024-04-15",
+      "multiplier": 6,
+      "stub": "ShortInitial",
+      "end_of_month": false,
+      "start": "2024-03-01",
+      "end": "2024-04-15",
+      "kind": "short",
+      "notional": [
+        [
+          "2023-10-15",
+          "2024-04-15"
+        ]
+      ]
+    },
+    {
+      "effective": "2024-03-01",
+      "termination": "2024-04-15",
+      "multiplier": 6,
+      "stub": "ShortFinal",
+      "end_of_month": false,
+      "start": "2024-03-01",
+      "end": "2024-04-15",
+      "kind": "short",
+      "notional": [
+        [
+          "2024-03-01",
+          "2024-09-01"
+        ]
+      ]
+    },
+    {
+      "effective": "2023-02-28",
+      "termination": "2024-08-31",
+      "multiplier": 6,
+      "stub": null,
+      "end_of_month": false,
+      "start": "2023-02-28",
+      "end": "2023-08-31",
+      "kind": "regular",
+      "notional": [
+        [
+          "2023-02-28",
+          "2023-08-31"
+        ]
+      ]
+    },
+    {
+      "effective": "2023-02-28",
+      "termination": "2024-08-31",
+      "multiplier": 6,
+      "stub": null,
+      "end_of_month": false,
+      "start": "2023-08-31",
+      "end": "2024-02-29",
+      "kind": "regular",
+      "notional": [
+        [
+          "2023-08-31",
+          "2024-02-29"
+        ]
+      ]
+    },
+    {
+      "effective": "2023-02-28",
+      "termination": "2024-08-31",
+      "multiplier": 6,
+      "stub": null,
+      "end_of_month": false,
+      "start": "2024-02-29",
+      "end": "2024-08-31",
+      "kind": "regular",
+      "notional": [
+        [
+          "2024-02-29",
+          "2024-08-31"
+        ]
+      ]
+    },
+    {
+      "effective": "2023-12-31",
+      "termination": "2024-12-31",
+      "multiplier": 3,
+      "stub": null,
+      "end_of_month": true,
+      "start": "2023-12-31",
+      "end": "2024-03-31",
+      "kind": "regular",
+      "notional": [
+        [
+          "2023-12-31",
+          "2024-03-31"
+        ]
+      ]
+    },
+    {
+      "effective": "2023-09-10",
+      "termination": "2025-05-20",
+      "multiplier": 3,
+      "stub": null,
+      "end_of_month": false,
+      "first_regular_start": "2024-04-15",
+      "last_regular_end": "2025-04-15",
+      "start": "2023-09-10",
+      "end": "2024-04-15",
+      "kind": "long",
+      "notional": [
+        [
+          "2023-07-15",
+          "2023-10-15"
+        ],
+        [
+          "2023-10-15",
+          "2024-01-15"
+        ],
+        [
+          "2024-01-15",
+          "2024-04-15"
+        ]
+      ]
+    },
+    {
+      "effective": "2023-09-10",
+      "termination": "2025-05-20",
+      "multiplier": 3,
+      "stub": null,
+      "end_of_month": false,
+      "first_regular_start": "2024-04-15",
+      "last_regular_end": "2025-04-15",
+      "start": "2025-04-15",
+      "end": "2025-05-20",
+      "kind": "short",
+      "notional": [
+        [
+          "2025-04-15",
+          "2025-07-15"
+        ]
+      ]
+    }
+  ]
+}

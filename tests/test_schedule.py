@@ -16,6 +16,7 @@ from fin_conventions import (
     UnsupportedConvention,
     load_frequencies,
     load_stubs,
+    periods_per_year,
     schedule,
     shift,
 )
@@ -25,6 +26,7 @@ CONVENTIONS = ROOT / "conventions.json"
 FREQUENCIES = load_frequencies(CONVENTIONS)
 STUBS = load_stubs(CONVENTIONS)
 REFERENCE = load_json(ROOT, "tests/fixtures/engine/schedule.json")
+REGULAR_PERIODS = load_json(ROOT, "tests/fixtures/engine/icma.json")["periods"]
 INNER = ("first_regular_start", "last_regular_end")
 
 
@@ -54,6 +56,10 @@ def build(
 
 def dates(periods: tuple[Period, ...]) -> list[str]:
     return [str(periods[0].start), *(str(period.end) for period in periods)]
+
+
+def notional(period: Period) -> list[list[str]]:
+    return [[str(start), str(end)] for start, end in period.notional]
 
 
 def kinds(periods: tuple[Period, ...]) -> list[str]:
@@ -158,7 +164,9 @@ def test_a_stub_with_nothing_left_over_is_not_used(stub: str) -> None:
 @pytest.mark.parametrize("stub", sorted(STUBS))
 def test_less_than_one_period_is_one_short_period(stub: str) -> None:
     [period] = build("2024-03-01", "2024-04-15", 6, "M", stub)
-    assert period == Period(day("2024-03-01"), day("2024-04-15"), "short")
+    assert (str(period.start), str(period.end)) == ("2024-03-01", "2024-04-15")
+    assert period.kind == "short"
+    assert len(period.notional) == 1
 
 
 @pytest.mark.parametrize(
@@ -177,7 +185,7 @@ def test_one_period_and_a_bit(stub: str, expected: list[str]) -> None:
 
 def test_the_whole_term_is_one_period() -> None:
     assert build("2024-01-31", "2031-07-04", 1, "T") == (
-        Period(day("2024-01-31"), day("2031-07-04"), "regular"),
+        Period(day("2024-01-31"), day("2031-07-04"), "regular", ()),
     )
 
 
@@ -225,6 +233,146 @@ def test_schedules_reach_the_ends_of_the_calendar() -> None:
         first, last, 9990, "Y", first_regular_start="0005-01-01", last_regular_end="9995-01-01"
     )
     assert kinds(outer) == ["short", "regular", "short"]
+
+
+@pytest.mark.parametrize(
+    "row", REGULAR_PERIODS, ids=lambda row: f"{row['start']} {row['end']} {row['stub']}"
+)
+def test_reference_regular_periods(row: dict[str, Any]) -> None:
+    periods = build(
+        row["effective"],
+        row["termination"],
+        row["multiplier"],
+        "M",
+        row["stub"],
+        row["end_of_month"],
+        **{name: row[name] for name in INNER if name in row},
+    )
+    [found] = [period for period in periods if str(period.start) == row["start"]]
+    assert (str(found.end), found.kind) == (row["end"], row["kind"])
+    assert notional(found) == row["notional"]
+
+
+@pytest.mark.parametrize("row", REFERENCE, ids=lambda row: f"{row['effective']} {row['stub']}")
+def test_a_regular_period_lies_in_itself(row: dict[str, Any]) -> None:
+    periods = build(
+        row["effective"],
+        row["termination"],
+        row["multiplier"],
+        row["frequency"],
+        row["stub"],
+        row["end_of_month"],
+        **{name: row[name] for name in INNER if name in row},
+    )
+    for period in periods:
+        itself = period.notional == ((period.start, period.end),)
+        assert itself == (period.kind == "regular")
+
+
+def test_regular_periods_behind_both_ends() -> None:
+    inner = {"first_regular_start": "2024-01-31", "last_regular_end": "2024-02-29"}
+    first, _, last = build("2023-12-10", "2024-03-15", 1, "M", **inner)
+    # From 31 January.
+    assert notional(first) == [["2023-11-30", "2023-12-31"], ["2023-12-31", "2024-01-31"]]
+    assert notional(last) == [["2024-02-29", "2024-03-31"]]
+    inner = {"first_regular_start": "2024-02-29", "last_regular_end": "2024-03-31"}
+    first, _, last = build("2024-02-10", "2024-05-15", 1, "M", **inner)
+    # Only 31 March fits, so the period before 29 February starts on 31 January and not on the 29th.
+    assert notional(first) == [["2024-01-31", "2024-02-29"]]
+    assert notional(last) == [["2024-03-31", "2024-04-30"], ["2024-04-30", "2024-05-31"]]
+
+
+def test_an_outer_period_can_cover_three_regular_ones() -> None:
+    first, *_ = build("2023-07-16", "2024-07-15", 3, "M", first_regular_start="2024-04-15")
+    assert first.kind == "long"
+    assert notional(first) == [
+        ["2023-07-15", "2023-10-15"],
+        ["2023-10-15", "2024-01-15"],
+        ["2024-01-15", "2024-04-15"],
+    ]
+    *_, last = build("2024-01-15", "2025-01-15", 3, "M", last_regular_end="2024-04-15")
+    # It ends on a regular date, and nothing is added after it.
+    assert notional(last) == [
+        ["2024-04-15", "2024-07-15"],
+        ["2024-07-15", "2024-10-15"],
+        ["2024-10-15", "2025-01-15"],
+    ]
+
+
+def test_regular_periods_of_days_weeks_and_years() -> None:
+    first, *_ = build("2024-01-03", "2024-01-31", 1, "W", "LongInitial")
+    assert (first.kind, notional(first)) == ("regular", [["2024-01-03", "2024-01-10"]])
+    first, *_ = build("2024-01-02", "2024-01-31", 1, "W", "LongInitial")
+    assert notional(first) == [["2023-12-27", "2024-01-03"], ["2024-01-03", "2024-01-10"]]
+    *_, last = build("2024-02-01", "2024-03-10", 28, "D", "ShortFinal")
+    assert notional(last) == [["2024-02-29", "2024-03-28"]]
+    *_, last = build("2024-02-29", "2026-01-01", 1, "Y", "ShortFinal")
+    assert notional(last) == [["2025-02-28", "2026-02-28"]]
+
+
+def test_no_regular_period_outside_the_calendar() -> None:
+    first, second, *_ = build("0001-01-01", "0002-03-15", 6, "M", "ShortInitial")
+    assert (first.kind, first.notional) == ("short", ())
+    assert notional(second) == [["0001-03-15", "0001-09-15"]]
+    # A long stub has both of its regular periods or none.
+    first, *_ = build("0001-01-01", "0002-03-15", 6, "M", "LongInitial")
+    assert (str(first.end), first.kind, first.notional) == ("0001-09-15", "long", ())
+    *_, before, last = build("9998-10-15", "9999-12-31", 6, "M", "ShortFinal")
+    assert notional(before) == [["9999-04-15", "9999-10-15"]]
+    assert (last.kind, last.notional) == ("short", ())
+    first, _, last = build(
+        "0001-01-01",
+        "9999-12-31",
+        9990,
+        "Y",
+        first_regular_start="0005-01-01",
+        last_regular_end="9995-01-01",
+    )
+    assert (first.notional, last.notional) == ((), ())
+
+
+@pytest.mark.parametrize("months", range(1, 25))
+def test_periods_per_year(months: int) -> None:
+    whole = {1: 12, 2: 6, 3: 4, 4: 3, 6: 2, 12: 1}
+    if months in whole:
+        assert periods_per_year(FREQUENCIES["M"], multiplier=months) == whole[months]
+        return
+    with pytest.raises(ValueError, match=f"^periods of {months} months do not divide a year$"):
+        periods_per_year(FREQUENCIES["M"], multiplier=months)
+
+
+def test_periods_per_year_of_other_units() -> None:
+    assert periods_per_year(FREQUENCIES["Y"], multiplier=1) == 1
+    with pytest.raises(ValueError, match="^periods of 24 months do not divide a year$"):
+        periods_per_year(FREQUENCIES["Y"], multiplier=2)
+    # A record can hold a multiplier of its own.
+    quarter = {"period": {"multiplier": 3, "unit": "month"}}
+    assert periods_per_year(quarter, multiplier=2) == 2
+    for name, unit in (("D", "day"), ("W", "week"), ("T", "term")):
+        with pytest.raises(ValueError, match=f"^the unit is {unit}, and only months and years"):
+            periods_per_year(FREQUENCIES[name], multiplier=1)
+
+
+@pytest.mark.parametrize(
+    ("multiplier", "error", "message"),
+    [
+        (True, TypeError, "^multiplier must be an integer, not bool"),
+        (3.0, TypeError, "^multiplier must be an integer, not float"),
+        ("3", TypeError, "^multiplier must be an integer, not str"),
+        (0, ValueError, "^multiplier is 0, and must be at least 1"),
+        (-3, ValueError, "^multiplier is -3, and must be at least 1"),
+    ],
+)
+def test_periods_per_year_checks_the_multiplier(
+    multiplier: Any, error: type[Exception], message: str
+) -> None:
+    with pytest.raises(error, match=message):
+        periods_per_year(FREQUENCIES["M"], multiplier=multiplier)
+
+
+def test_periods_per_year_of_an_unknown_unit() -> None:
+    with pytest.raises(UnsupportedConvention, match="^fortnight$"):
+        periods_per_year({"period": {"multiplier": 1, "unit": "fortnight"}}, multiplier=1)
 
 
 OUT_OF_ORDER = "the inner dates are not inside the schedule and in order"
@@ -434,13 +582,41 @@ def test_every_unit_and_stub_of_the_schema_is_implemented() -> None:
 
 
 def test_a_period_is_frozen_and_makes_sense() -> None:
-    period = Period(date(2024, 1, 1), date(2024, 2, 1), "regular")
+    january = (date(2024, 1, 1), date(2024, 2, 1))
+    period = Period(*january, "regular", (january,))
     with pytest.raises(FrozenInstanceError):
         period.kind = "short"  # type: ignore[misc]
     with pytest.raises(ValueError, match="cannot run from"):
-        Period(date(2024, 1, 1), date(2024, 1, 1), "regular")
+        Period(date(2024, 1, 1), date(2024, 1, 1), "regular", ())
     with pytest.raises(ValueError, match="odd is not a kind"):
-        Period(date(2024, 1, 1), date(2024, 2, 1), "odd")
+        Period(*january, "odd", (january,))
+    with pytest.raises(TypeError, match="notional"):
+        Period(*january, "regular")  # type: ignore[call-arg]
+
+
+# The regular periods of an odd one from 10 January to 20 March, given by their month and day.
+@pytest.mark.parametrize(
+    ("given", "message"),
+    [
+        ([((1, 1), (2, 1)), ((2, 1), (4, 1))], None),
+        ([((1, 10), (3, 20))], None),
+        ([((1, 1), (1, 1)), ((1, 1), (4, 1))], "does not end after it starts"),
+        ([((1, 1), (2, 1)), ((2, 2), (4, 1))], "do not touch"),
+        ([((1, 1), (2, 1)), ((1, 31), (4, 1))], "do not touch"),
+        ([((1, 11), (4, 1))], "do not cover 2024-01-10 to 2024-03-20"),
+        ([((1, 1), (3, 19))], "do not cover 2024-01-10 to 2024-03-20"),
+        ([((1, 1), (1, 10)), ((1, 10), (4, 1))], "lies outside 2024-01-10 to 2024-03-20"),
+        ([((1, 1), (3, 20)), ((3, 20), (4, 1))], "lies outside 2024-01-10 to 2024-03-20"),
+    ],
+)
+def test_a_period_checks_its_regular_periods(given: Any, message: str | None) -> None:
+    regular = tuple((date(2024, *start), date(2024, *end)) for start, end in given)
+    odd = (date(2024, 1, 10), date(2024, 3, 20))
+    if message is None:
+        assert Period(*odd, "long", regular).notional == regular
+        return
+    with pytest.raises(ValueError, match=message):
+        Period(*odd, "long", regular)
 
 
 @pytest.mark.parametrize(

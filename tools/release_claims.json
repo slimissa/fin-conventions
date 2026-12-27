@@ -390,6 +390,18 @@
     },
     {
       "file": "fin_conventions/schedule.py",
+      "contains": "def periods_per_year("
+    },
+    {
+      "file": "fin_conventions/schedule.py",
+      "contains": "notional: tuple[tuple[date, date], ...]"
+    },
+    {
+      "file": "tests/fixtures/engine/icma.json",
+      "contains": "\"notional\""
+    },
+    {
+      "file": "fin_conventions/schedule.py",
       "contains": "def load_frequencies("
     },
     {

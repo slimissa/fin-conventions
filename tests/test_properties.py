@@ -270,6 +270,28 @@ def test_regular_periods_are_counted_from_the_anchor(plan: Plan) -> None:
 
 
 @given(plans())
+def test_regular_periods_behind_the_odd_ones_are_counted_from_the_anchor(plan: Plan) -> None:
+    """All the regular periods together are one row of dates, counted from one end of the inside."""
+    periods = plan.periods()
+    start, end = plan.first or plan.effective, plan.last or plan.termination
+    row = [pair for period in periods for pair in period.notional]
+    assert all(a[1] == b[0] for a, b in zip(row, row[1:], strict=False))
+    assert row[0][0] <= plan.effective and plan.termination <= row[-1][1]
+    dates = [row[0][0], *(last for _, last in row)]
+    anchors = [start, end]
+    if plan.stub is not None:
+        anchors = [end if plan.stub.endswith("Initial") else start]
+
+    def counted_from(anchor: date) -> bool:
+        if anchor not in dates or (plan.end_of_month and not ends_its_month(anchor)):
+            return False
+        place = dates.index(anchor)
+        return dates == [plan.move(anchor, index - place) for index in range(len(dates))]
+
+    assert any(map(counted_from, anchors))
+
+
+@given(plans())
 def test_end_of_month_holds_everywhere_but_at_the_outer_end_of_a_stub(plan: Plan) -> None:
     if not plan.end_of_month:
         return

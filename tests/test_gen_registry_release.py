@@ -70,6 +70,7 @@ def test_manifest_content(tree: Path) -> None:
         "fin_conventions/day_count.py",
         "fin_conventions/schedule.py",
         "tests/fixtures/engine/day_count.json",
+        "tests/fixtures/engine/icma.json",
         "tests/fixtures/engine/published.json",
         "tests/fixtures/engine/schedule.json",
         *vendored,

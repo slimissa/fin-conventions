@@ -9,7 +9,14 @@ from fin_conventions.day_count import (
     load_day_counts,
     year_fraction,
 )
-from fin_conventions.schedule import Period, load_frequencies, load_stubs, schedule, shift
+from fin_conventions.schedule import (
+    Period,
+    load_frequencies,
+    load_stubs,
+    periods_per_year,
+    schedule,
+    shift,
+)
 
 __all__ = [
     "MissingInput",
@@ -19,6 +26,7 @@ __all__ = [
     "load_day_counts",
     "load_frequencies",
     "load_stubs",
+    "periods_per_year",
     "schedule",
     "shift",
     "year_fraction",

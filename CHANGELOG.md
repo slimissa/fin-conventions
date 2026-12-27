@@ -9,6 +9,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - Frequencies in `conventions.json`: `D`, `W`, `M`, `Y` and `T`, one record for each unit of time. "Every 3 months" is `M` with a multiplier of 3, which the user of the data gives.
 - Stubs: `ShortInitial`, `LongInitial`, `ShortFinal` and `LongFinal`. They say where a schedule puts the days that do not fill a regular period.
 - The engine builds schedules. `schedule` cuts the time between two dates into periods, from a frequency, a multiplier and, when they do not fill it, a stub. `shift` moves one date by a number of periods. Every date is counted from one anchor, so a schedule that starts on the 31st does not drift to the 30th. Dates are unadjusted: weekends and holidays play no part.
+- Each period of a schedule carries the regular periods that it lies in, in `notional`. For an odd period, they are the ones around it, counted from the anchor of the schedule. `periods_per_year` says how many regular periods make a year.
 - Schedules are compared with QuantLib 1.44.1, on a fixed list of schedules at every change and on random ones every week. They have the same dates.
 
 ### Changed
