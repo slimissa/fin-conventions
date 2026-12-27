@@ -2,7 +2,7 @@
 """Compare the engine with QuantLib, an independent implementation of the same conventions.
 
 QuantLib is an oracle: it confirms a formula that was written from a document, and it never
-decides who is right. Three files hold what the pinned release says, so that the gate does not
+decides who is right. Four files hold what the pinned release says, so that the gate does not
 need the library itself:
 
   tools/quantlib/day_counters.json
@@ -11,6 +11,8 @@ need the library itself:
       day counts: one row per pair of dates, one column per comparison
   tests/fixtures/engine/quantlib_schedules.csv
       schedules: one row each, with the inputs and QuantLib's dates
+  tests/fixtures/engine/quantlib_icma.csv
+      ACT/ACT ICMA, which needs a schedule: one row for two dates in one, with the year fraction
 
 A day count is a number of days when the convention has a fixed denominator, and the year fraction
 as QuantLib prints it otherwise. An empty value repeats the one to its left, which keeps the file
@@ -21,17 +23,24 @@ The dates of a schedule must be equal. QuantLib has no name for a long stub, so 
 with a short stub is taken, and the inner boundary of the stub is removed. No date that the
 engine computed is ever given to QuantLib.
 
+For ACT/ACT ICMA, QuantLib is given one regular period at a time, and the results are added up.
+QuantLib computes the start and the end of each one itself, as a number of months from the anchor.
+This tool chooses that anchor, the one of the schedule. So the comparison confirms the arithmetic,
+and it does not confirm the choice of the anchor. QuantLib can also take a whole schedule. It then
+counts from another day, so that form is not used. docs/source-notes.md has both readings.
+
   --check              needs no QuantLib. The files match the hashes in their meta files and have
                        the rows and columns this tool defines. The engine agrees with every day
                        count, or docs/divergence_triage.json covers the difference, and every
-                       verdict there is used. The engine agrees with every schedule: there is no
-                       verdict for those. Each day-count record states the evidence it has
+                       verdict there is used. The engine agrees with every schedule and every
+                       ACT/ACT ICMA fraction: there is no verdict for those. Each day-count
+                       record states the evidence it has
   --write --date YYYY-MM-DD
                        needs QuantLib. Writes the files and their meta files
-  --check-live [--pairs N] [--schedules N] [--seed S]
+  --check-live [--pairs N] [--schedules N] [--icma N] [--seed S]
                        needs QuantLib. Builds the files again and compares them byte for byte,
-                       then compares the engine with QuantLib on random pairs of dates and on
-                       random schedules
+                       then compares the engine with QuantLib on random pairs of dates, on
+                       random schedules, and on random dates in schedules for ACT/ACT ICMA
 
 Exits 1 on a difference without a verdict, on a file or a record that does not match, and when
 QuantLib has a day counter that the table in this tool does not name. Exits 2 when a file cannot
@@ -59,6 +68,7 @@ from typing import Any
 
 from common import (
     QUANTLIB_GRID,
+    QUANTLIB_ICMA,
     QUANTLIB_SCHEDULES,
     CannotRun,
     Report,
@@ -75,9 +85,11 @@ from common import (
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from fin_conventions import (  # noqa: E402
+    Period,
     load_day_counts,
     load_frequencies,
     load_stubs,
+    periods_per_year,
     schedule,
     year_fraction,
 )
@@ -87,7 +99,7 @@ REVIEW_BY = "2027-03-01"
 UNIVERSE = "tools/quantlib/day_counters.json"
 TRIAGE = "docs/divergence_triage.json"
 CONVENTIONS = "conventions.json"
-FILES = (UNIVERSE, QUANTLIB_GRID, QUANTLIB_SCHEDULES)
+FILES = (UNIVERSE, QUANTLIB_GRID, QUANTLIB_SCHEDULES, QUANTLIB_ICMA)
 
 TOLERANCE = Fraction(1, 10**11)
 
@@ -173,8 +185,9 @@ COMPARISONS = (
     # Counting back a year from a date in 1901 would leave QuantLib's calendar.
     simple("ACT/ACT.AFB", "Actual/Actual (AFB)", "ActualActual", "AFB", first_year=1902),
 )
+# Compared on dates in schedules, in a file of its own.
+ICMA = simple("ACT/ACT.ICMA", "Actual/Actual (ISMA)", "ActualActual", "ISMA")
 NOT_COMPARED = {
-    "ACT/ACT.ICMA": "it needs a schedule, and the grid has pairs of dates only",
     "ACT/365L": "QuantLib has no counterpart",
     "30E+/360": "QuantLib has no counterpart",
 }
@@ -213,6 +226,9 @@ class Case:
 
     def inner(self) -> tuple[date | None, date | None]:
         return self.first_regular_start, self.last_regular_end
+
+    def length(self) -> int:
+        return (self.termination - self.effective).days
 
 
 CASE_COLUMNS = [
@@ -286,6 +302,103 @@ def schedule_cases() -> list[Case]:
                         start = moved(february, -periods * count, unit, False)
                         cases.add(Case(start, february, count, unit))
     return sorted(cases, key=Case.values)
+
+
+# --- ACT/ACT ICMA: two dates in a schedule
+
+ICMA_MONTHS = (1, 2, 3, 4, 6, 12)
+ICMA_COLUMNS = [*(name for name in CASE_COLUMNS if name != "unit"), "from", "to", "fraction"]
+
+
+@dataclass(frozen=True)
+class Accrual:
+    """Two dates in a schedule that counts in months."""
+
+    case: Case
+    start: date
+    end: date
+
+    def values(self) -> list[str]:
+        """The accrual as the columns of the file, without its fraction."""
+        case = dict(zip(CASE_COLUMNS, self.case.values(), strict=True))
+        del case["unit"]
+        return [*case.values(), self.start.isoformat(), self.end.isoformat()]
+
+
+def odd_periods(case: Case) -> list[tuple[date, date]]:
+    """Where a schedule is odd, with this tool's own arithmetic."""
+    first, last = case.inner()
+    if not case.stub:
+        return [
+            *([] if first is None else [(case.effective, first)]),
+            *([] if last is None else [(last, case.termination)]),
+        ]
+    at_the_start = case.stub.endswith("Initial")
+    anchor, limit, sign = (
+        (case.termination, case.effective, -1)
+        if at_the_start
+        else (case.effective, case.termination, 1)
+    )
+
+    def regular(count: int) -> date:
+        return moved(anchor, sign * count * case.multiplier, case.unit, case.end_of_month)
+
+    count = 0
+    while (limit - regular(count + 1)).days * sign >= 0:
+        count += 1
+    if regular(count) == limit:
+        return []
+    if case.stub.startswith("Long") and count:
+        count -= 1
+    inner = regular(count)
+    return [(limit, inner)] if at_the_start else [(inner, limit)]
+
+
+def icma_cases() -> list[Case]:
+    """The schedules of the file, by a rule. Many have a regular date in February."""
+    cases: set[Case] = set()
+    for year in (1904, 2000, 2024, 2100):
+        for day in (28, 29, 30, 31):
+            winter = clamped(year - 1, 12, day)
+            february = clamped(year, 2, day)
+            autumn = clamped(year, 10, day)
+            for count in ICMA_MONTHS:
+                # A short stub alone or beside regular periods, and a long one, which needs a
+                # regular period to join and so a longer schedule. Two of the years have both.
+                stubs = [
+                    ("ShortFinal", winter, date(year, 5, 17), winter),
+                    ("ShortInitial", date(year, 1, 12), autumn, autumn),
+                ]
+                if year in (2024, 2100):
+                    stubs += [
+                        ("LongFinal", winter, date(year + 1, 5, 17), winter),
+                        ("LongInitial", date(year - 1, 1, 12), autumn, autumn),
+                    ]
+                for stub, start, end, anchor in stubs:
+                    for keep in end_of_month_answers("month", anchor):
+                        cases.add(Case(start, end, count, "month", stub, keep))
+                for keep in end_of_month_answers("month", autumn):
+                    # No stub. For some of these, only counting back from the end fits.
+                    start = moved(autumn, -2 * count, "month", keep)
+                    cases.add(Case(start, autumn, count, "month", "", keep))
+                for keep in end_of_month_answers("month", february):
+                    # Odd at both ends. For short periods, the first one covers three regular ones.
+                    inner = february, moved(february, 2 * count, "month", keep)
+                    early, late = inner[0] - timedelta(days=75), inner[1] + timedelta(days=40)
+                    cases.add(Case(early, late, count, "month", "", keep, *inner))
+    return sorted(cases, key=Case.values)
+
+
+def icma_accruals() -> list[Accrual]:
+    """The rows of the file: each schedule, each odd period, and dates inside that one."""
+    found = []
+    for case in icma_cases():
+        found.append(Accrual(case, case.effective, case.termination))
+        for start, end in odd_periods(case):
+            found.append(Accrual(case, start, end))
+            part = (end - start) // 4
+            found.append(Accrual(case, start + part, end - part))
+    return found
 
 
 def last_days(first: tuple[int, int], last: tuple[int, int]) -> list[date]:
@@ -381,6 +494,10 @@ class Library:
 
     def schedule(self, case: Case) -> list[date]:
         """QuantLib's own dates for a case."""
+        return self.dates_and_anchor(case)[0]
+
+    def dates_and_anchor(self, case: Case) -> tuple[list[date], date]:
+        """QuantLib's own dates for a case, and the day they are counted from."""
         rules = self.module.DateGeneration
         if case.stub:
             rule = rules.Backward if case.stub.endswith("Initial") else rules.Forward
@@ -388,14 +505,39 @@ class Library:
             # A long stub is the short one without its inner boundary.
             if case.stub.startswith("Long") and len(regular) > 1 and not all(regular):
                 del dates[1 if case.stub.endswith("Initial") else -2]
-            return dates
+            return dates, case.termination if rule == rules.Backward else case.effective
         dates, regular = self.generate(case, rules.Forward)
         first, last = case.inner()
         inside = regular[first is not None : len(regular) - (last is not None)]
         if not all(inside):
             # Counted from the start, the regular periods do not fit. QuantLib says so itself.
             dates, _ = self.generate(case, rules.Backward)
-        return dates
+            return dates, last or case.termination
+        return dates, first or case.effective
+
+    def icma(self, accrual: Accrual) -> float:
+        """ACT/ACT ICMA from one date to another, one regular period of the schedule at a time."""
+        ql, case = self.module, accrual.case
+        counter = self.counter(ICMA, accrual.end)
+        first, last = self.day(accrual.start), self.day(accrual.end)
+        _, anchor = self.dates_and_anchor(case)
+
+        def regular(count: int) -> Any:
+            """A regular date, computed by QuantLib as a number of periods from the anchor."""
+            tenor = ql.Period(count * case.multiplier, ql.Months)
+            return ql.NullCalendar().advance(
+                self.day(anchor), tenor, ql.Unadjusted, case.end_of_month
+            )
+
+        months = (accrual.start.year - anchor.year) * 12 + accrual.start.month - anchor.month
+        count, total = months // case.multiplier - 1, 0.0
+        while regular(count) < last:
+            start, end = regular(count), regular(count + 1)
+            count += 1
+            inside = max(first, start), min(last, end)
+            if inside[0] < inside[1]:
+                total += counter.yearFraction(*inside, start, end)
+        return total
 
     def generate(self, case: Case, rule: Any) -> tuple[list[date], list[bool]]:
         """The dates, and for each period whether QuantLib calls it regular."""
@@ -439,7 +581,7 @@ class Library:
             for counter, variants in COUNTERS.items()
             for variant in variants
         }
-        for comparison in COMPARISONS:
+        for comparison in (*COMPARISONS, ICMA):
             actual = self.counter(comparison, LATER).name()
             if actual != comparison.name:
                 report.problem("QuantLib", comparison.column, f"is named {actual}")
@@ -455,7 +597,7 @@ def records_by_id(root: Path) -> dict[str, dict[str, Any]]:
 
 
 class Schedules:
-    """The engine's schedules, from the frequency and stub records."""
+    """The engine's schedules, from the frequency and stub records, and what is counted in them."""
 
     def __init__(self, root: Path, report: Report) -> None:
         load_json(root, CONVENTIONS)
@@ -473,19 +615,37 @@ class Schedules:
                 what = "is not compared" if name in found else "is compared, but has no record"
                 report.problem(CONVENTIONS, f"{kind} {name}", what)
 
+    def periods(self, case: Case) -> tuple[Period, ...]:
+        return schedule(
+            self.units[case.unit],
+            case.effective,
+            case.termination,
+            multiplier=case.multiplier,
+            end_of_month=case.end_of_month,
+            stub=self.stubs[case.stub] if case.stub else None,
+            first_regular_start=case.first_regular_start,
+            last_regular_end=case.last_regular_end,
+        )
+
+    def fraction(self, record: dict[str, Any], accrual: Accrual) -> Fraction | str:
+        """The part of a year between two dates in a schedule, or what the engine says instead."""
+        case = accrual.case
+        try:
+            result = year_fraction(
+                record,
+                accrual.start,
+                accrual.end,
+                schedule=self.periods(case),
+                frequency=periods_per_year(self.units[case.unit], multiplier=case.multiplier),
+            )
+        except (KeyError, ValueError) as error:
+            return f"an error ({error})"
+        return Fraction(result.numerator, result.denominator)
+
     def dates(self, case: Case) -> str:
         """The dates as the file writes them, or what the engine says instead."""
         try:
-            periods = schedule(
-                self.units[case.unit],
-                case.effective,
-                case.termination,
-                multiplier=case.multiplier,
-                end_of_month=case.end_of_month,
-                stub=self.stubs[case.stub] if case.stub else None,
-                first_regular_start=case.first_regular_start,
-                last_regular_end=case.last_regular_end,
-            )
+            periods = self.periods(case)
         except (KeyError, ValueError) as error:
             return f"an error ({error})"
         return joined([periods[0].start, *(period.end for period in periods)])
@@ -504,9 +664,8 @@ def build_schedules(library: Library) -> bytes:
     return text.getvalue().encode("utf-8")
 
 
-def check_schedules(root: Path, report: Report) -> int:
+def check_schedules(root: Path, engine: Schedules, report: Report) -> int:
     """Compare the engine with every schedule, and return how many there are."""
-    engine = Schedules(root, report)
     header, rows = csv_rows(root, QUANTLIB_SCHEDULES)
     cases = schedule_cases()
     if header != [*CASE_COLUMNS, "dates"] or [row[:-1] for row in rows] != [
@@ -524,11 +683,40 @@ def check_schedules(root: Path, report: Report) -> int:
     return len(cases)
 
 
+def build_icma(library: Library) -> bytes:
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow(ICMA_COLUMNS)
+    for accrual in icma_accruals():
+        writer.writerow([*accrual.values(), repr(library.icma(accrual))])
+    return text.getvalue().encode("utf-8")
+
+
+def check_icma(root: Path, engine: Schedules, report: Report) -> int:
+    """Compare the engine with every ACT/ACT ICMA fraction, and return how many there are."""
+    record = records_by_id(root).get(ICMA.record)
+    header, rows = csv_rows(root, QUANTLIB_ICMA)
+    accruals = icma_accruals()
+    if header != ICMA_COLUMNS or [row[:-1] for row in rows] != [a.values() for a in accruals]:
+        report.problem(QUANTLIB_ICMA, "$", "does not have the columns and rows of this tool")
+        return 0
+    if record is None:
+        return 0  # usable_comparisons reports it.
+    for line, (accrual, row) in enumerate(zip(accruals, rows, strict=True), start=2):
+        actual = engine.fraction(record, accrual)
+        if isinstance(actual, str) or differs(row[-1], None, actual):
+            where = f"line {line}"
+            report.problem(
+                QUANTLIB_ICMA, where, f"QuantLib gives {row[-1]} and the engine {actual}"
+            )
+    return len(accruals)
+
+
 def usable_comparisons(
     records: dict[str, dict[str, Any]], report: Report
 ) -> list[tuple[Comparison, dict[str, Any], int | None]]:
     """Each comparison with its record. Every record is compared or named as not compared."""
-    compared = {comparison.record for comparison in COMPARISONS}
+    compared = {comparison.record for comparison in (*COMPARISONS, ICMA)}
     for name in sorted(records.keys() - compared - NOT_COMPARED.keys()):
         report.problem(CONVENTIONS, name, "is neither compared nor named in NOT_COMPARED")
     for name in sorted((compared | NOT_COMPARED.keys()) - records.keys()):
@@ -673,17 +861,21 @@ def check_grid(root: Path, triage: Triage, report: Report) -> int:
 
 def check_evidence(root: Path, report: Report) -> None:
     """A record states the comparison exactly as it was made, or not at all."""
-    pairs = grid_pairs()
-    span = {
-        "from": min(d1 for d1, _ in pairs).isoformat(),
-        "to": max(d2 for _, d2 in pairs).isoformat(),
-        "source": f"QuantLib {VERSION}",
-    }
-    names = {comparison.record: comparison.name for comparison in COMPARISONS}
+
+    def span(pairs: list[tuple[date, date]]) -> dict[str, str]:
+        return {
+            "from": min(d1 for d1, _ in pairs).isoformat(),
+            "to": max(d2 for _, d2 in pairs).isoformat(),
+            "source": f"QuantLib {VERSION}",
+        }
+
+    names = {comparison.record: comparison.name for comparison in (*COMPARISONS, ICMA)}
+    spans = dict.fromkeys(names, span(grid_pairs()))
+    spans[ICMA.record] = span([(accrual.start, accrual.end) for accrual in icma_accruals()])
     for index, (name, record) in enumerate(records_by_id(root).items()):
         at, evidence = f"$.records.day_count[{index}]", record["verification"]
         expected = names.get(name)
-        if evidence.get("coverage", []) != ([] if expected is None else [span]):
+        if evidence.get("coverage", []) != ([] if expected is None else [spans[name]]):
             report.problem(
                 CONVENTIONS, f"{at}.verification.coverage", "is not the range of the grid"
             )
@@ -732,9 +924,7 @@ RANDOM_MULTIPLIERS = {
 }
 
 
-def random_case(source: random.Random) -> Case:
-    unit = source.choice(("day", "week", "month", "month", "month", "month", "year"))
-    count = source.choice(RANDOM_MULTIPLIERS[unit])
+def random_case(source: random.Random, unit: str, count: int) -> Case:
     span = (SCHEDULES_TO - SCHEDULES_FROM).days
 
     def some_day(earliest: date, longest: int) -> date:
@@ -777,16 +967,53 @@ def random_cases(count: int, seed: int) -> Iterator[Case]:
     """Every kind of schedule. Half of the days are near a month end."""
     source = random.Random(seed)
     while count:
-        case = random_case(source)
+        unit = source.choice(("day", "week", "month", "month", "month", "month", "year"))
+        case = random_case(source, unit, source.choice(RANDOM_MULTIPLIERS[unit]))
         if SCHEDULES_FROM <= case.effective and case.termination <= SCHEDULES_TO:
             count -= 1
             yield case
 
 
-def compare_live_schedules(
-    library: Library, root: Path, count: int, seed: int, report: Report
+def random_accruals(count: int, seed: int) -> Iterator[Accrual]:
+    """Whole schedules, odd periods and any two dates. Half of the days are near a month end."""
+    source = random.Random(seed)
+
+    def some_day(case: Case) -> date:
+        day = case.effective + timedelta(days=source.randint(0, case.length()))
+        if source.random() < 0.5:
+            day = clamped(day.year, day.month, 31) - timedelta(days=source.randint(0, 3))
+        return min(max(day, case.effective), case.termination)
+
+    while count:
+        case = random_case(source, "month", source.choice(ICMA_MONTHS))
+        if case.effective < SCHEDULES_FROM or case.termination > SCHEDULES_TO:
+            continue
+        count -= 1
+        kind = source.choice(("whole", "odd", "any", "any"))
+        if kind == "whole":
+            yield Accrual(case, case.effective, case.termination)
+        elif kind == "odd" and odd_periods(case):
+            yield Accrual(case, *source.choice(odd_periods(case)))
+        else:
+            yield Accrual(case, *sorted((some_day(case), some_day(case))))
+
+
+def compare_live_icma(
+    library: Library, root: Path, engine: Schedules, count: int, seed: int, report: Report
 ) -> None:
-    engine = Schedules(root, report)
+    record = records_by_id(root).get(ICMA.record)
+    if record is None:
+        return  # usable_comparisons reports it.
+    for accrual in random_accruals(count, seed):
+        expected, actual = repr(library.icma(accrual)), engine.fraction(record, accrual)
+        if isinstance(actual, str) or differs(expected, None, actual):
+            shown = ",".join(accrual.values())
+            report.problem("QuantLib", shown, f"gives {expected} and the engine {actual}")
+
+
+def compare_live_schedules(
+    library: Library, engine: Schedules, count: int, seed: int, report: Report
+) -> None:
     for case in random_cases(count, seed):
         expected, actual = joined(library.schedule(case)), engine.dates(case)
         if expected != actual:
@@ -794,20 +1021,26 @@ def compare_live_schedules(
             report.problem("QuantLib", shown, f"gives {expected} and the engine {actual}")
 
 
-def check_live(root: Path, pairs: int, schedules: int, seed: int, report: Report) -> str:
+def check_live(root: Path, pairs: int, schedules: int, icma: int, seed: int, report: Report) -> str:
     library = Library()
     rebuilt = {UNIVERSE: library.universe(report)}
     if report.problems:
         return ""
     rebuilt[QUANTLIB_GRID] = build_grid(library, root, report)
     rebuilt[QUANTLIB_SCHEDULES] = build_schedules(library)
+    rebuilt[QUANTLIB_ICMA] = build_icma(library)
     for name, content in rebuilt.items():
         if read_bytes(root / name, name) != content:
             report.problem(name, "$", f"is not what QuantLib {VERSION} gives")
         else:
             print(f"{name}: the same bytes from QuantLib {VERSION}")
-    print(f"random pairs: {pairs}, random schedules: {schedules}, seed {seed}")
-    compare_live_schedules(library, root, schedules, seed, report)
+    print(
+        f"random pairs: {pairs}, random schedules: {schedules}, "
+        f"random ACT/ACT ICMA periods: {icma}, seed {seed}"
+    )
+    engine = Schedules(root, report)
+    compare_live_schedules(library, engine, schedules, seed, report)
+    compare_live_icma(library, root, engine, icma, seed, report)
     triage = Triage(root, report)
     usable = usable_comparisons(records_by_id(root), report)
     covered = compared = 0
@@ -833,7 +1066,7 @@ def check_live(root: Path, pairs: int, schedules: int, seed: int, report: Report
             )
     return (
         f"{compared} comparisons on random pairs, {covered} differences with a verdict, "
-        f"{schedules} random schedules"
+        f"{schedules} random schedules, {icma} random ACT/ACT ICMA periods"
     )
 
 
@@ -843,6 +1076,7 @@ def write(root: Path, day: str, report: Report) -> str:
     if not report.problems:
         contents[QUANTLIB_GRID] = build_grid(library, root, report)
         contents[QUANTLIB_SCHEDULES] = build_schedules(library)
+        contents[QUANTLIB_ICMA] = build_icma(library)
     if report.problems:
         return ""
     for name, content in contents.items():
@@ -868,9 +1102,12 @@ def check(root: Path, report: Report) -> str:
     if values:
         triage.report_unused(report)
     check_evidence(root, report)
-    schedules = check_schedules(root, report)
+    engine = Schedules(root, report)
+    schedules = check_schedules(root, engine, report)
+    icma = check_icma(root, engine, report)
     return (
-        f"{values} day counts and {schedules} schedules from QuantLib {VERSION}, "
+        f"{values} day counts, {schedules} schedules and {icma} ACT/ACT ICMA fractions "
+        f"from QuantLib {VERSION}, "
         f"{len(triage.used)} verdicts used"
     )
 
@@ -890,12 +1127,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--date", type=date_argument, help="day of the extraction, with --write")
     parser.add_argument("--pairs", type=positive, help="random pairs, with --check-live")
     parser.add_argument("--schedules", type=positive, help="random schedules, with --check-live")
+    parser.add_argument("--icma", type=positive, help="random periods, with --check-live")
     parser.add_argument("--seed", type=int, help="random by default, with --check-live")
     args = parser.parse_args(argv)
     if args.write != (args.date is not None):
         parser.error("--write and --date go together")
-    if not args.check_live and (args.pairs, args.schedules, args.seed) != (None, None, None):
-        parser.error("--pairs, --schedules and --seed go with --check-live only")
+    live_only = (args.pairs, args.schedules, args.icma, args.seed)
+    if not args.check_live and any(value is not None for value in live_only):
+        parser.error("--pairs, --schedules, --icma and --seed go with --check-live only")
 
     report = Report("quantlib_oracle")
     done = ""
@@ -907,7 +1146,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             seed = random.SystemRandom().randrange(2**32) if args.seed is None else args.seed
             pairs, schedules = args.pairs or 100_000, args.schedules or 20_000
-            done = check_live(args.root, pairs, schedules, seed, report)
+            icma = args.icma or 20_000
+            done = check_live(args.root, pairs, schedules, icma, seed, report)
     except CannotRun as error:
         report.failed(error)
     return report.finish(done)

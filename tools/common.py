@@ -34,9 +34,11 @@ Version = tuple[int, int, int]
 # reference values of the engine.
 QUANTLIB_GRID = "tests/fixtures/engine/quantlib_grid.csv"
 QUANTLIB_SCHEDULES = "tests/fixtures/engine/quantlib_schedules.csv"
+QUANTLIB_ICMA = "tests/fixtures/engine/quantlib_icma.csv"
 VENDORED_ELSEWHERE = {
     QUANTLIB_GRID: "tools/quantlib/quantlib_grid.meta.json",
     QUANTLIB_SCHEDULES: "tools/quantlib/quantlib_schedules.meta.json",
+    QUANTLIB_ICMA: "tools/quantlib/quantlib_icma.meta.json",
 }
 
 LAYER_FILES = ("conventions.json", "markets.json", "fixings.json")

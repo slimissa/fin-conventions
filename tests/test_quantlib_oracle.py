@@ -15,23 +15,36 @@ from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
-from common import QUANTLIB_GRID, QUANTLIB_SCHEDULES, meta_name, sha256, tracked_files
+from common import (
+    QUANTLIB_GRID,
+    QUANTLIB_ICMA,
+    QUANTLIB_SCHEDULES,
+    meta_name,
+    sha256,
+    tracked_files,
+)
 from quantlib_oracle import (
     COMPARISONS,
     CONVENTIONS,
     COUNTERS,
     FILES,
+    ICMA,
+    ICMA_MONTHS,
     LATER,
     NOT_COMPARED,
-    STUBS,
     REVIEW_BY,
+    STUBS,
     TRIAGE,
     UNIVERSE,
     VERSION,
     engine_fraction,
     grid_pairs,
+    icma_accruals,
+    icma_cases,
     main,
     moved,
+    odd_periods,
+    random_accruals,
     random_cases,
     random_pairs,
     schedule_cases,
@@ -63,7 +76,7 @@ GRID = committed_grid()
 
 def names_of_variants() -> dict[tuple[str, tuple[Any, ...]], str]:
     """A name for every variant. Those that are compared have their real one."""
-    names = {(c.counter, c.arguments): c.name for c in COMPARISONS}
+    names = {(c.counter, c.arguments): c.name for c in (*COMPARISONS, ICMA)}
     others = sorted(set(read(ROOT / UNIVERSE)["codes"]) - set(names.values()))
     rest = [(name, a) for name, variants in COUNTERS.items() for a in variants]
     rest = [variant for variant in rest if variant not in names]
@@ -99,7 +112,13 @@ class Counter:
         known, engine, record = self.value(d1, d2)
         return int(engine * record["denominator"].get("days", 1)) if known is None else int(known)
 
-    def yearFraction(self, d1: date, d2: date) -> float:
+    def yearFraction(
+        self, d1: date, d2: date, start: date | None = None, end: date | None = None
+    ) -> float:
+        if start is not None and end is not None:
+            assert self.name() == ICMA.name and start <= d1 < d2 <= end
+            months = (end.year - start.year) * 12 + end.month - start.month
+            return months / 12 * (d2 - d1).days / (end - start).days
         known, engine, record = self.value(d1, d2)
         if known is None:
             return float(engine)
@@ -122,6 +141,15 @@ class Day:
         return self.value.day
 
 
+class NoCalendar:
+    """The calendar without holidays."""
+
+    def advance(self, day: date, tenor: tuple[int, str], convention: str, keep: bool) -> date:
+        count, unit = tenor
+        assert (unit, convention) == ("month", "as is")
+        return moved(day, count, unit, keep)
+
+
 class Schedule:
     """A schedule with short stubs, made one date after the other from its anchor."""
 
@@ -130,7 +158,7 @@ class Schedule:
         effective: date,
         termination: date,
         tenor: tuple[int, str],
-        calendar: str,
+        calendar: NoCalendar,
         convention: str,
         last_convention: str,
         rule: str,
@@ -138,7 +166,8 @@ class Schedule:
         first: date | None,
         last: date | None,
     ) -> None:
-        assert (calendar, convention, last_convention) == ("no calendar", "as is", "as is")
+        assert isinstance(calendar, NoCalendar)
+        assert (convention, last_convention) == ("as is", "as is")
         count, unit = tenor
         start, end = first or effective, last or termination
         anchor, limit, sign = (start, end, 1) if rule == "forward" else (end, start, -1)
@@ -170,7 +199,7 @@ def install(monkeypatch: pytest.MonkeyPatch, version: str = VERSION) -> Any:
     module.Schedule = Schedule
     module.Period = lambda count, unit: (count, unit)
     module.Days, module.Weeks, module.Months, module.Years = "day", "week", "month", "year"
-    module.NullCalendar = lambda: "no calendar"
+    module.NullCalendar = NoCalendar
     module.Unadjusted = "as is"
     module.DateGeneration = SimpleNamespace(Forward="forward", Backward="backward")
     for name, variants in COUNTERS.items():
@@ -221,8 +250,9 @@ def test_repository_passes(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--check"]) == 0
     values = len(grid_pairs()) * len(COMPARISONS)
     assert capsys.readouterr().out == (
-        f"quantlib_oracle: OK ({values} day counts and {len(schedule_cases())} schedules from "
-        f"QuantLib {VERSION}, 1 verdicts used)\n"
+        f"quantlib_oracle: OK ({values} day counts, {len(schedule_cases())} schedules and "
+        f"{len(icma_accruals())} ACT/ACT ICMA fractions from QuantLib {VERSION}, "
+        "1 verdicts used)\n"
     )
 
 
@@ -419,7 +449,7 @@ def test_record_that_nobody_compares(tree: Path, capsys: pytest.CaptureFixture[s
     assert errors(capsys) == [f"{CONVENTIONS}: NEW: is neither compared nor named in NOT_COMPARED"]
 
 
-@pytest.mark.parametrize("name", ["ACT/360", *NOT_COMPARED])
+@pytest.mark.parametrize("name", ["ACT/360", ICMA.record, *NOT_COMPARED])
 def test_name_without_a_record(tree: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
     def change(data: Any) -> None:
         data["records"]["day_count"].remove(record(data, name))
@@ -433,6 +463,11 @@ def test_name_without_a_record(tree: Path, capsys: pytest.CaptureFixture[str], n
 @pytest.mark.parametrize(
     ("name", "change", "message"),
     [
+        (
+            ICMA.record,
+            lambda r: r["verification"]["coverage"][0].update({"from": "1903-01-30"}),
+            "$.records.day_count[12].verification.coverage: is not the range of the grid",
+        ),
         (
             "ACT/360",
             lambda r: r["verification"]["coverage"][0].update({"from": "1901-01-01"}),
@@ -488,7 +523,7 @@ def test_unexpected_structure_cannot_run(tree: Path, name: str) -> None:
     assert run(tree) == 2
 
 
-LIVE = ("--check-live", "--pairs", "300", "--schedules", "200", "--seed", "5")
+LIVE = ("--check-live", "--pairs", "300", "--schedules", "200", "--icma", "250", "--seed", "5")
 WRITE = ("--write", "--date", VENDORED_AT)
 
 
@@ -516,11 +551,12 @@ def test_live(
     install(monkeypatch)
     assert run(tree, *LIVE) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[:4] == [
+    assert lines[:5] == [
         f"{UNIVERSE}: the same bytes from QuantLib {VERSION}",
         f"{QUANTLIB_GRID}: the same bytes from QuantLib {VERSION}",
         f"{QUANTLIB_SCHEDULES}: the same bytes from QuantLib {VERSION}",
-        "random pairs: 300, random schedules: 200, seed 5",
+        f"{QUANTLIB_ICMA}: the same bytes from QuantLib {VERSION}",
+        "random pairs: 300, random schedules: 200, random ACT/ACT ICMA periods: 250, seed 5",
     ]
 
 
@@ -530,8 +566,9 @@ def test_live_draws_and_prints_a_seed(
     install(monkeypatch)
     seeds = set()
     for _ in range(3):
-        assert run(tree, "--check-live", "--pairs", "1", "--schedules", "1") == 0
-        seeds.add(capsys.readouterr().out.splitlines()[3])
+        few = ("--pairs", "1", "--schedules", "1", "--icma", "1")
+        assert run(tree, "--check-live", *few) == 0
+        seeds.add(capsys.readouterr().out.splitlines()[4])
     assert len(seeds) == 3
 
 
@@ -626,6 +663,8 @@ def test_random_pairs() -> None:
         ["--check", "--date", "2026-01-01"],
         ["--check", "--seed", "1"],
         ["--check", "--schedules", "1"],
+        ["--check", "--icma", "1"],
+        ["--check-live", "--icma", "0"],
         ["--check-live", "--schedules", "0"],
         ["--check-live", "--pairs", "0"],
         ["--check-live", "--pairs", "many"],
@@ -678,6 +717,7 @@ def test_no_input_of_a_schedule_comes_from_the_engine() -> None:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     ]
     assert (calls.count("schedule"), calls.count("shift")) == (1, 0)
+    assert calls.count("periods_per_year") == 1
 
 
 @pytest.mark.parametrize(
@@ -789,3 +829,122 @@ def test_random_schedules() -> None:
     assert sum(case.end_of_month for case in cases) > 100
     near = sum(moved(case.effective, 4, "day", False).day <= 4 for case in cases)
     assert near > 1000
+
+
+# --- ACT/ACT ICMA
+
+
+def test_the_icma_rows_cover_what_they_should() -> None:
+    cases, accruals = icma_cases(), icma_accruals()
+    assert cases == sorted(set(cases), key=lambda case: case.values())
+    assert 1400 < len(accruals) < 1800
+    assert (ROOT / QUANTLIB_ICMA).stat().st_size < 400_000
+    assert {case.unit for case in cases} == {"month"}
+    for count in ICMA_MONTHS:
+        found = {(case.stub, case.end_of_month) for case in cases if case.multiplier == count}
+        assert found == {(stub, keep) for stub in ("", *STUBS) for keep in (False, True)}
+    for stub in STUBS:
+        anchors = {
+            (case.termination if stub.endswith("Initial") else case.effective).day
+            for case in cases
+            if case.stub == stub
+        }
+        assert anchors == {28, 29, 30, 31}, stub
+    both = [case for case in cases if all(case.inner())]
+    for year in (1904, 2000, 2024, 2100):
+        assert any((case.first_regular_start or LATER).year == year for case in both)
+    kinds = {(len(odd_periods(case)), bool(case.stub)) for case in cases}
+    assert kinds == {(0, False), (1, True), (2, False)}
+    # An odd period of 75 days, over three regular ones of a month.
+    assert any(case.multiplier == 1 and case.length() > 150 for case in both)
+
+
+def test_the_icma_rows_hold_the_case_that_depends_on_the_anchor() -> None:
+    """An odd period that ends on 28 February, in a schedule counted back from 31 October."""
+    [row] = [
+        accrual
+        for accrual in icma_accruals()
+        if (accrual.start, accrual.end) == (date(2100, 1, 12), date(2100, 2, 28))
+        and accrual.case.termination.day == 31
+        and accrual.case.multiplier == 4
+        and not accrual.case.end_of_month
+    ]
+    assert row.case.stub == "ShortInitial"
+
+
+def test_changed_icma_fraction(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    lines = (ROOT / QUANTLIB_ICMA).read_text(encoding="utf-8").splitlines()
+    start, _, value = lines[4].rpartition(",")
+    edit_grid(tree, lambda found: found.__setitem__(4, f"{start},0.25"), QUANTLIB_ICMA)
+    assert run(tree) == 1
+    [line] = errors(capsys)
+    assert line.startswith(f"{QUANTLIB_ICMA}: line 5: QuantLib gives 0.25 and the engine ")
+    assert float(value) != 0.25
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda lines: lines.pop(),
+        lambda lines: lines.clear(),
+        lambda lines: lines.__setitem__(3, lines[3].rpartition(",")[0]),
+        lambda lines: lines.__setitem__(0, lines[0].replace("months", "month") + ",more"),
+    ],
+)
+def test_icma_rows_of_another_shape(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
+) -> None:
+    edit_grid(tree, change, QUANTLIB_ICMA)
+    assert run(tree) == 1
+    assert errors(capsys) == [
+        f"{QUANTLIB_ICMA}: $: does not have the columns and rows of this tool"
+    ]
+
+
+def test_an_icma_record_that_the_engine_refuses(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def change(data: Any) -> None:
+        record(data, ICMA.record)["numerator"]["kind"] = "unit"
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    lines = errors(capsys)
+    assert len(lines) == len(icma_accruals())
+    assert "and the engine an error (period_length_times_frequency with unit)" in lines[0]
+
+
+def test_live_notices_a_different_icma_fraction(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = install(monkeypatch)
+    original = Counter.yearFraction
+    known = {(accrual.start, accrual.end) for accrual in icma_accruals()}
+    [strange] = [
+        accrual
+        for accrual in random_accruals(250, 5)
+        if accrual.start < accrual.end and (accrual.start, accrual.end) not in known
+    ][:1]
+
+    def wrong(self: Counter, d1: date, d2: date, *regular: date) -> float:
+        return original(self, d1, d2, *regular) + bool(regular and d1 == strange.start)
+
+    monkeypatch.setattr(module.ActualActual, "yearFraction", wrong, raising=False)
+    assert run(tree, *LIVE) == 1
+    [line] = errors(capsys)
+    assert line.startswith(f"QuantLib: {','.join(strange.values())}: gives ")
+    assert " and the engine " in line
+
+
+def test_random_accruals() -> None:
+    accruals = list(random_accruals(2000, 1))
+    assert accruals == list(random_accruals(2000, 1)) != list(random_accruals(2000, 2))
+    cases = [accrual.case for accrual in accruals]
+    assert {case.multiplier for case in cases} == {*ICMA_MONTHS}
+    assert {case.stub for case in cases} == {"", *STUBS}
+    assert {case.unit for case in cases} == {"month"}
+    assert any(all(case.inner()) for case in cases)
+    for accrual in accruals:
+        assert accrual.case.effective <= accrual.start <= accrual.end <= accrual.case.termination
+    near = sum(moved(accrual.start, 4, "day", False).day <= 4 for accrual in accruals)
+    assert near > 800

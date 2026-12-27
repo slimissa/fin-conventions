@@ -636,7 +636,9 @@
         "id": "ACT/ACT.ICMA",
         "family": "ACT/ACT",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "Actual/Actual (ISMA)"
+          ],
           "fpml": [
             "ACT/ACT.ICMA",
             "ACT/ACT.ISMA"
@@ -674,10 +676,18 @@
           "class": "source_verified",
           "basis": [
             "defining_document",
-            "published_example"
+            "published_example",
+            "quantlib_oracle"
           ],
-          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9",
-          "last_checked": "2026-12-27"
+          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9; QuantLib 1.44.1, Actual/Actual (ISMA)",
+          "last_checked": "2026-12-27",
+          "coverage": [
+            {
+              "from": "1902-10-28",
+              "to": "2102-04-09",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "Covers the FpML codes ACT/ACT.ICMA and ACT/ACT.ISMA. Both follow Rule 251, one under the 2021 ISDA Definitions and the other under those of 2000, and the formula is the same. The guidance, row A015, ties ACT/ACT.ISMA to coupons that fall at the end of the month; the schedule expresses that, and the formula does not. The regular periods are counted from the anchor of the schedule, also behind an odd period. See docs/source-notes.md."
       },

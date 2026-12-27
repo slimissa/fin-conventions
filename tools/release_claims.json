@@ -449,6 +449,14 @@
       "contains": "first_regular_start,last_regular_end,dates"
     },
     {
+      "file": "tests/fixtures/engine/quantlib_icma.csv",
+      "contains": "last_regular_end,from,to,fraction"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "QuantLib 1.44.1, Actual/Actual (ISMA)"
+    },
+    {
       "file": ".github/workflows/validate.yml",
       "contains": "pip-audit==2.10.1"
     },
