@@ -125,3 +125,22 @@ The CDE guidance, pages 49-50, has two values that no record holds, because neit
 
 - `ADHO` is for irregular payments. No rule can produce their dates.
 - `DAIL` with a multiplier of 0 is for payments within one day. The guidance is about reporting, and a schedule of dates has nothing shorter than a day.
+
+## Schedules
+
+**Every date is counted from one anchor, never from the date before it.** One month after 31 August is 30 September. Two months after it is 31 October when counted from 31 August, and 30 October when counted on from 30 September. A schedule made step by step loses the end of the month and never gets it back.
+
+SIX states this rule in public, for accrued interest on bonds: *Guide to the Calculation of Accrued Interest on SWXess*, version 5.0.1 of 21 January 2025, section 3.1, page 6 ([PDF](https://www.six-group.com/dam/download/the-swiss-stock-exchange/trading/trading-provisions/clearing-and-settlement/guide-to-calculation-of-accrued-interest-on-swxess.pdf), read on 2026-12-26). It counts multiples of months from an anchor date, warns against counting from the previous date, and takes the last day of a month that is too short.
+
+**The user of the engine always says whether dates stay at the end of the month.** The dates alone do not tell. A schedule that starts on 30 November 2023 with periods of 3 months can continue in two ways:
+
+| Dates stay at the end of the month | Second date | Third date |
+| --- | --- | --- |
+| Yes | 29 February 2024 | 31 May 2024 |
+| No | 29 February 2024 | 30 May 2024 |
+
+The two agree on the second date, so nobody would notice a wrong guess before the third. `end_of_month` therefore has no default.
+
+**A schedule shorter than one regular period is one short period, whatever the stub.** The FpML 5.14 schema, type `StubPeriodTypeEnum`, describes a short stub as the irregular period that is left, and a long one as that period combined with the regular one next to it. It does not say what a long stub is when there is no regular period to combine with. The registry then keeps what is left as it is. QuantLib gives the same dates.
+
+FpML does not say what to do when a schedule does not divide evenly and no stub is given either. The engine refuses it, because any answer would be a guess.

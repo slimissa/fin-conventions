@@ -220,7 +220,7 @@ def test_unexpected_structure_cannot_run(tree: Path) -> None:
 
 def test_repository_gates() -> None:
     gates = read(ROOT / GATES)
-    assert gates["current_phase"] == "F1"
+    assert gates["current_phase"] == "F2"
     assert {gate["concept"]: gate["blocking_from"] for gate in gates["concepts"]} == {
         "day_count": "F5",
         "business_day": "F3",

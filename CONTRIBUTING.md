@@ -42,7 +42,7 @@ A value that cannot be traced is recorded as `unconfirmed` with a date to look a
 
 ## Compare with QuantLib
 
-The gate compares the engine with a committed grid, so it does not need QuantLib. To run QuantLib itself, use a second environment:
+The gate compares the engine with committed files, so it does not need QuantLib. To run QuantLib itself, use a second environment:
 
 ```bash
 python3 -m venv .venv-quantlib
@@ -50,12 +50,14 @@ python3 -m venv .venv-quantlib
 .venv-quantlib/bin/python tools/quantlib_oracle.py --check-live
 ```
 
-It builds the grid again, compares it byte for byte, then tries random pairs of dates. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
+It builds the committed files again, compares them byte for byte, then tries random pairs of dates and random schedules. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
 
 **When the engine and QuantLib differ, change neither one to make the check pass.** Look for the answer in the document that the record cites.
 
 - **The engine is wrong:** fix the engine or the record, and add a reference value that shows it.
 - **The document agrees with the engine, or leaves the case open:** add an entry to `docs/divergence_triage.json`, and explain it in [source notes](docs/source-notes.md). An entry that covers no difference fails the check.
+
+These entries are for day counts only. The schedules have no known difference, so a new one is a mistake to find.
 
 | Verdict | Meaning |
 | --- | --- |

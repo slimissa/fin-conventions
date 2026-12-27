@@ -330,5 +330,103 @@
       "file": "tools/gen_registry_release.py",
       "contains": "\"docs/divergence_triage.json\""
     }
+  ],
+  "0.3.0": [
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"D\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"W\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"M\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"Y\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"T\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ShortInitial\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"LongInitial\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ShortFinal\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"LongFinal\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "fpml-main-5-14.xsd"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## Frequencies"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## Schedules"
+    },
+    {
+      "file": "fin_conventions/schedule.py",
+      "contains": "def schedule("
+    },
+    {
+      "file": "fin_conventions/schedule.py",
+      "contains": "def shift("
+    },
+    {
+      "file": "fin_conventions/schedule.py",
+      "contains": "def load_frequencies("
+    },
+    {
+      "file": "fin_conventions/schedule.py",
+      "contains": "def load_stubs("
+    },
+    {
+      "file": "tests/fixtures/engine/schedule.json",
+      "contains": "\"dates_between\""
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_schedules.csv",
+      "contains": "first_regular_start,last_regular_end,dates"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "pip-audit==2.10.1"
+    },
+    {
+      "file": ".github/workflows/scheduled-checks.yml",
+      "contains": "pip-audit==2.10.1"
+    },
+    {
+      "file": "docs/v0.1.0-verification.md.sha256",
+      "contains": "docs/v0.1.0-verification.md"
+    },
+    {
+      "file": "docs/v0.2.0-verification.md.sha256",
+      "contains": "docs/v0.2.0-verification.md"
+    },
+    {
+      "file": "tools/iso3166_snapshot.meta.json",
+      "contains": "\"1.15.8\""
+    },
+    {
+      "file": "tools/iso10383_snapshot.meta.json",
+      "contains": "\"1.2.0\""
+    }
   ]
 }
