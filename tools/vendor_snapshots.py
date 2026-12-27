@@ -78,6 +78,7 @@ def iso4217_codes(data: Any) -> list[Any]:
     groups = {
         "active": data["currencies"]["active"],
         "withdrawn": data["currencies"]["withdrawn"],
+        "historical_non_iso": data["historical_non_iso"],
         "non_iso": [entry for group in data["non_iso"].values() for entry in group],
     }
     return [
@@ -109,16 +110,16 @@ SIBLINGS = (
     Sibling(
         "iso4217",
         "iso4217",
-        "1.9.7",
-        "4a13606ec055a88a48a11acf39628bb3794017dd",
+        "2.0.0",
+        "3b2135bc51ba6516013f408a0a02bf4746c48430",
         "iso4217.json",
         iso4217_codes,
     ),
     Sibling(
         "iso3166",
         "iso3166",
-        "1.15.8",
-        "aafc65f3c92a0b3a5e12a30bf2545a25428b9ea4",
+        "1.15.9",
+        "6ba1c5ec1e8e36d7b0d0556841269f608ca40571",
         "iso3166.json",
         iso3166_codes,
     ),

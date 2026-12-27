@@ -27,6 +27,7 @@ def upstream() -> dict[str, Any]:
                 "active": [{"code": "AAA", "classification": "fund"}, {"code": "BBB"}],
                 "withdrawn": [],
             },
+            "historical_non_iso": [],
             "non_iso": {},
         },
         "iso3166": {

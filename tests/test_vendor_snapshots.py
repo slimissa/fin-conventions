@@ -27,6 +27,7 @@ def upstream() -> dict[str, Any]:
                 "active": [{"code": "BBB", "classification": "fund", "conversion_rate": 1.5}],
                 "withdrawn": [{"code": "AAA"}],
             },
+            "historical_non_iso": [{"code": "DDD"}],
             "non_iso": {"invented": [{"code": "CCC"}]},
         },
         "iso3166": {
@@ -84,6 +85,7 @@ def test_snapshot_content_is_sorted_by_code(tmp_path: Path) -> None:
             {"code": "AAA", "status": "withdrawn", "classification": None},
             {"code": "BBB", "status": "active", "classification": "fund"},
             {"code": "CCC", "status": "non_iso", "classification": None},
+            {"code": "DDD", "status": "historical_non_iso", "classification": None},
         ],
         "iso3166": [
             {"alpha_2": "AA", "status": "officially-assigned"},
