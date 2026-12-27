@@ -14,7 +14,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 ### Changed
 
 - The ISO 4217 list comes from iso4217 v2.0.0. It counts fourteen more codes as active, such as `XAU`, `XDR` and `XTS`, so the coverage universe of currency conventions grows from 164 to 178.
-- The ISO 3166 and ISO 10383 lists come from iso3166 v1.15.9 and iso10383 v1.2.0. Their codes are the same.
+- The ISO 3166 and ISO 10383 lists come from iso3166 v1.15.10 and iso10383 v1.2.0. Their codes are the same.
 - The packages this repository uses for its checks are looked up in a database of known vulnerabilities on each push and every day.
 - Each verification report in `docs/` has its SHA-256 beside it.
 

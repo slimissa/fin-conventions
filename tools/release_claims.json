@@ -422,7 +422,7 @@
     },
     {
       "file": "tools/iso3166_snapshot.meta.json",
-      "contains": "\"1.15.9\""
+      "contains": "\"1.15.10\""
     },
     {
       "file": "tools/iso4217_snapshot.meta.json",

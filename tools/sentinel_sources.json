@@ -39,8 +39,8 @@
     {
       "id": "iso3166",
       "publisher": "QuantOS",
-      "url": "https://raw.githubusercontent.com/slimissa/iso3166/refs/tags/v1.15.9/iso3166.json",
-      "version": "1.15.9",
+      "url": "https://raw.githubusercontent.com/slimissa/iso3166/refs/tags/v1.15.10/iso3166.json",
+      "version": "1.15.10",
       "used_for": "Country codes. Vendored for later phases; no rule reads them yet.",
       "licence": "Apache-2.0",
       "access": "public"
