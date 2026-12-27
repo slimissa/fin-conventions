@@ -4,6 +4,8 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
 ### Added
 
 - Frequencies in `conventions.json`: `D`, `W`, `M`, `Y` and `T`, one record for each unit of time. "Every 3 months" is `M` with a multiplier of 3, which the user of the data gives.
