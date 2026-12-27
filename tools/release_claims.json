@@ -381,6 +381,26 @@
       "contains": "## Schedules"
     },
     {
+      "file": "docs/source-notes.md",
+      "contains": "## ACT/ACT ICMA"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "### Which anchor"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "**The ICMA rule has no record.**"
+    },
+    {
+      "file": "README.md",
+      "contains": "- `BUS/252` is data only."
+    },
+    {
+      "file": "docs/source-notes.md",
+      "absent": "will get a record of its own"
+    },
+    {
       "file": "fin_conventions/schedule.py",
       "contains": "def schedule("
     },

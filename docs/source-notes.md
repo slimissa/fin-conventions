@@ -16,7 +16,7 @@ The sources cite different paragraphs of section 4.6.1 for the same convention.
 | CDE guidance, row A018, page 182 | (x) |
 | [ISDA's response to the consultation on the guidance](https://www.isda.org/a/HAxgE/ISDA-Response-to-ROC-CDEv3-Consultation-103122.pdf), 31 October 2022, read on 2026-12-24 | (x) |
 
-Two sources agree, and one of them is ISDA itself. **The registry will cite (x).** The record comes with phase F2, because the convention counts business days and needs a calendar.
+Two sources agree, and one of them is ISDA itself. **The record `BUS/252` cites (x).** It holds the formula, and the contract says which calendar to count with. The engine cannot count business days yet, so it refuses this record. It will compute it in phase F5.
 
 ## ACT/365L
 
@@ -31,7 +31,9 @@ The numerator is not in doubt: the actual number of days. The sources differ on 
 - **End of the period or payment date.** The first two rules differ when a period ends on 31 December and its coupon is paid in January, and one of the two years is a leap year.
 - **The ICMA rule.** This project has not found it in a text that ICMA publishes. The difference shows on annual coupons that fall in January or February. From 1 February 2023 to 1 February 2024, the year has 366 days under the ISDA rule and 365 under the reported ICMA rule. From 1 February 2024 to 1 February 2025, it is the other way round.
 
-**The record `ACT/365L` holds the ISDA rule**, because its `id` is the FpML code, which FpML defines by the ISDA text. It needs `period_end`: interest that accrues inside a period ends before the period does, and the end of the accrual could fall in another year. The ICMA rule will get a record of its own in phase F2.
+**The record `ACT/365L` holds the ISDA rule**, because its `id` is the FpML code, which FpML defines by the ISDA text. It needs `period_end`: interest that accrues inside a period ends before the period does, and the end of the accrual could fall in another year.
+
+**The ICMA rule has no record.** This page once promised one for phase F2, and that promise is withdrawn. No text that ICMA publishes was found that states the rule, and secondary sources are not enough for a record (D9 in [ADR 0001](decisions/0001-registry-charter.md)). The schema keeps the denominator `leap_day_dependent` for it, and no record may use that one.
 
 ## NL/365
 
@@ -111,11 +113,59 @@ Strata also steps back differently on purpose. It rejects ISDA's rule for 28 Feb
 
 This boundary is the opposite of the one in `NL/365`, where a 29 February on the last day is left out and one on the first day is not. The two conventions come from different texts.
 
+## ACT/ACT ICMA
+
+The days are divided by the length of the regular coupon period they fall in, and by the number of such periods in a year. The question is what an odd period, at the start or the end of a bond, is divided by. Four public texts answer it:
+
+| Text | What it states |
+| --- | --- |
+| [ICMA Primary Market Handbook, Appendix A5](https://www.icmagroup.org/assets/documents/ICMA-PMH-Appendix-A5-March-2022.pdf), March 2022, sections 1.2 and 1.3, pages A5-2 and A5-3, read on 2026-12-27 | Days are measured in periods that run between the days and months on which interest is normally paid. An accrual longer than one such period is split between the two it touches. A note says that the wording can be extended to longer accruals |
+| CDE guidance, row A006, page 170 | An odd first or last coupon period is extended or split into periods of the regular length, and the results are added up. There is no limit to their number. The FIX column adds that regular coupons fall on the same day of the month where possible |
+| ISDA memo, section 4, pages 4 to 9 | A short period is measured in one regular period that ends, or starts, with it. A long one is split, counting back from its last day at the start of the transaction, and forward from its first day at the end |
+| SIX, [guide to accrued interest](https://www.six-group.com/dam/download/the-swiss-stock-exchange/trading/trading-provisions/clearing-and-settlement/guide-to-calculation-of-accrued-interest-on-swxess.pdf), version 5.0.1, sections 2.4, 3.1 and 3.2, pages 5 to 9, read on 2026-12-27 | The same split, with the dates counted in multiples of months from an anchor. The anchor is the next coupon date for an odd first period, and the date from which interest accrues for an odd last one |
+
+### Which anchor
+
+The regular periods behind an odd one are not in the schedule, so they have to be counted from somewhere. The texts do not agree on where.
+
+| Counted from | Who |
+| --- | --- |
+| The anchor of the schedule, like every other coupon date | This registry. ICMA's text and the CDE guidance name no anchor, and this is the reading that fits them |
+| The inner end of the odd period, where it meets the regular ones | SIX, page 6. The ISDA memo for long periods, pages 5 and 8. QuantLib 1.44.1, when its day counter is given a whole schedule that has a regular period |
+
+Take a bond from 3 January 2019 to 31 October 2019 that pays every 4 months, with the odd period at the start. Its coupon dates are 28 February, 30 June and 31 October. The odd period runs from 3 January to 28 February, which is 56 days:
+
+| Counted from | The regular period around it | Year fraction |
+| --- | --- | --- |
+| 31 October 2019, the anchor of the schedule | 31 October 2018 to 28 February 2019 | 56 / (3 × 120) = 7/45 |
+| 28 February 2019, the inner end | 28 October 2018 to 28 February 2019 | 56 / (3 × 123) = 56/369 |
+
+**The registry counts from the anchor of the schedule.** ICMA's periods run between the days on which interest is normally paid, and those are the same every year. For this bond they are the ends of February, June and October. 28 October is not one of them. ICMA's text decides, because the convention is ICMA's own.
+
+**If you follow SIX's text, your accrued interest can differ from the registry's.** It does so only in one situation: a short month cut the inner end of the odd period short, and the schedule does not keep the end of the month. With `end_of_month=True` the two readings are the same. A measurement on 2026-12-27 shows how often they differ. It took random schedules that start between 1990 and 2039 and last 40 to 2,500 days, with periods of 1, 2, 3, 4, 6 or 12 months, each of the four stubs, and `end_of_month=False`. Each line has 40,000 odd periods:
+
+| Day the schedule is counted from | The two readings differ | Largest difference |
+| --- | --- | --- |
+| Any day | 0.92% | 0.0082 of a year |
+| The 28th to the 31st | 6.71% | 0.0082 of a year |
+
+No published amount decides between the readings. Both give all the amounts that the ISDA memo prints for this method, and all the fractions in SIX's figures 2 to 6. The memo's example 5 and SIX's figure 5 keep their dates at the end of the month.
+
+QuantLib confirms the arithmetic, and not the choice of the anchor. `tools/quantlib_oracle.py` gives it one regular period at a time, which QuantLib counts from the anchor that the tool names. When it is given a whole schedule instead, QuantLib returns 56/369 for the bond above, as SIX's text would. That is another reading and not an error. For a schedule shorter than one regular period, that form mostly follows neither reading, so the registry does not compare with it.
+
+### What the record covers
+
+- **One record for two FpML codes.** `ACT/ACT.ICMA` is for the 2021 ISDA Definitions and `ACT/ACT.ISMA` for those of 2000 (CDE guidance, rows A006 and A015, pages 170-171 and 181-182). FpML sends both to Rule 251 of the same association, under its new name and its old one, so the formula is the same.
+- **"ICMA Ultimo" is not another formula.** The ISO 20022 and FIX columns of row A015 describe it as the same method with coupons on the last day of the month, and the ISO 20022 one equates it with `ACT/ACT.ISMA`. FpML's own text in that row has no such rule. In this registry, `end_of_month=True` in the schedule says it. For coupons at the end of the month, set it with either code.
+- **The number of regular periods in a year must be whole.** The formula multiplies by it, so the engine takes periods of 1, 2, 3, 4, 6 and 12 months and refuses any other. For those others, SIX (page 6) uses regular periods of one year, as in its figure 7 with a coupon every two years. The registry does not cover them.
+- **Use unadjusted dates.** ICMA's appendix (page A5-2) says that the fraction was not designed for periods that move with business days. The CDE guidance (pages 170-171) says that the 2021 ISDA Definitions leave the ends of the periods unadjusted for it. The engine makes unadjusted schedules only.
+- **SIX's figure 5** has a caption that says "short" and "semi-annual", while its drawing and its formula are long and quarterly. `tests/fixtures/engine/icma.json` follows the formula.
+
 ## An apparent error in the ISDA memo
 
 On page 6, the memo's third example has a second period from 15 July 2003 to 15 January 2004. For the ISDA method it divides all 184 days by 365 and prints £504.11. The period runs into 2004, a leap year, and the memo's own description of the method on page 3 splits it: 170 days in 2003 and 14 in 2004. That gives 170/365 + 14/366, or £504.00. The fourth example, on page 7, splits such a period correctly.
 
-The registry follows the description, and `tests/fixtures/engine/published.json` leaves this amount out. The engine reproduces every other ISDA and AFB amount in the memo's section 4.
+The registry follows the description, and `tests/fixtures/engine/published.json` leaves this amount out. The engine reproduces every other amount in the memo's section 4, for all three methods.
 
 ## Frequencies
 
@@ -130,7 +180,7 @@ The CDE guidance, pages 49-50, has two values that no record holds, because neit
 
 **Every date is counted from one anchor, never from the date before it.** One month after 31 August is 30 September. Two months after it is 31 October when counted from 31 August, and 30 October when counted on from 30 September. A schedule made step by step loses the end of the month and never gets it back.
 
-SIX states this rule in public, for accrued interest on bonds: *Guide to the Calculation of Accrued Interest on SWXess*, version 5.0.1 of 21 January 2025, section 3.1, page 6 ([PDF](https://www.six-group.com/dam/download/the-swiss-stock-exchange/trading/trading-provisions/clearing-and-settlement/guide-to-calculation-of-accrued-interest-on-swxess.pdf), read on 2026-12-26). It counts multiples of months from an anchor date, warns against counting from the previous date, and takes the last day of a month that is too short.
+SIX states this rule in public, for accrued interest on bonds: *Guide to the Calculation of Accrued Interest on SWXess*, version 5.0.1 of 21 January 2025, section 3.1, page 6 ([PDF](https://www.six-group.com/dam/download/the-swiss-stock-exchange/trading/trading-provisions/clearing-and-settlement/guide-to-calculation-of-accrued-interest-on-swxess.pdf), read on 2026-12-26). It counts multiples of months from an anchor date, warns against counting from the previous date, and takes the last day of a month that is too short. For the regular periods behind an odd one, SIX names another anchor than this registry: see [ACT/ACT ICMA](#actact-icma).
 
 **The user of the engine always says whether dates stay at the end of the month.** The dates alone do not tell. A schedule that starts on 30 November 2023 with periods of 3 months can continue in two ways:
 

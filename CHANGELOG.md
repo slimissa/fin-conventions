@@ -8,16 +8,15 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 - Frequencies in `conventions.json`: `D`, `W`, `M`, `Y` and `T`, one record for each unit of time. "Every 3 months" is `M` with a multiplier of 3, which the user of the data gives.
 - Stubs: `ShortInitial`, `LongInitial`, `ShortFinal` and `LongFinal`. They say where a schedule puts the days that do not fill a regular period.
-- The engine builds schedules. `schedule` cuts the time between two dates into periods, from a frequency, a multiplier and, when they do not fill it, a stub. `shift` moves one date by a number of periods. Every date is counted from one anchor, so a schedule that starts on the 31st does not drift to the 30th. Dates are unadjusted: weekends and holidays play no part.
-- Each period of a schedule carries the regular periods that it lies in, in `notional`. For an odd period, they are the ones around it, counted from the anchor of the schedule. `periods_per_year` says how many regular periods make a year.
-- `ACT/ACT.ICMA`, the day count of most bonds. It also covers the FpML code `ACT/ACT.ISMA`, which has the same formula. It divides by the regular periods of a schedule, and the record says how. The engine computes it: `year_fraction` takes the `schedule` and the `frequency`. It reproduces the eight amounts that ISDA published for this method in 1998 and the fractions that SIX prints in its guide to accrued interest.
+- The engine builds schedules. `schedule` cuts the time between two dates into periods, from a frequency, a multiplier and, when they do not fill it, a stub. `shift` moves one date by a number of periods. Every date is counted from one anchor, so a schedule that starts on the 31st does not drift to the 30th. Dates are unadjusted: weekends and holidays play no part. Each period also carries the regular periods that it lies in, and `periods_per_year` says how many of them make a year.
+- `ACT/ACT.ICMA`, the customary day count of fixed-rate bonds outside the US dollar. The record also covers the FpML code `ACT/ACT.ISMA`, because the formula is the same. The engine computes it: `year_fraction` takes the `schedule` and the `frequency`. It reproduces the amounts that ISDA published for this method in 1998 and the fractions that SIX prints in its guide to accrued interest. For some odd periods the sources disagree on where regular periods are counted from: `docs/source-notes.md` says what the registry does and when that matters.
 - `BUS/252`, business days divided by 252, as data. The contract names the calendar. The engine refuses this record until it can count business days.
 - Schedules and `ACT/ACT.ICMA` are compared with QuantLib 1.44.1, on fixed lists at every change and on random cases every week. They have the same dates, and the same fractions once QuantLib is given the same regular periods.
 
 ### Changed
 
-- Schema version 1.1.1. The descriptions say how `period_length_times_frequency` treats an odd period, and what the inputs `schedule`, `frequency` and `business_calendar` are. The rules are the same, so every valid file stays valid.
-- The denominator `leap_day_dependent` stays reserved, now without a date: no public text was found that states which leap day counts.
+- Schema version 1.1.1. The descriptions say how `period_length_times_frequency` treats an odd period, and what the inputs `schedule`, `frequency` and `business_calendar` are. The rules are the same, so every valid file stays valid. The denominator `leap_day_dependent` stays reserved, now without a promised date.
+- ICMA's own version of `ACT/365L` gets no record for now. The source notes promised one, but no public ICMA text was found that states the rule.
 - The ISO 4217 list comes from iso4217 v2.0.0. It counts fourteen more codes as active, such as `XAU`, `XDR` and `XTS`, so the coverage universe of currency conventions grows from 164 to 178.
 - The ISO 3166 and ISO 10383 lists come from iso3166 v1.15.10 and iso10383 v1.2.0. Their codes are the same.
 - The packages this repository uses for its checks are looked up in a database of known vulnerabilities on each push and every day.

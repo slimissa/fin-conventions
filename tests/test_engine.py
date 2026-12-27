@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from dataclasses import FrozenInstanceError, replace
 from datetime import date, datetime, timedelta
@@ -537,6 +538,18 @@ def test_a_period_built_by_hand_is_enough() -> None:
     start, end = date(2024, 1, 15), date(2024, 7, 15)
     period = Period(start, end, "regular", ((start, end),))
     assert compute(REGULAR_PERIODS, D1, "2024-07-15", schedule=[period], frequency=2) == (165, 364)
+
+
+def test_the_example_in_the_readme(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """It runs from the root of the repository and prints what its comment says."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    [example] = re.findall(r"^```python\n(.*?)^```$", text, flags=re.MULTILINE | re.DOTALL)
+    promised = example.rstrip().rpartition("  # ")[2]
+    monkeypatch.chdir(ROOT)
+    exec(compile(example, "README.md", "exec"), {})
+    assert capsys.readouterr().out == f"{promised}\n"
 
 
 def names_in(source: str, names: set[str]) -> set[str]:
