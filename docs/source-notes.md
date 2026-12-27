@@ -116,3 +116,12 @@ This boundary is the opposite of the one in `NL/365`, where a 29 February on the
 On page 6, the memo's third example has a second period from 15 July 2003 to 15 January 2004. For the ISDA method it divides all 184 days by 365 and prints £504.11. The period runs into 2004, a leap year, and the memo's own description of the method on page 3 splits it: 170 days in 2003 and 14 in 2004. That gives 170/365 + 14/366, or £504.00. The fourth example, on page 7, splits such a period correctly.
 
 The registry follows the description, and `tests/fixtures/engine/published.json` leaves this amount out. The engine reproduces every other ISDA and AFB amount in the memo's section 4.
+
+## Frequencies
+
+FpML and the CDE guidance both write a frequency as a unit and a number: every 3 months is the unit month with a multiplier of 3. **The registry has one record for each unit**, and the caller gives the number. The units are the types `PeriodEnum` and `PeriodExtendedEnum` of the FpML 5.14 schema, read on 2026-12-26 in the archive that ISDA distributes after a sign-in.
+
+The CDE guidance, pages 49-50, has two values that no record holds, because neither gives a schedule:
+
+- `ADHO` is for irregular payments. No rule can produce their dates.
+- `DAIL` with a multiplier of 0 is for payments within one day. The guidance is about reporting, and a schedule of dates has nothing shorter than a day.

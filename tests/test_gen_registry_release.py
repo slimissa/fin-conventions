@@ -77,7 +77,7 @@ def test_manifest_content(tree: Path) -> None:
         assert (entry["bytes"], entry["sha256"]) == (len(content), sha256(content))
     assert [vendor["file"] for vendor in manifest["vendors"]] == vendored
     assert manifest["counts"]["fixing"]["universe"] is None
-    assert manifest["counts"]["stub"] == {"records": 0, "verdicts": 0, "universe": 4}
+    assert manifest["counts"]["stub"] == {"records": 4, "verdicts": 0, "universe": 4}
 
 
 def test_new_vendored_file_is_listed_without_a_change_here(tree: Path) -> None:

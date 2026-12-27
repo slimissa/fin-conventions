@@ -4,6 +4,11 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Frequencies in `conventions.json`: `D`, `W`, `M`, `Y` and `T`, one record for each unit of time. "Every 3 months" is `M` with a multiplier of 3, which the user of the data gives.
+- Stubs: `ShortInitial`, `LongInitial`, `ShortFinal` and `LongFinal`. They say where a schedule puts the days that do not fill a regular period.
+
 ### Changed
 
 - The ISO 3166 and ISO 10383 lists come from iso3166 v1.15.8 and iso10383 v1.2.0. Their codes are the same.

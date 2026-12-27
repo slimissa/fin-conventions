@@ -684,8 +684,290 @@
     ],
     "business_day": [],
     "roll": [],
-    "frequency": [],
-    "stub": [],
+    "frequency": [
+      {
+        "id": "D",
+        "family": "period",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "D"
+          ],
+          "document": [
+            "DAIL"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "period": {
+          "multiplier": 1,
+          "unit": "day"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "PeriodEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "A unit of time. The caller gives the multiplier: 2 with this record is every 2 days. The Regulatory Oversight Committee's guidance on derivatives data elements, version 4, page 49, calls the unit DAIL."
+      },
+      {
+        "id": "W",
+        "family": "period",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "W"
+          ],
+          "document": [
+            "WEEK"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "period": {
+          "multiplier": 1,
+          "unit": "week"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "PeriodEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "A unit of time. The caller gives the multiplier: 2 with this record is every 2 weeks. The Regulatory Oversight Committee's guidance on derivatives data elements, version 4, page 49, calls the unit WEEK."
+      },
+      {
+        "id": "M",
+        "family": "period",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "M"
+          ],
+          "document": [
+            "MNTH"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "period": {
+          "multiplier": 1,
+          "unit": "month"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "PeriodEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "A unit of time. The caller gives the multiplier: 3 with this record is every 3 months. The Regulatory Oversight Committee's guidance on derivatives data elements, version 4, page 49, calls the unit MNTH."
+      },
+      {
+        "id": "Y",
+        "family": "period",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "Y"
+          ],
+          "document": [
+            "YEAR"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "period": {
+          "multiplier": 1,
+          "unit": "year"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "PeriodEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "A unit of time. The caller gives the multiplier: 2 with this record is every 2 years. The Regulatory Oversight Committee's guidance on derivatives data elements, version 4, page 49, calls the unit YEAR."
+      },
+      {
+        "id": "T",
+        "family": "period",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "T"
+          ],
+          "document": [
+            "EXPI"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "period": {
+          "multiplier": 1,
+          "unit": "term"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "PeriodExtendedEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "One period that lasts from the effective date to the termination date. The multiplier is always 1. The Regulatory Oversight Committee's guidance on derivatives data elements, version 4, page 49, calls it EXPI."
+      }
+    ],
+    "stub": [
+      {
+        "id": "ShortInitial",
+        "family": "stub",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ShortInitial"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "stub_period": {
+          "position": "initial",
+          "length": "short"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "StubPeriodTypeEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "There is a stub only if a period is left over when the regular ones are laid out from the end of the schedule. The leftover is the first period, shorter than a regular one."
+      },
+      {
+        "id": "LongInitial",
+        "family": "stub",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "LongInitial"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "stub_period": {
+          "position": "initial",
+          "length": "long"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "StubPeriodTypeEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "There is a stub only if a period is left over when the regular ones are laid out from the end of the schedule. The leftover is joined to its neighbour, which gives a first period longer than a regular one."
+      },
+      {
+        "id": "ShortFinal",
+        "family": "stub",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ShortFinal"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "stub_period": {
+          "position": "final",
+          "length": "short"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "StubPeriodTypeEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "There is a stub only if a period is left over when the regular ones are laid out from the start of the schedule. The leftover is the last period, shorter than a regular one."
+      },
+      {
+        "id": "LongFinal",
+        "family": "stub",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "LongFinal"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "stub_period": {
+          "position": "final",
+          "length": "long"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "StubPeriodTypeEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-26"
+        },
+        "note": "There is a stub only if a period is left over when the regular ones are laid out from the start of the schedule. The leftover is joined to its neighbour, which gives a last period longer than a regular one."
+      }
+    ],
     "compounding": []
   },
   "verdicts": [

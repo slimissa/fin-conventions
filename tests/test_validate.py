@@ -328,6 +328,11 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         "conventions.json: $.records.day_count[0].denominator.kind: thirty_360 needs fixed, not "
         "split_by_calendar_year",
     ),
+    "frequency_of_several_units": (
+        "conventions.json",
+        lambda d: d["records"]["frequency"][0]["period"].update(multiplier=3),
+        "conventions.json: $.records.frequency[0].period.multiplier: is 3, not 1",
+    ),
     "missing_need_termination_date": (
         "conventions.json",
         lambda d: use_termination_rule(d, []),

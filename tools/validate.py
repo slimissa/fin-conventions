@@ -13,6 +13,7 @@ Checks conventions.json, markets.json and fixings.json against schema.json, then
   needs     the needs of a day count name every input its formula uses, and the formula uses no
             kind that is still reserved
   30/360    a thirty_360 numerator has a fixed denominator
+  period    a frequency is one unit: its multiplier is 1, because the caller gives the number
   day_count every reference from Layer B or Layer C resolves to a Layer A id
   codes     every currency is in the iso4217 snapshot, and every Layer B MIC is in use, so
             ACTIVE or UPDATED, in the iso10383 snapshot (ADR 0002)
@@ -240,6 +241,9 @@ def check_conventions(data: dict[str, Any], snapshots: Snapshots, report: Report
             check_verification(file, f"{at}.verification", record["verification"], report)
             if concept == "day_count":
                 check_formula(file, at, record, report)
+            if concept == "frequency" and record["period"]["multiplier"] != 1:
+                actual = record["period"]["multiplier"]
+                report.problem(file, f"{at}.period.multiplier", f"is {actual}, not 1")
             aliases = record["aliases"]
             in_scheme = record["fpml_status"] == "in_scheme"
             if in_scheme and not aliases["fpml"]:

@@ -321,7 +321,7 @@
         },
         "fpml_status": "in_scheme",
         "period": {
-          "multiplier": 7,
+          "multiplier": 1,
           "unit": "week"
         },
         "source": {
