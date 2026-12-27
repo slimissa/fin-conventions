@@ -64,7 +64,7 @@ KIND_NEEDS = {
     "leap_year_of_period_end": ("period_end",),
 }
 # Kinds the schema keeps for later, with the reason no record may use them yet.
-RESERVED_KINDS = {"leap_day_dependent": "reserved until F2 states which leap day counts"}
+RESERVED_KINDS = {"leap_day_dependent": "reserved: no public text states which leap day counts"}
 RULE_NEEDS = {"d2_eom_feb_to_30_unless_termination": ("termination_date",)}
 
 # The basis each verification class rests on: one of these is required.

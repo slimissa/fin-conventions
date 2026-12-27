@@ -401,6 +401,38 @@
       "contains": "\"notional\""
     },
     {
+      "file": "conventions.json",
+      "contains": "\"id\": \"ACT/ACT.ICMA\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"ACT/ACT.ISMA\""
+    },
+    {
+      "file": "fin_conventions/day_count.py",
+      "contains": "\"period_length_times_frequency\": _period_length_times_frequency"
+    },
+    {
+      "file": "tests/fixtures/engine/published.json",
+      "contains": "\"convention\": \"ACT/ACT.ICMA\""
+    },
+    {
+      "file": "tests/fixtures/engine/icma.json",
+      "contains": "\"figure\": 6"
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"$id\": \"https://github.com/slimissa/fin-conventions/schema/1.1.1\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "An odd period is measured in the regular periods that it lies in"
+    },
+    {
+      "file": "tools/validate.py",
+      "contains": "reserved: no public text states which leap day counts"
+    },
+    {
       "file": "fin_conventions/schedule.py",
       "contains": "def load_frequencies("
     },

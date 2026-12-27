@@ -18,6 +18,7 @@ from fin_conventions import (
     load_day_counts,
     load_frequencies,
     load_stubs,
+    periods_per_year,
     schedule,
     shift,
     year_fraction,
@@ -27,6 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent
 RECORDS = load_day_counts(ROOT / "conventions.json")
 FREQUENCIES = load_frequencies(ROOT / "conventions.json")
 STUBS = load_stubs(ROOT / "conventions.json")
+
+# These need a schedule that holds the dates, so they have properties of their own at the end.
+WITH_SCHEDULE = ("ACT/ACT.ICMA",)
+WITH_DATES = {name: record for name, record in RECORDS.items() if name not in WITH_SCHEDULE}
 
 FIRST, LAST = date(1901, 1, 1), date(2199, 12, 31)
 ONE_DAY = timedelta(days=1)
@@ -87,7 +92,7 @@ def shown(name: str, *dates: date) -> str:
 @given(ordered(3))
 def test_never_negative(dates: list[date]) -> None:
     d1, d2, extra = dates
-    for name in RECORDS:
+    for name in WITH_DATES:
         assert fraction(name, d1, d2, extra) >= 0, shown(name, *dates)
         assert fraction(name, d1, d2, d2) >= 0, shown(name, d1, d2, d2)
 
@@ -96,7 +101,7 @@ def test_never_negative(dates: list[date]) -> None:
 def test_never_decreases_when_the_period_is_a_day_longer(dates: list[date]) -> None:
     d1, d2, extra = dates
     for later in (extra + ONE_DAY, d2 + ONE_DAY):
-        for name in RECORDS:
+        for name in WITH_DATES:
             now, longer = (fraction(name, d1, end, later) for end in (d2, d2 + ONE_DAY))
             assert longer >= now, shown(name, d1, d2, later)
 
@@ -118,7 +123,7 @@ def test_two_parts_do_not_always_add_up(name: str) -> None:
 
 
 def test_every_record_is_additive_or_has_a_counterexample() -> None:
-    assert sorted([*ADDITIVE, *NOT_ADDITIVE]) == sorted(RECORDS)
+    assert sorted([*ADDITIVE, *NOT_ADDITIVE, *WITH_SCHEDULE]) == sorted(RECORDS)
 
 
 @given(any_date.filter(lambda day: (day.month, day.day) != (2, 29)))
@@ -139,7 +144,7 @@ def test_a_longer_year_gives_a_smaller_fraction(dates: list[date]) -> None:
 @given(ordered(3))
 def test_lowest_terms_and_nearest_float(dates: list[date]) -> None:
     d1, d2, extra = dates
-    for name, record in RECORDS.items():
+    for name, record in WITH_DATES.items():
         result = year_fraction(record, d1, d2, period_end=extra, termination_date=extra)
         assert result.denominator >= 1
         assert math.gcd(result.numerator, result.denominator) == 1, shown(name, *dates)
@@ -192,11 +197,19 @@ def ends_its_month(day: date) -> bool:
     return (day + ONE_DAY).day == 1
 
 
+def tenors(units: str) -> st.SearchStrategy[tuple[str, int]]:
+    """A unit and a multiplier of any length, or for "MY" only those that divide a year."""
+    if units == "MY":
+        return st.sampled_from([*(("M", months) for months in (1, 2, 3, 4, 6, 12)), ("Y", 1)])
+    return st.sampled_from(units).flatmap(
+        lambda unit: st.tuples(st.just(unit), st.integers(1, 6 if unit == "Y" else 24))
+    )
+
+
 @st.composite
-def plans(draw: st.DrawFn) -> Plan:
+def plans(draw: st.DrawFn, units: str = "DMWY") -> Plan:
     """Schedules of at most about 40 periods, with a stub, with inner dates or with neither."""
-    unit = draw(st.sampled_from(sorted(LENGTHS)))
-    multiplier = draw(st.integers(1, 6 if unit == "Y" else 24))
+    unit, multiplier = draw(tenors(units))
     anchor = draw(any_date)
     length = LENGTHS[unit] * multiplier
     kind = draw(st.sampled_from([*sorted(STUBS), "exact", "inner"]))
@@ -309,6 +322,62 @@ def test_year_fractions_of_the_periods_add_up(plan: Plan) -> None:
     parts = [fraction("ACT/360", p.start, p.end, p.end) for p in plan.periods()]
     whole = fraction("ACT/360", plan.effective, plan.termination, plan.termination)
     assert sum(parts) == whole
+
+
+# --- day counts that need a schedule
+
+
+def of_plan(plan: Plan, periods: tuple[Period, ...], d1: date, d2: date) -> Fraction:
+    frequency = periods_per_year(FREQUENCIES[plan.unit], multiplier=plan.multiplier)
+    [name] = WITH_SCHEDULE
+    result = year_fraction(RECORDS[name], d1, d2, schedule=periods, frequency=frequency)
+    assert math.gcd(result.numerator, result.denominator) == 1
+    return Fraction(result.numerator, result.denominator)
+
+
+@st.composite
+def dates_inside(draw: st.DrawFn, plan: Plan, count: int) -> list[date]:
+    """Dates in order, anywhere in a schedule. Half of them are at or beside one of its dates."""
+    turns = [plan.effective, *(period.end for period in plan.periods())]
+    span = (plan.termination - plan.effective).days
+    beside = st.builds(
+        lambda turn, days: min(max(turn + timedelta(days=days), plan.effective), plan.termination),
+        st.sampled_from(turns),
+        st.integers(-1, 1),
+    )
+    anywhere = st.integers(0, span).map(lambda days: plan.effective + timedelta(days=days))
+    return sorted(draw(st.one_of(beside, anywhere)) for _ in range(count))
+
+
+@given(plans("MY"))
+def test_every_regular_period_is_the_same_part_of_a_year(plan: Plan) -> None:
+    periods = plan.periods()
+    frequency = periods_per_year(FREQUENCIES[plan.unit], multiplier=plan.multiplier)
+    for period in periods:
+        if period.kind == "regular":
+            assert of_plan(plan, periods, period.start, period.end) == Fraction(1, frequency)
+
+
+@given(st.data())
+def test_two_parts_of_a_schedule_add_up_to_the_whole(data: st.DataObject) -> None:
+    plan = data.draw(plans("MY"))
+    a, b, c = data.draw(dates_inside(plan, 3))
+    periods = plan.periods()
+    parts = of_plan(plan, periods, a, b) + of_plan(plan, periods, b, c)
+    assert of_plan(plan, periods, a, c) == parts
+
+
+@given(st.data())
+def test_a_fraction_of_a_schedule_never_shrinks_when_a_day_is_added(data: st.DataObject) -> None:
+    plan = data.draw(plans("MY"))
+    a, b = data.draw(dates_inside(plan, 2))
+    periods = plan.periods()
+    now = of_plan(plan, periods, a, b)
+    assert now >= 0
+    if b < plan.termination:
+        assert of_plan(plan, periods, a, b + ONE_DAY) >= now
+    if a > plan.effective:
+        assert of_plan(plan, periods, a - ONE_DAY, b) >= now
 
 
 @pytest.mark.parametrize(

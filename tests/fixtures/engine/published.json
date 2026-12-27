@@ -34,6 +34,25 @@
       ]
     },
     {
+      "page": 3,
+      "example": "1",
+      "d1": "2003-11-01",
+      "d2": "2004-05-01",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "500.00",
+      "fraction": [
+        1,
+        2
+      ],
+      "schedule": {
+        "effective": "2003-11-01",
+        "termination": "2004-05-01",
+        "multiplier": 6,
+        "stub": null,
+        "end_of_month": false
+      }
+    },
+    {
       "page": 5,
       "example": "2, first period",
       "d1": "1999-02-01",
@@ -56,6 +75,25 @@
         30,
         73
       ]
+    },
+    {
+      "page": 5,
+      "example": "2, first period",
+      "d1": "1999-02-01",
+      "d2": "1999-07-01",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "410.96",
+      "fraction": [
+        30,
+        73
+      ],
+      "schedule": {
+        "effective": "1999-02-01",
+        "termination": "2000-07-01",
+        "multiplier": 12,
+        "stub": "ShortInitial",
+        "end_of_month": false
+      }
     },
     {
       "page": 5,
@@ -82,6 +120,25 @@
       ]
     },
     {
+      "page": 5,
+      "example": "2, second period",
+      "d1": "1999-07-01",
+      "d2": "2000-07-01",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "1,000.00",
+      "fraction": [
+        1,
+        1
+      ],
+      "schedule": {
+        "effective": "1999-02-01",
+        "termination": "2000-07-01",
+        "multiplier": 12,
+        "stub": "ShortInitial",
+        "end_of_month": false
+      }
+    },
+    {
       "page": 6,
       "example": "3, first period",
       "d1": "2002-08-15",
@@ -107,6 +164,25 @@
     },
     {
       "page": 6,
+      "example": "3, first period",
+      "d1": "2002-08-15",
+      "d2": "2003-07-15",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "915.76",
+      "fraction": [
+        337,
+        368
+      ],
+      "schedule": {
+        "effective": "2002-08-15",
+        "termination": "2004-01-15",
+        "multiplier": 6,
+        "stub": "LongInitial",
+        "end_of_month": false
+      }
+    },
+    {
+      "page": 6,
       "example": "3, second period",
       "d1": "2003-07-15",
       "d2": "2004-01-15",
@@ -116,6 +192,25 @@
         184,
         365
       ]
+    },
+    {
+      "page": 6,
+      "example": "3, second period",
+      "d1": "2003-07-15",
+      "d2": "2004-01-15",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "500.00",
+      "fraction": [
+        1,
+        2
+      ],
+      "schedule": {
+        "effective": "2002-08-15",
+        "termination": "2004-01-15",
+        "multiplier": 6,
+        "stub": "LongInitial",
+        "end_of_month": false
+      }
     },
     {
       "page": 7,
@@ -142,6 +237,25 @@
       ]
     },
     {
+      "page": 7,
+      "example": "4, penultimate period",
+      "d1": "1999-07-30",
+      "d2": "2000-01-30",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "500.00",
+      "fraction": [
+        1,
+        2
+      ],
+      "schedule": {
+        "effective": "1999-07-30",
+        "termination": "2000-06-30",
+        "multiplier": 6,
+        "stub": "ShortFinal",
+        "end_of_month": false
+      }
+    },
+    {
       "page": 8,
       "example": "4, final period",
       "d1": "2000-01-30",
@@ -164,6 +278,25 @@
         76,
         183
       ]
+    },
+    {
+      "page": 8,
+      "example": "4, final period",
+      "d1": "2000-01-30",
+      "d2": "2000-06-30",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "417.58",
+      "fraction": [
+        38,
+        91
+      ],
+      "schedule": {
+        "effective": "1999-07-30",
+        "termination": "2000-06-30",
+        "multiplier": 6,
+        "stub": "ShortFinal",
+        "end_of_month": false
+      }
     },
     {
       "page": 9,
@@ -188,6 +321,25 @@
         76,
         183
       ]
+    },
+    {
+      "page": 9,
+      "example": "5",
+      "d1": "1999-11-30",
+      "d2": "2000-04-30",
+      "convention": "ACT/ACT.ICMA",
+      "amount": "415.76",
+      "fraction": [
+        153,
+        368
+      ],
+      "schedule": {
+        "effective": "1999-11-30",
+        "termination": "2000-04-30",
+        "multiplier": 3,
+        "stub": "LongFinal",
+        "end_of_month": true
+      }
     }
   ]
 }

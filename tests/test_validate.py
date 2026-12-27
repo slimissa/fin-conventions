@@ -320,7 +320,7 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
         "conventions.json",
         lambda d: use_formula(d, "denominator", "leap_day_dependent", []),
         "conventions.json: $.records.day_count[1].denominator.kind: leap_day_dependent is "
-        "reserved until F2 states which leap day counts",
+        "reserved: no public text states which leap day counts",
     ),
     "thirty_360_without_a_fixed_denominator": (
         "conventions.json",

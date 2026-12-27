@@ -16,7 +16,7 @@
       "verdicts": 0
     },
     "day_count": {
-      "records": 13,
+      "records": 14,
       "universe": 36,
       "verdicts": 3
     },
@@ -47,7 +47,7 @@
     }
   },
   "gates": 14,
-  "schema_version": "1.1.0",
+  "schema_version": "1.1.1",
   "sources": [
     {
       "name": "FpML",

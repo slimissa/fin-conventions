@@ -174,6 +174,7 @@ COMPARISONS = (
     simple("ACT/ACT.AFB", "Actual/Actual (AFB)", "ActualActual", "AFB", first_year=1902),
 )
 NOT_COMPARED = {
+    "ACT/ACT.ICMA": "it needs a schedule, and the grid has pairs of dates only",
     "ACT/365L": "QuantLib has no counterpart",
     "30E+/360": "QuantLib has no counterpart",
 }

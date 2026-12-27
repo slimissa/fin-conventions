@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 import sys
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from datetime import date, datetime, timedelta
 from fractions import Fraction
 from pathlib import Path
@@ -16,9 +16,14 @@ from repo_tree import read, write
 
 from fin_conventions import (
     MissingInput,
+    Period,
     UnsupportedConvention,
     YearFraction,
     load_day_counts,
+    load_frequencies,
+    load_stubs,
+    periods_per_year,
+    schedule,
     year_fraction,
 )
 from fin_conventions.day_count import _D1_RULES, _D2_RULES, DENOMINATORS, NUMERATORS
@@ -27,13 +32,14 @@ ROOT = Path(__file__).resolve().parent.parent
 CONVENTIONS = ROOT / "conventions.json"
 REFERENCE = load_json(ROOT, "tests/fixtures/engine/day_count.json")
 PUBLISHED = load_json(ROOT, "tests/fixtures/engine/published.json")
+ICMA = load_json(ROOT, "tests/fixtures/engine/icma.json")
 DEFINITIONS = load_json(ROOT, "schema.json")["definitions"]
 SOURCES = sorted((ROOT / "fin_conventions").rglob("*.py"))
 
 # What no version of the engine computes yet. A kind leaves this list when it is implemented.
 NOT_IMPLEMENTED = {
     "numerator": ["business_days"],
-    "denominator": ["leap_day_dependent", "period_length_times_frequency"],
+    "denominator": ["leap_day_dependent"],
 }
 
 
@@ -60,10 +66,37 @@ PERIOD_END = formula("actual_days", "leap_year_of_period_end", None, "period_end
 UNIT = formula("unit", "unit")
 
 TERMINATION = RECORDS["30E/360.ISDA"]
+REGULAR_PERIODS = RECORDS["ACT/ACT.ICMA"]
+MONTH = load_frequencies(CONVENTIONS)["M"]
+STUBS = load_stubs(CONVENTIONS)
 
 
 def day(text: str | None) -> date | None:
     return None if text is None else date.fromisoformat(text)
+
+
+def bond(row: dict[str, Any]) -> dict[str, Any]:
+    """The schedule and the frequency that a row of the fixtures describes."""
+    months = row["multiplier"]
+    inner = {name: day(row.get(name)) for name in ("first_regular_start", "last_regular_end")}
+    periods = schedule(
+        MONTH,
+        date.fromisoformat(row["effective"]),
+        date.fromisoformat(row["termination"]),
+        multiplier=months,
+        end_of_month=row["end_of_month"],
+        stub=None if row["stub"] is None else STUBS[row["stub"]],
+        **inner,
+    )
+    return {"schedule": periods, "frequency": periods_per_year(MONTH, multiplier=months)}
+
+
+def years_back(end: date, count: int) -> dict[str, Any]:
+    """A yearly schedule that ends on a date, for the tests that go over every record."""
+    start = end.replace(year=end.year - count, day=min(end.day, 28))
+    stub = STUBS["ShortInitial"]
+    periods = schedule(MONTH, start, end, multiplier=12, end_of_month=False, stub=stub)
+    return {"schedule": periods, "frequency": 1}
 
 
 def compute(
@@ -72,6 +105,7 @@ def compute(
     d2: str,
     period_end: str | None = None,
     termination_date: str | None = None,
+    **bond_terms: Any,
 ) -> tuple[int, int]:
     result = year_fraction(
         record,
@@ -79,6 +113,7 @@ def compute(
         day(d2),
         period_end=day(period_end),
         termination_date=day(termination_date),
+        **bond_terms,
     )
     return result.numerator, result.denominator
 
@@ -97,7 +132,8 @@ def test_reference_value(row: dict[str, Any]) -> None:
 )
 def test_published_example(row: dict[str, Any]) -> None:
     """The memo prints an amount: the notional, times the rate, times the fraction."""
-    result = compute(RECORDS[row["convention"]], row["d1"], row["d2"])
+    terms = bond(row["schedule"]) if "schedule" in row else {}
+    result = compute(RECORDS[row["convention"]], row["d1"], row["d2"], **terms)
     assert result == tuple(row["fraction"])
     cents = round(Fraction(*result) * PUBLISHED["notional"] * PUBLISHED["rate_percent"])
     assert f"{cents // 100:,}.{cents % 100:02}" == row["amount"]
@@ -105,7 +141,7 @@ def test_published_example(row: dict[str, Any]) -> None:
 
 def test_every_record_has_a_reference_value() -> None:
     assert RECORDS
-    assert {row["convention"] for row in REFERENCE} == RECORDS.keys()
+    assert {ICMA["convention"], *(row["convention"] for row in REFERENCE)} == RECORDS.keys()
 
 
 def test_every_record_is_computed_or_waits_for_a_listed_kind() -> None:
@@ -117,7 +153,9 @@ def test_every_record_is_computed_or_waits_for_a_listed_kind() -> None:
     assert waiting == []
     d1, d2 = date(2024, 1, 15), date(2024, 7, 15)
     for name in RECORDS.keys() - waiting:
-        result = year_fraction(RECORDS[name], d1, d2, period_end=d2, termination_date=d2)
+        result = year_fraction(
+            RECORDS[name], d1, d2, period_end=d2, termination_date=d2, **years_back(d2, 1)
+        )
         assert result.denominator >= 1, name
 
 
@@ -137,10 +175,12 @@ def test_equal_dates() -> None:
 
 @pytest.mark.parametrize("same", ["2024-01-31", "2024-02-28", "2024-02-29", "2023-02-28"])
 def test_equal_dates_give_nothing_whatever_the_rules(same: str) -> None:
+    later = "2030-01-01"
     for name, record in RECORDS.items():
         expected = (1, 1) if record is RECORDS["1/1"] else (0, 1)
-        assert compute(record, same, same, same, same) == expected, name
-        assert compute(record, same, same, "2030-01-01", "2030-01-01") == expected, name
+        for end in (same, later):
+            terms = years_back(date.fromisoformat(end), 10)
+            assert compute(record, same, same, end, end, **terms) == expected, name
 
 
 def test_missing_input() -> None:
@@ -261,9 +301,12 @@ def test_rule(d1_rules: list[str], d2_rules: list[str], d1: str, d2: str, days: 
     assert Fraction(result.numerator, result.denominator) == Fraction(days, 360)
 
 
-@pytest.mark.parametrize("denominator", ["split_by_calendar_year", "whole_years_then_remainder"])
+@pytest.mark.parametrize(
+    "denominator",
+    ["split_by_calendar_year", "whole_years_then_remainder", "period_length_times_frequency"],
+)
 @pytest.mark.parametrize("numerator", ["actual_days_excluding_feb_29", "unit", "thirty_360"])
-def test_calendar_years_divide_actual_days_only(numerator: str, denominator: str) -> None:
+def test_shared_out_days_are_actual_days(numerator: str, denominator: str) -> None:
     with pytest.raises(UnsupportedConvention, match=f"^{denominator} with {numerator}$"):
         compute(formula(numerator, denominator), "2024-01-01", "2024-02-01")
 
@@ -279,13 +322,12 @@ def test_act_act_isda_against_a_count_day_by_day() -> None:
 
 
 def test_the_first_and_last_years_of_the_calendar() -> None:
+    end = {"period_end": date.max, "termination_date": date.max}
+    yearly = {"multiplier": 12, "end_of_month": False, "stub": STUBS["ShortFinal"]}
+    first = schedule(MONTH, date.min, date(1, 12, 31), **yearly)
     for record in RECORDS.values():
-        year_fraction(
-            record, date.min, date(1, 12, 31), period_end=date.max, termination_date=date.max
-        )
-        year_fraction(
-            record, date(9996, 2, 29), date.max, period_end=date.max, termination_date=date.max
-        )
+        year_fraction(record, date.min, date(1, 12, 31), **end, schedule=first, frequency=1)
+        year_fraction(record, date(9996, 2, 29), date.max, **end, **years_back(date.max, 5))
 
 
 @pytest.mark.parametrize(
@@ -345,6 +387,146 @@ def test_load_day_counts(tmp_path: Path) -> None:
         load_day_counts(path)
 
 
+# --- a denominator that needs a schedule
+
+
+@pytest.mark.parametrize(
+    "row", ICMA["periods"], ids=lambda row: f"{row['start']} {row['end']} {row['stub']}"
+)
+def test_fraction_of_a_whole_period(row: dict[str, Any]) -> None:
+    result = compute(RECORDS[ICMA["convention"]], row["start"], row["end"], **bond(row))
+    assert result == tuple(row["fraction"])
+
+
+@pytest.mark.parametrize("row", ICMA["accrued"]["figures"], ids=lambda row: row["figure"])
+def test_interest_that_accrues_inside_a_period(row: dict[str, Any]) -> None:
+    result = compute(RECORDS[ICMA["convention"]], row["d1"], row["d2"], **bond(row))
+    assert result == tuple(row["fraction"])
+
+
+def test_dates_in_several_periods() -> None:
+    row = {"effective": "2002-08-15", "termination": "2004-01-15", "multiplier": 6}
+    terms = bond({**row, "stub": "LongInitial", "end_of_month": False})
+    # 31 days of the first regular period behind the stub, all of the second, half of the next.
+    expected = (Fraction(31, 184) + 1 + Fraction(92, 184)) / 2
+    result = compute(REGULAR_PERIODS, "2002-12-15", "2003-10-15", **terms)
+    assert Fraction(*result) == expected
+
+
+def bond_of(months: int = 6, end: str = "2025-01-15", stub: str | None = None) -> dict[str, Any]:
+    row = {"effective": "2024-01-15", "termination": end, "multiplier": months}
+    return bond({**row, "stub": stub, "end_of_month": False})
+
+
+D1, D2 = "2024-02-01", "2024-09-01"
+
+
+@pytest.mark.parametrize("missing", ["schedule", "frequency"])
+def test_schedule_and_frequency_are_named_when_missing(missing: str) -> None:
+    given = {**bond_of(), missing: None}
+    with pytest.raises(MissingInput, match=f"^{missing}$"):
+        compute(REGULAR_PERIODS, D1, D2, **given)
+    # The formula itself needs them, even when a record forgets to say so.
+    unsaid = {**REGULAR_PERIODS, "needs": [n for n in REGULAR_PERIODS["needs"] if n != missing]}
+    with pytest.raises(MissingInput, match=f"^{missing}$"):
+        compute(unsaid, D1, D2, **bond_of())
+
+
+@pytest.mark.parametrize(
+    "wrong", [5, "2024-01-15", ["2024-01-15"], (None,), iter(()), {"start": 1}, bond_of()]
+)
+def test_schedule_of_the_wrong_type(wrong: Any) -> None:
+    with pytest.raises(TypeError, match="^schedule must be a sequence of Period"):
+        compute(REGULAR_PERIODS, D1, D2, schedule=wrong, frequency=2)
+    [first, *_] = bond_of()["schedule"]
+    for given in (first, [first, "2024-07-15"]):
+        with pytest.raises(TypeError, match="^schedule must be a sequence of Period"):
+            compute(REGULAR_PERIODS, D1, D2, schedule=given, frequency=2)
+
+
+def test_a_list_of_periods_is_a_schedule() -> None:
+    terms = bond_of()
+    listed = {**terms, "schedule": list(terms["schedule"])}
+    assert compute(REGULAR_PERIODS, D1, D2, **listed) == compute(REGULAR_PERIODS, D1, D2, **terms)
+
+
+@pytest.mark.parametrize("wrong", [True, 2.0, "2", Fraction(2)])
+def test_frequency_of_the_wrong_type(wrong: Any) -> None:
+    given = {**bond_of(), "frequency": wrong}
+    with pytest.raises(
+        TypeError, match=f"^frequency must be an integer, not {type(wrong).__name__}"
+    ):
+        compute(REGULAR_PERIODS, D1, D2, **given)
+
+
+def test_schedule_that_is_empty_or_has_a_gap_or_is_not_in_order() -> None:
+    first, second, third = bond_of(4)["schedule"]
+    with pytest.raises(ValueError, match="^schedule is empty$"):
+        compute(REGULAR_PERIODS, D1, D2, schedule=(), frequency=3)
+    message = "^schedule has a gap or is not in order: a period ends on "
+    for given in ((first, third), (second, first), (third, second, first), (first, first)):
+        with pytest.raises(ValueError, match=message):
+            compute(REGULAR_PERIODS, D1, "2024-02-02", schedule=given, frequency=3)
+
+
+def test_dates_outside_the_schedule() -> None:
+    terms = bond_of()
+    with pytest.raises(ValueError, match=r"^d1 \(2024-01-14\) is outside the schedule, 2024-01-15"):
+        compute(REGULAR_PERIODS, "2024-01-14", D2, **terms)
+    with pytest.raises(ValueError, match=r"^d2 \(2025-01-16\) is outside .* to 2025-01-15$"):
+        compute(REGULAR_PERIODS, D1, "2025-01-16", **terms)
+    with pytest.raises(ValueError, match="^d1 .* is outside the schedule"):
+        compute(REGULAR_PERIODS, "2030-01-01", "2030-01-01", **terms)
+    assert compute(REGULAR_PERIODS, "2024-01-15", "2025-01-15", **terms) == (1, 1)
+
+
+@pytest.mark.parametrize("frequency", [*range(-2, 14), 24, 365])
+def test_frequency_that_is_no_number_of_periods_in_a_year(frequency: int) -> None:
+    if frequency in (1, 2, 3, 4, 6, 12):
+        terms = bond_of(12 // frequency)
+        assert compute(REGULAR_PERIODS, "2024-01-15", "2025-01-15", **terms) == (1, 1)
+        return
+    with pytest.raises(ValueError, match=f"^frequency is {frequency}, and must be 1, 2, 3, 4, 6"):
+        compute(REGULAR_PERIODS, D1, D2, **{**bond_of(), "frequency": frequency})
+
+
+def test_a_quarterly_schedule_with_a_frequency_of_two() -> None:
+    given = {**bond_of(3), "frequency": 2}
+    with pytest.raises(ValueError, match="spans 3 months, and a frequency of 2 needs 6$"):
+        compute(REGULAR_PERIODS, D1, D2, **given)
+    # Also when the dates touch no period, or only a stub.
+    with pytest.raises(ValueError, match="spans 3 months, and a frequency of 2 needs 6$"):
+        compute(REGULAR_PERIODS, D1, D1, **given)
+    given = {**bond_of(3, "2024-02-15", "ShortFinal"), "frequency": 12}
+    with pytest.raises(ValueError, match="spans 3 months, and a frequency of 12 needs 1$"):
+        compute(REGULAR_PERIODS, D1, "2024-02-10", **given)
+
+
+def test_a_period_without_a_regular_one() -> None:
+    first, *others = bond_of()["schedule"]
+    given = {"schedule": (replace(first, notional=()), *others), "frequency": 2}
+    with pytest.raises(
+        ValueError, match="^the period from 2024-01-15 to 2024-07-15 has no regular"
+    ):
+        compute(REGULAR_PERIODS, D1, D2, **given)
+    with pytest.raises(ValueError, match="has no regular"):
+        compute(REGULAR_PERIODS, "2024-07-14", D2, **given)
+    # The dates only touch the others.
+    assert compute(REGULAR_PERIODS, "2024-07-15", "2025-01-15", **given) == (1, 2)
+
+
+def test_schedule_and_frequency_are_ignored_when_not_needed() -> None:
+    without = compute(ACTUAL, D1, D2)
+    assert compute(ACTUAL, D1, D2, **bond_of()) == without
+    assert compute(ACTUAL, D1, D2, schedule="nothing", frequency=True) == without
+
+
+def test_a_period_built_by_hand_is_enough() -> None:
+    start, end = date(2024, 1, 15), date(2024, 7, 15)
+    period = Period(start, end, "regular", ((start, end),))
+    assert compute(REGULAR_PERIODS, D1, "2024-07-15", schedule=[period], frequency=2) == (165, 364)
+
+
 def names_in(source: str, names: set[str]) -> set[str]:
     """The names that are a string constant of a Python source text."""
     constants = [
@@ -354,7 +536,7 @@ def names_in(source: str, names: set[str]) -> set[str]:
 
 
 def test_the_engine_names_no_convention() -> None:
-    names = {row["convention"] for row in REFERENCE}
+    names = {ICMA["convention"], *(row["convention"] for row in REFERENCE)}
     conventions = read(CONVENTIONS)["records"]
     assert conventions["frequency"] and conventions["stub"]
     for record in (record for records in conventions.values() for record in records):

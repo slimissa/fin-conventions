@@ -10,7 +10,7 @@ The records are expected to be valid. tools/validate.py checks them.
 from __future__ import annotations
 
 from calendar import isleap
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from fin_conventions._shared import UnsupportedConvention, check_date, load_records
+from fin_conventions.schedule import Period
 
 
 class MissingInput(ValueError):
@@ -44,15 +45,17 @@ class YearFraction:
 
 @dataclass(frozen=True)
 class _Inputs:
-    """The dates given to year_fraction. The optional ones are None unless the record needs them."""
+    """What year_fraction was given. The optional ones are None unless the record needs them."""
 
     d1: date
     d2: date
     period_end: date | None
     termination_date: date | None
+    schedule: Sequence[Period] | None
+    frequency: int | None
 
 
-def _needed(value: date | None, name: str) -> date:
+def _needed[Value](value: Value | None, name: str) -> Value:
     if value is None:
         raise MissingInput(name)
     return value
@@ -159,6 +162,35 @@ def _whole_years_then_remainder(
     return years + Fraction((end - given.d1).days, 366 if has_leap_day else 365)
 
 
+def _months(start: date, end: date) -> int:
+    """How many months later end is, by year and month only."""
+    return 12 * (end.year - start.year) + end.month - start.month
+
+
+def _period_length_times_frequency(
+    denominator: Mapping[str, Any], given: _Inputs, days: int
+) -> Fraction:
+    schedule = _needed(given.schedule, "schedule")
+    frequency = _needed(given.frequency, "frequency")
+    regular_periods = Fraction(0)
+    for period in schedule:
+        for start, end in period.notional:
+            if _months(start, end) * frequency != 12:
+                raise ValueError(
+                    f"the regular period from {start} to {end} spans {_months(start, end)} months, "
+                    f"and a frequency of {frequency} needs {12 // frequency}"
+                )
+        first, last = max(given.d1, period.start), min(given.d2, period.end)
+        if first >= last:
+            continue
+        if not period.notional:
+            raise ValueError(f"the period from {period.start} to {period.end} has no regular one")
+        for start, end in period.notional:
+            inside = (min(last, end) - max(first, start)).days
+            regular_periods += Fraction(max(inside, 0), (end - start).days)
+    return Fraction(regular_periods, frequency)
+
+
 def _unit(denominator: Mapping[str, Any], given: _Inputs, days: int) -> Fraction:
     return Fraction(days)
 
@@ -175,10 +207,15 @@ DENOMINATORS: dict[str, Callable[[Mapping[str, Any], _Inputs, int], Fraction]] =
     "leap_year_of_period_end": _leap_year_of_period_end,
     "split_by_calendar_year": _split_by_calendar_year,
     "whole_years_then_remainder": _whole_years_then_remainder,
+    "period_length_times_frequency": _period_length_times_frequency,
     "unit": _unit,
 }
-# These two share out calendar days, so no other numerator has a meaning with them.
-_CALENDAR_DAYS_ONLY = ("split_by_calendar_year", "whole_years_then_remainder")
+# These share out calendar days, so no other numerator has a meaning with them.
+_CALENDAR_DAYS_ONLY = (
+    "split_by_calendar_year",
+    "whole_years_then_remainder",
+    "period_length_times_frequency",
+)
 
 
 def _check_supported(numerator: Mapping[str, Any], denominator: Mapping[str, Any]) -> None:
@@ -195,6 +232,46 @@ def _check_supported(numerator: Mapping[str, Any], denominator: Mapping[str, Any
                 raise UnsupportedConvention(rule)
 
 
+def _check_later_date(name: str, value: Any, d1: date, d2: date) -> None:
+    check_date(name, value)
+    if value < d2:
+        raise ValueError(f"{name} ({value}) is before d2 ({d2})")
+
+
+def _check_schedule(name: str, value: Any, d1: date, d2: date) -> None:
+    if not isinstance(value, Sequence) or not all(isinstance(item, Period) for item in value):
+        raise TypeError(f"{name} must be a sequence of Period, as the function {name} returns it")
+    if not value:
+        raise ValueError(f"{name} is empty")
+    for before, after in zip(value, value[1:], strict=False):
+        if before.end != after.start:
+            raise ValueError(
+                f"{name} has a gap or is not in order: a period ends on {before.end}, "
+                f"and the next one starts on {after.start}"
+            )
+    for label, day in (("d1", d1), ("d2", d2)):
+        if not value[0].start <= day <= value[-1].end:
+            raise ValueError(
+                f"{label} ({day}) is outside the {name}, {value[0].start} to {value[-1].end}"
+            )
+
+
+def _check_frequency(name: str, value: Any, d1: date, d2: date) -> None:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError(f"{name} must be an integer, not {type(value).__name__}")
+    if value < 1 or 12 % value:
+        raise ValueError(f"{name} is {value}, and must be 1, 2, 3, 4, 6 or 12")
+
+
+# How each optional input is checked, by its name in schema.json.
+_CHECKS: dict[str, Callable[[str, Any, date, date], None]] = {
+    "period_end": _check_later_date,
+    "termination_date": _check_later_date,
+    "schedule": _check_schedule,
+    "frequency": _check_frequency,
+}
+
+
 def year_fraction(
     record: Mapping[str, Any],
     d1: date,
@@ -202,17 +279,22 @@ def year_fraction(
     *,
     period_end: date | None = None,
     termination_date: date | None = None,
+    schedule: Sequence[Period] | None = None,
+    frequency: int | None = None,
 ) -> YearFraction:
     """The fraction of a year from d1 to d2 under a day-count record.
 
     period_end is the end of the calculation period that the dates belong to. For interest that
     accrues inside a period it is later than d2. termination_date is the date on which the
-    transaction ends. Each must be given when the record names it in needs, even when it equals
-    d2. A record that does not need one ignores it.
+    transaction ends. schedule is what the function schedule returned for the transaction, all of
+    it, and frequency is what periods_per_year returned; the two dates can lie anywhere in the
+    schedule, in one period or across several. Each must be given when the record names it in
+    needs, even when a date equals d2. A record that does not need one ignores it.
 
     Raises:
-      TypeError              an input is not a date, or is a datetime
-      ValueError             d2 is before d1, or an input the record needs is before d2
+      TypeError              an input has the wrong type; a datetime is not a date
+      ValueError             d2 is before d1, a date the record needs is before d2, or the
+                             schedule and the frequency do not fit the dates or each other
       MissingInput           the record needs an input that was not given; the message names it
       UnsupportedConvention  a kind or a rule is not implemented; the message names it
     """
@@ -223,12 +305,15 @@ def year_fraction(
     numerator, denominator = record["numerator"], record["denominator"]
     _check_supported(numerator, denominator)
 
-    optional = {"period_end": period_end, "termination_date": termination_date}
+    optional: dict[str, Any] = {
+        "period_end": period_end,
+        "termination_date": termination_date,
+        "schedule": schedule,
+        "frequency": frequency,
+    }
     for need in record["needs"]:
         value = _needed(optional.get(need), need)
-        check_date(need, value)
-        if value < d2:
-            raise ValueError(f"{need} ({value}) is before d2 ({d2})")
+        _CHECKS[need](need, value, d1, d2)
     used = {name: optional[name] if name in record["needs"] else None for name in optional}
 
     given = _Inputs(d1, d2, **used)

@@ -33,6 +33,25 @@ def test_schema_is_valid_draft_07() -> None:
     jsonschema.Draft7Validator.check_schema(SCHEMA)
 
 
+def without_texts(node: Any) -> Any:
+    """A schema without its descriptions. A field that is named description stays."""
+    if isinstance(node, dict):
+        return {
+            key: without_texts(child)
+            for key, child in node.items()
+            if key != "description" or not isinstance(child, str)
+        }
+    return [without_texts(child) for child in node] if isinstance(node, list) else node
+
+
+def test_the_rules_are_those_of_version_1_1_0() -> None:
+    """Schema 1.1.1 changes descriptions only. The fixture is the schema of release 0.2.0."""
+    rules_now = without_texts({key: value for key, value in SCHEMA.items() if key != "$id"})
+    assert SCHEMA["$id"] == f"{SCHEMA_ID}1.1.1"
+    assert rules_now == load(FIXTURES / "schema_v0.2.0.json")
+    assert "description" in rules_now["definitions"]["meta"]["properties"]
+
+
 def test_every_object_refuses_unknown_keys() -> None:
     def objects(node: Any, path: str) -> Iterator[tuple[str, dict[str, Any]]]:
         if isinstance(node, dict):
@@ -115,7 +134,9 @@ def test_invalid_cases_are_sorted_unique_and_laid_out(layer: str) -> None:
 
 def test_fixture_folders_hold_only_the_files_the_tests_read() -> None:
     for layer in LAYERS:
-        found = {p.relative_to(FIXTURES / layer).as_posix() for p in (FIXTURES / layer).rglob("*.*")}
+        found = {
+            p.relative_to(FIXTURES / layer).as_posix() for p in (FIXTURES / layer).rglob("*.*")
+        }
         assert found == {"invalid.json", "valid/complete.json"}
 
 

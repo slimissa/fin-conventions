@@ -1,4 +1,5 @@
 {
+  "convention": "ACT/ACT.ICMA",
   "periods": [
     {
       "effective": "2003-11-01",
@@ -14,6 +15,10 @@
           "2003-11-01",
           "2004-05-01"
         ]
+      ],
+      "fraction": [
+        1,
+        2
       ]
     },
     {
@@ -30,6 +35,10 @@
           "1998-07-01",
           "1999-07-01"
         ]
+      ],
+      "fraction": [
+        30,
+        73
       ]
     },
     {
@@ -46,6 +55,10 @@
           "1999-07-01",
           "2000-07-01"
         ]
+      ],
+      "fraction": [
+        1,
+        1
       ]
     },
     {
@@ -66,6 +79,10 @@
           "2003-01-15",
           "2003-07-15"
         ]
+      ],
+      "fraction": [
+        337,
+        368
       ]
     },
     {
@@ -82,6 +99,10 @@
           "2003-07-15",
           "2004-01-15"
         ]
+      ],
+      "fraction": [
+        1,
+        2
       ]
     },
     {
@@ -98,6 +119,10 @@
           "1999-07-30",
           "2000-01-30"
         ]
+      ],
+      "fraction": [
+        1,
+        2
       ]
     },
     {
@@ -114,6 +139,10 @@
           "2000-01-30",
           "2000-07-30"
         ]
+      ],
+      "fraction": [
+        38,
+        91
       ]
     },
     {
@@ -134,6 +163,10 @@
           "2000-02-29",
           "2000-05-31"
         ]
+      ],
+      "fraction": [
+        153,
+        368
       ]
     },
     {
@@ -154,6 +187,10 @@
           "2000-02-29",
           "2000-05-30"
         ]
+      ],
+      "fraction": [
+        38,
+        91
       ]
     },
     {
@@ -170,6 +207,10 @@
           "2018-10-31",
           "2019-02-28"
         ]
+      ],
+      "fraction": [
+        7,
+        45
       ]
     },
     {
@@ -186,6 +227,10 @@
           "2019-02-28",
           "2019-06-30"
         ]
+      ],
+      "fraction": [
+        1,
+        3
       ]
     },
     {
@@ -202,6 +247,10 @@
           "2019-06-30",
           "2019-10-31"
         ]
+      ],
+      "fraction": [
+        1,
+        3
       ]
     },
     {
@@ -218,6 +267,10 @@
           "2023-10-15",
           "2024-04-15"
         ]
+      ],
+      "fraction": [
+        15,
+        122
       ]
     },
     {
@@ -234,6 +287,10 @@
           "2024-03-01",
           "2024-09-01"
         ]
+      ],
+      "fraction": [
+        45,
+        368
       ]
     },
     {
@@ -250,6 +307,10 @@
           "2023-02-28",
           "2023-08-31"
         ]
+      ],
+      "fraction": [
+        1,
+        2
       ]
     },
     {
@@ -266,6 +327,10 @@
           "2023-08-31",
           "2024-02-29"
         ]
+      ],
+      "fraction": [
+        1,
+        2
       ]
     },
     {
@@ -282,6 +347,10 @@
           "2024-02-29",
           "2024-08-31"
         ]
+      ],
+      "fraction": [
+        1,
+        2
       ]
     },
     {
@@ -298,6 +367,10 @@
           "2023-12-31",
           "2024-03-31"
         ]
+      ],
+      "fraction": [
+        1,
+        4
       ]
     },
     {
@@ -324,6 +397,10 @@
           "2024-01-15",
           "2024-04-15"
         ]
+      ],
+      "fraction": [
+        219,
+        368
       ]
     },
     {
@@ -342,7 +419,99 @@
           "2025-04-15",
           "2025-07-15"
         ]
+      ],
+      "fraction": [
+        5,
+        52
       ]
     }
-  ]
+  ],
+  "accrued": {
+    "source": {
+      "document": "Guide to the Calculation of Accrued Interest on SWXess",
+      "publisher": "SIX Swiss Exchange",
+      "version": "5.0.1",
+      "date": "2025-01-21",
+      "section": "3.2",
+      "url": "https://www.six-group.com/dam/download/the-swiss-stock-exchange/trading/trading-provisions/clearing-and-settlement/guide-to-calculation-of-accrued-interest-on-swxess.pdf"
+    },
+    "figures": [
+      {
+        "figure": 2,
+        "page": 6,
+        "effective": "2024-04-22",
+        "termination": "2025-10-22",
+        "multiplier": 6,
+        "stub": null,
+        "end_of_month": false,
+        "d1": "2024-10-22",
+        "d2": "2025-01-15",
+        "fraction": [
+          85,
+          364
+        ]
+      },
+      {
+        "figure": 3,
+        "page": 7,
+        "effective": "2023-08-15",
+        "termination": "2025-01-15",
+        "multiplier": 6,
+        "stub": "LongInitial",
+        "end_of_month": false,
+        "d1": "2023-08-15",
+        "d2": "2024-03-15",
+        "fraction": [
+          19443,
+          33488
+        ]
+      },
+      {
+        "figure": 4,
+        "page": 7,
+        "effective": "2023-02-01",
+        "termination": "2024-07-01",
+        "multiplier": 12,
+        "stub": "ShortInitial",
+        "end_of_month": false,
+        "d1": "2023-02-01",
+        "d2": "2023-05-05",
+        "fraction": [
+          93,
+          365
+        ]
+      },
+      {
+        "figure": 5,
+        "page": 8,
+        "effective": "2023-11-30",
+        "termination": "2024-04-30",
+        "multiplier": 3,
+        "stub": "LongFinal",
+        "end_of_month": true,
+        "d1": "2023-11-30",
+        "d2": "2024-04-03",
+        "fraction": [
+          63,
+          184
+        ],
+        "note": "The caption says short and semi-annual. The drawing is long and quarterly, and so is the printed formula, which this value follows."
+      },
+      {
+        "figure": 6,
+        "page": 8,
+        "effective": "2024-01-30",
+        "termination": "2024-06-30",
+        "multiplier": 6,
+        "stub": "ShortFinal",
+        "end_of_month": false,
+        "d1": "2024-01-30",
+        "d2": "2024-05-15",
+        "fraction": [
+          53,
+          182
+        ]
+      }
+    ]
+  }
 }

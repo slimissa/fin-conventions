@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "0.2.0",
-    "schema_version": "1.1.0",
+    "schema_version": "1.1.1",
     "updated": "2026-12-25",
     "description": "Layer A: day-count, business-day, roll, frequency, stub and compounding conventions, with formulas as parameters.",
     "project": "https://github.com/slimissa/fin-conventions",
@@ -631,6 +631,55 @@
           ]
         },
         "note": "The guidance cites no ISDA paragraph. It names the 1994 definitions of the Association Française des Banques, which this project has not read, and ISDA's memo of 1998. The memo does not say whether a 29 February on the last day counts; this record does not count it. See docs/source-notes.md."
+      },
+      {
+        "id": "ACT/ACT.ICMA",
+        "family": "ACT/ACT",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "ACT/ACT.ICMA",
+            "ACT/ACT.ISMA"
+          ],
+          "document": [
+            "ActualActualICMA",
+            "Act/Act (ICMA)",
+            "ActActICMA",
+            "Actual/Actual (ICMA)",
+            "ActualActualUltimo",
+            "Act/Act (ICMA Ultimo)",
+            "ActActISMAUltimo"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "actual_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "period_length_times_frequency"
+        },
+        "needs": [
+          "schedule",
+          "frequency"
+        ],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A006",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document",
+            "published_example"
+          ],
+          "reference": "ISDA, EMU and Market Conventions: Recent Developments (BS:9951.1, 25 November 1998), pages 3 and 5 to 9",
+          "last_checked": "2026-12-27"
+        },
+        "note": "Covers the FpML codes ACT/ACT.ICMA and ACT/ACT.ISMA. Both follow Rule 251, one under the 2021 ISDA Definitions and the other under those of 2000, and the formula is the same. The guidance, row A015, ties ACT/ACT.ISMA to coupons that fall at the end of the month; the schedule expresses that, and the formula does not. The regular periods are counted from the anchor of the schedule, also behind an odd period. See docs/source-notes.md."
       },
       {
         "id": "NL/365",
