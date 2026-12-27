@@ -1,6 +1,6 @@
 # ADR 0002: Layer B accepts every MIC in use
 
-- Status: Accepted, 2026-12-23
+- Status: Accepted, 2026-12-23. Control approved the amended D11 on 2026-12-25
 - Amends: D11 of [ADR 0001](0001-registry-charter.md)
 
 ## Context

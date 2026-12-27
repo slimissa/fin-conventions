@@ -75,3 +75,36 @@ def test_every_tool_is_seen_to_fail_and_to_be_unable_to_run() -> None:
         text = (ROOT / f"tests/test_{tool}.py").read_text(encoding="utf-8")
         assert re.search(r"== 1\b|\b1 if\b|, 1\)", text), f"{tool}: no test reaches exit code 1"
         assert re.search(r"== 2\b", text), f"{tool}: no test reaches exit code 2"
+
+
+def confused_calendars(text: str) -> list[str]:
+    """The sentences that name both the SOFR rate and the bond market's USGS calendar.
+
+    SOFR has a calendar of its own. A table cell or a line ends a sentence too.
+    """
+    sentences = re.split(r"(?<=[.!?;:])\s+|\s\|\s|\n\s*\n|\n(?=[-|#])", text)
+    return [
+        sentence
+        for sentence in sentences
+        if "USGS" in sentence and "SOFR" in sentence and "never `USGS`" not in sentence
+    ]
+
+
+def test_no_document_uses_the_bond_calendar_for_sofr() -> None:
+    documents = [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]
+    assert len(documents) > 4
+    found = {path.name: confused_calendars(path.read_text(encoding="utf-8")) for path in documents}
+    assert {name: sentences for name, sentences in found.items() if sentences} == {}
+
+
+@pytest.mark.parametrize(
+    ("text", "count"),
+    [
+        ("SOFR is published on\n`USGS` days.", 1),
+        ("SOFR uses `US-NYFED-SOFR`, never `USGS`.", 0),
+        ("Bonds use `USGS`. SOFR has its own calendar.", 0),
+        ("| `USGS` for bonds | SOFR |", 0),
+    ],
+)
+def test_a_confused_calendar_is_noticed(text: str, count: int) -> None:
+    assert len(confused_calendars(text)) == count
