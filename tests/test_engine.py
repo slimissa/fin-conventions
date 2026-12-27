@@ -59,7 +59,11 @@ def thirty(d1_rules: list[str], d2_rules: list[str], *needs: str) -> Any:
     return record
 
 
-RECORDS = load_day_counts(CONVENTIONS)
+ALL_RECORDS = load_day_counts(CONVENTIONS)
+# The records whose formula the engine cannot compute yet, because it cannot count business days.
+# The tests that go over every record leave them out: there is nothing to compute.
+WAITING = ["BUS/252"]
+RECORDS = {name: record for name, record in ALL_RECORDS.items() if name not in WAITING}
 ACTUAL = formula("actual_days", "fixed", 360)
 NO_LEAP = formula("actual_days_excluding_feb_29", "fixed", 365)
 PERIOD_END = formula("actual_days", "leap_year_of_period_end", None, "period_end")
@@ -147,12 +151,12 @@ def test_every_record_has_a_reference_value() -> None:
 def test_every_record_is_computed_or_waits_for_a_listed_kind() -> None:
     waiting = [
         name
-        for name, record in RECORDS.items()
+        for name, record in ALL_RECORDS.items()
         if any(record[part]["kind"] in kinds for part, kinds in NOT_IMPLEMENTED.items())
     ]
-    assert waiting == []
+    assert waiting == WAITING
     d1, d2 = date(2024, 1, 15), date(2024, 7, 15)
-    for name in RECORDS.keys() - waiting:
+    for name in RECORDS:
         result = year_fraction(
             RECORDS[name], d1, d2, period_end=d2, termination_date=d2, **years_back(d2, 1)
         )
@@ -260,6 +264,14 @@ def test_unsupported_kind(part: str, kind: str) -> None:
     record[part]["kind"] = kind
     with pytest.raises(UnsupportedConvention, match=f"^{kind}$"):
         compute(record, "2024-01-01", "2024-02-01")
+
+
+@pytest.mark.parametrize("name", WAITING)
+def test_a_record_that_waits_is_refused_by_its_kind(name: str) -> None:
+    """The kind is named, and not the calendar: with one, the engine still could not compute it."""
+    assert ALL_RECORDS[name]["needs"] == ["business_calendar"]
+    with pytest.raises(UnsupportedConvention, match="^business_days$"):
+        compute(ALL_RECORDS[name], "2024-01-01", "2024-02-01")
 
 
 def test_a_rule_is_never_passed_over() -> None:

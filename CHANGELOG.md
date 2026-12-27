@@ -11,6 +11,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - The engine builds schedules. `schedule` cuts the time between two dates into periods, from a frequency, a multiplier and, when they do not fill it, a stub. `shift` moves one date by a number of periods. Every date is counted from one anchor, so a schedule that starts on the 31st does not drift to the 30th. Dates are unadjusted: weekends and holidays play no part.
 - Each period of a schedule carries the regular periods that it lies in, in `notional`. For an odd period, they are the ones around it, counted from the anchor of the schedule. `periods_per_year` says how many regular periods make a year.
 - `ACT/ACT.ICMA`, the day count of most bonds. It also covers the FpML code `ACT/ACT.ISMA`, which has the same formula. It divides by the regular periods of a schedule, and the record says how. The engine computes it: `year_fraction` takes the `schedule` and the `frequency`. It reproduces the eight amounts that ISDA published for this method in 1998 and the fractions that SIX prints in its guide to accrued interest.
+- `BUS/252`, business days divided by 252, as data. The contract names the calendar. The engine refuses this record until it can count business days.
 - Schedules and `ACT/ACT.ICMA` are compared with QuantLib 1.44.1, on fixed lists at every change and on random cases every week. They have the same dates, and the same fractions once QuantLib is given the same regular periods.
 
 ### Changed

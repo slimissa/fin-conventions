@@ -409,6 +409,14 @@
       "contains": "\"ACT/ACT.ISMA\""
     },
     {
+      "file": "conventions.json",
+      "contains": "\"id\": \"BUS/252\""
+    },
+    {
+      "file": "tests/test_engine.py",
+      "contains": "WAITING = [\"BUS/252\"]"
+    },
+    {
       "file": "fin_conventions/day_count.py",
       "contains": "\"period_length_times_frequency\": _period_length_times_frequency"
     },

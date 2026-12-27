@@ -739,6 +739,49 @@
           ]
         },
         "note": "The guidance leaves out 29 February, and does not say what happens when a period starts or ends on that day. This record leaves out each one that falls after the first day and up to the last day included, as QuantLib does. The guidance cites no ISDA paragraph and gives no FpML code, so the id is this registry's own. See docs/source-notes.md."
+      },
+      {
+        "id": "BUS/252",
+        "family": "BUS",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "BUS/252"
+          ],
+          "document": [
+            "Business252",
+            "BUS/252",
+            "BusTwoFiftyTwo",
+            "Calculation/252"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "numerator": {
+          "kind": "business_days",
+          "d1_rules": [],
+          "d2_rules": []
+        },
+        "denominator": {
+          "kind": "fixed",
+          "days": 252
+        },
+        "needs": [
+          "business_calendar"
+        ],
+        "source": {
+          "document": "Harmonisation of critical OTC derivatives data elements (other than UTI and UPI): Revised CDE Technical Guidance – version 4",
+          "version": "4",
+          "section": "Table 4, A018",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-27"
+        },
+        "note": "The contract says which calendar decides what a business day is. The reference engine does not compute this convention yet, because it cannot count business days. The guidance and ISDA cite 2021 ISDA Definitions, section 4.6.1, paragraph (x); the FpML scheme cites paragraph (v). See docs/source-notes.md."
       }
     ],
     "business_day": [],

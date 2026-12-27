@@ -31,7 +31,11 @@ STUBS = load_stubs(ROOT / "conventions.json")
 
 # These need a schedule that holds the dates, so they have properties of their own at the end.
 WITH_SCHEDULE = ("ACT/ACT.ICMA",)
-WITH_DATES = {name: record for name, record in RECORDS.items() if name not in WITH_SCHEDULE}
+# The engine cannot count business days yet, so there is no fraction to check.
+NOT_COMPUTED = ("BUS/252",)
+WITH_DATES = {
+    name: record for name, record in RECORDS.items() if name not in (*WITH_SCHEDULE, *NOT_COMPUTED)
+}
 
 FIRST, LAST = date(1901, 1, 1), date(2199, 12, 31)
 ONE_DAY = timedelta(days=1)
@@ -123,7 +127,8 @@ def test_two_parts_do_not_always_add_up(name: str) -> None:
 
 
 def test_every_record_is_additive_or_has_a_counterexample() -> None:
-    assert sorted([*ADDITIVE, *NOT_ADDITIVE, *WITH_SCHEDULE]) == sorted(RECORDS)
+    named = [*ADDITIVE, *NOT_ADDITIVE, *WITH_SCHEDULE, *NOT_COMPUTED]
+    assert sorted(named) == sorted(RECORDS)
 
 
 @given(any_date.filter(lambda day: (day.month, day.day) != (2, 29)))
