@@ -65,6 +65,8 @@ def test_inventory_makefile_and_workflow_list_the_same_commands() -> None:
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     recipe = makefile.split("\ngate:\n")[1].replace("$(PYTHON)", "python3")
     workflow = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+    # The audit needs the network and its answer changes with the day.
+    workflow = workflow.split("\n  audit:\n")[0]
     install, *checks = re.findall(r"^\s+run: (.+)$", workflow, flags=re.MULTILINE)
     assert "pip install" in install
     assert inventory == [*checks, "python3 tools/check_siblings_current.py"]

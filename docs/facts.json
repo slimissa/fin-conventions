@@ -67,11 +67,11 @@
     },
     {
       "name": "iso10383",
-      "version": "1.1.10"
+      "version": "1.2.0"
     },
     {
       "name": "iso3166",
-      "version": "1.15.7"
+      "version": "1.15.8"
     },
     {
       "name": "iso4217",

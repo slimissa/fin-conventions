@@ -18,13 +18,20 @@ WORKFLOWS = {path.name: path.read_text(encoding="utf-8") for path in sorted(FOLD
 VALIDATE = WORKFLOWS["validate.yml"]
 SCHEDULED = WORKFLOWS["scheduled-checks.yml"]
 DIVERGENCE = WORKFLOWS["divergence.yml"]
-CHECKS, REPORT = SCHEDULED.split("\n  report:\n")
+GATE, AUDIT = VALIDATE.split("\n  audit:\n")
+CHECKS, REST = SCHEDULED.split("\n  audit:\n")
+DAILY_AUDIT, REPORT = REST.split("\n  report:\n")
 WEEKLY, WEEKLY_REPORT = DIVERGENCE.split("\n  report:\n")
 INSTALL = "python3 -m pip install -r requirements-dev.txt -c constraints.txt"
 INSTALL_QUANTLIB = (
     "python3 -m pip install -r requirements-divergence.txt -c constraints.txt "
     "-c constraints-divergence.txt"
 )
+PIP_AUDIT = [
+    "python3 -m pip install pip-audit==2.10.1",
+    "python3 -m pip_audit --strict -r requirements-divergence.txt -r constraints.txt "
+    "-r constraints-divergence.txt",
+]
 EVERY_WORKFLOW = pytest.mark.parametrize("name", WORKFLOWS)
 
 # A sibling's release must not turn a push red, so this one runs on the schedule only.
@@ -60,7 +67,7 @@ def test_the_workflows() -> None:
 
 
 def test_make_gate_runs_what_the_workflow_runs() -> None:
-    install, *checks = workflow_commands(VALIDATE)
+    install, *checks = workflow_commands(GATE)
     assert install == INSTALL
     assert checks == make_recipe(MAKEFILE, "gate")
 
@@ -86,6 +93,14 @@ def test_scheduled_workflow_runs_the_checks_that_depend_on_the_day() -> None:
     assert "          fetch-depth: 0\n" in CHECKS
 
 
+def test_dependencies_are_audited_on_each_push_and_every_day() -> None:
+    assert workflow_commands(AUDIT) == workflow_commands(DAILY_AUDIT) == PIP_AUDIT
+    assert AUDIT.strip() == DAILY_AUDIT.strip()
+    # The answer changes with the day, so a push without a change could fail the gate.
+    inventory = (ROOT / "tools/sentinel_gates.json").read_text(encoding="utf-8")
+    assert "audit" not in MAKEFILE + inventory
+
+
 def test_weekly_workflow_runs_quantlib() -> None:
     assert workflow_commands(WEEKLY) == [
         INSTALL_QUANTLIB,
@@ -103,7 +118,7 @@ def test_quantlib_is_pinned_and_stays_out_of_the_gate() -> None:
     assert wanted == "-r requirements-dev.txt\nquantlib\n"
     for name in ("requirements.txt", "requirements-dev.txt", "constraints.txt"):
         assert "quantlib" not in (ROOT / name).read_text(encoding="utf-8").lower()
-    assert "divergence" not in VALIDATE + CHECKS + MAKEFILE
+    assert "divergence" not in GATE + CHECKS + MAKEFILE
 
 
 @pytest.mark.parametrize(("text", "count"), [(CHECKS, 5), (WEEKLY, 2)])
@@ -145,8 +160,10 @@ def test_common_settings(name: str) -> None:
     jobs = len(re.findall(r"^  \w+:\n(?=    )", text.split("\njobs:\n")[1], flags=re.MULTILINE))
     assert text.count("    runs-on: ubuntu-24.04\n") == jobs
     assert text.count("    timeout-minutes: 15\n") == jobs
-    assert text.count("persist-credentials: false") == text.count("actions/checkout@") == 1
-    assert 'python-version: "3.12"' in text
+    # The report job needs neither the repository nor Python.
+    working = jobs - text.count("\n  report:\n")
+    assert text.count("persist-credentials: false") == text.count("actions/checkout@") == working
+    assert text.count('python-version: "3.12"') == text.count("actions/setup-python@") == working
 
 
 def test_when_the_workflows_run() -> None:
@@ -167,13 +184,14 @@ def test_only_the_report_job_may_write_and_only_issues() -> None:
 
 def test_both_report_jobs_differ_only_in_their_words() -> None:
     expected = REPORT.replace("Scheduled checks failing", "QuantLib divergence check failing")
+    expected = expected.replace("needs: [checks, audit]", "needs: checks")
     expected = expected.replace("The daily checks", "The weekly QuantLib comparison")
     assert WEEKLY_REPORT == expected != REPORT
 
 
 def test_report_runs_only_after_a_scheduled_failure() -> None:
     assert REPORT.startswith(
-        "    needs: checks\n    if: ${{ failure() && github.event_name == 'schedule' }}\n"
+        "    needs: [checks, audit]\n    if: ${{ failure() && github.event_name == 'schedule' }}\n"
     )
     assert "GH_TOKEN: ${{ github.token }}" in REPORT
     assert "uses:" not in REPORT

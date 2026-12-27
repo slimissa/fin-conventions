@@ -94,7 +94,7 @@ if [ "$dry_run" = 1 ]; then
   [ "$resume" = 1 ] || echo "5. commit ${files[*]} as 'Release $tag', and push it to main"
   echo "6. wait up to $ci_timeout seconds for CI to succeed for that commit"
   echo "7. create the annotated tag $tag from the changelog section, read it back, and push it"
-  echo "8. commit docs/$tag-verification.md, and push it"
+  echo "8. commit docs/$tag-verification.md and its SHA-256, and push them"
   echo "9. print the gh release create command"
   exit 0
 fi
@@ -152,10 +152,10 @@ fi
 echo "pushed $tag on $commit"
 
 step "8. The verification report"
-late="$tag is released. Only docs/$tag-verification.md is missing: commit and push it by hand"
+late="$tag is released. Only docs/$tag-verification.md and its .sha256 are missing: commit and push them by hand"
 python3 tools/release_steps.py report --version "$version" \
   --log "$work/gates.json" --runs "$work/runs.json" || die "$late"
-git add -- "docs/$tag-verification.md"
+git add -- "docs/$tag-verification.md" "docs/$tag-verification.md.sha256"
 git commit --quiet -m "docs: verification report for $tag" || die "$late"
 git push --quiet origin main || die "$late"
 

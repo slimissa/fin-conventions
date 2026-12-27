@@ -4,6 +4,12 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- The ISO 3166 and ISO 10383 lists come from iso3166 v1.15.8 and iso10383 v1.2.0. Their codes are the same.
+- The packages this repository uses for its checks are looked up in a database of known vulnerabilities on each push and every day.
+- Each verification report in `docs/` has its SHA-256 beside it.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

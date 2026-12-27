@@ -4,10 +4,10 @@
     "review_by": "2027-03-01",
     "snapshot_sha256": "501d01c78db68530808b8e25e52e3eaf5d51deed8d0dc9c2b2fbb9c31c7cf4e2",
     "source": "iso3166",
-    "source_commit": "7ca301c11696c19744935830a89b806be054da46",
-    "source_sha256": "30cf0f701e7056009554116b20e87cbd3377497df68cd33702de4cbcb2af6fee",
-    "source_url": "https://raw.githubusercontent.com/slimissa/iso3166/refs/tags/v1.15.7/iso3166.json",
-    "source_version": "1.15.7",
-    "vendored_at": "2026-12-24"
+    "source_commit": "aafc65f3c92a0b3a5e12a30bf2545a25428b9ea4",
+    "source_sha256": "3882cce68d4ec6fc3468246467ae614479542388509536a9f6ac08e99d501cd0",
+    "source_url": "https://raw.githubusercontent.com/slimissa/iso3166/refs/tags/v1.15.8/iso3166.json",
+    "source_version": "1.15.8",
+    "vendored_at": "2026-12-26"
   }
 }

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
 from importlib import metadata
 from pathlib import Path
 from typing import Any
 
 import pytest
-from common import CannotRun
+from common import CannotRun, sha256
 from release_steps import main, push_workflow, push_workflows
 from repo_tree import git, write
 
@@ -88,7 +89,7 @@ def test_every_workflow_a_push_starts_is_waited_for() -> None:
         ("on: [workflow_dispatch]\n", False),
         ("on:\n  push:\n  pull_request:\n", True),
         ("on:\n  push:\n    branches: [main]\n", True),
-        ("on:\n  schedule:\n    - cron: \"1 2 * * *\"\n  workflow_dispatch:\n", False),
+        ('on:\n  schedule:\n    - cron: "1 2 * * *"\n  workflow_dispatch:\n', False),
     ],
 )
 def test_push_trigger_is_read(trigger: str, started: bool) -> None:
@@ -266,6 +267,48 @@ def test_report(tree: Path) -> None:
     assert f"| Tag object | `{git(tree, 'rev-parse', 'v1.2.3')}` |" in text
     assert "| CI: validate | <https://example.org/1> |" in text
     assert "| `python3 tools/demo.py` | 0 |" in text
+    assert wrong_reports(tree) == []
+
+
+def wrong_reports(root: Path) -> list[str]:
+    """The reports whose hash file is missing or says something else, and the other way round."""
+    wrong = []
+    reports = {path for path in (root / "docs").glob("v*-verification.md")}
+    hashed = {path.with_suffix("") for path in (root / "docs").glob("*.sha256")}
+    for path in reports | hashed:
+        name = path.relative_to(root).as_posix()
+        beside = root / f"{name}.sha256"
+        if not (path.is_file() and beside.is_file()):
+            wrong.append(name)
+        elif beside.read_bytes() != f"{sha256(path.read_bytes())}  {name}\n".encode():
+            wrong.append(name)
+    return sorted(wrong)
+
+
+def test_every_verification_report_matches_its_hash() -> None:
+    assert {"v0.1.0-verification.md", "v0.2.0-verification.md"} <= {
+        path.name for path in (ROOT / "docs").iterdir()
+    }
+    assert wrong_reports(ROOT) == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda docs: (docs / "v1.0.0-verification.md").write_text("changed\n", encoding="utf-8"),
+        lambda docs: (docs / "v1.0.0-verification.md").unlink(),
+        lambda docs: (docs / "v1.0.0-verification.md.sha256").unlink(),
+    ],
+)
+def test_changed_report_is_noticed(tmp_path: Path, change: Callable[[Path], Any]) -> None:
+    docs, name = tmp_path / "docs", "v1.0.0-verification.md"
+    docs.mkdir()
+    (docs / name).write_text("report\n", encoding="utf-8")
+    digest = sha256((docs / name).read_bytes())
+    (docs / f"{name}.sha256").write_text(f"{digest}  docs/{name}\n", encoding="utf-8")
+    assert wrong_reports(tmp_path) == []
+    change(docs)
+    assert wrong_reports(tmp_path) == [f"docs/{name}"]
 
 
 @pytest.mark.parametrize("args", [[], ["ci", "--commit", "HEAD", "--runs", "x"], ["gates"]])

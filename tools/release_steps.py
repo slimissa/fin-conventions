@@ -11,7 +11,7 @@
   notes --version X.Y.Z --out FILE  write the changelog section of a version to FILE
   tag --version X.Y.Z --notes FILE  the message of the tag vX.Y.Z is exactly FILE
   report --version X.Y.Z --log FILE --runs FILE
-                                    write docs/vX.Y.Z-verification.md
+                                    write docs/vX.Y.Z-verification.md, and its SHA-256 beside it
 
 Exits 1 when the answer is no: a wrong package, a failed gate, a failed or cancelled run, a tag
 message that differs. Exits 2 when there is no answer. For `ci` that means a run is missing or
@@ -42,6 +42,7 @@ from common import (
     parse_json,
     read_bytes,
     run_git,
+    sha256,
     version_argument,
     write_file,
 )
@@ -241,8 +242,11 @@ def verification(args: Any, report: Report) -> str:
         "```",
     ]
     name = f"docs/v{version}-verification.md"
-    write_file(args.root / name, ("\n".join(lines) + "\n").encode("utf-8"))
-    return f"wrote {name}"
+    content = ("\n".join(lines) + "\n").encode("utf-8")
+    write_file(args.root / name, content)
+    # The format of sha256sum, so that `sha256sum --check` reads it from the root.
+    write_file(args.root / f"{name}.sha256", f"{sha256(content)}  {name}\n".encode())
+    return f"wrote {name} and {name}.sha256"
 
 
 def commit_argument(text: str) -> str:

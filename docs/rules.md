@@ -12,7 +12,7 @@ These are the release and hygiene rules this repository follows, and the place w
 | E2 | A release starts only for a new version that the changelog describes | `scripts/release.sh`, step 2, with `tools/check_release.py` |
 | E3 | Every place that holds the version changes together, and is then compared | `scripts/release.sh`, step 3, with `tools/bump_version.py`. `tools/check_release.py` compares the places |
 | E4 | What the release generates is checked after it is generated | `scripts/release.sh`, step 4, runs `tools/gen_registry_release.py` and `tools/gen_facts.py` again with `--check`. There are several generators, so the gates do the comparing |
-| E5 | Every check that CI runs also runs before the release commit exists | `scripts/release.sh`, step 4, runs `tools/sentinel_gates.json`. `tests/test_sentinel.py` holds that list to the one CI runs |
+| E5 | Every check that CI runs also runs before the release commit exists | `scripts/release.sh`, step 4, runs `tools/sentinel_gates.json`. `tests/test_sentinel.py` holds that list to the one CI runs. The dependency audit is the exception: its answer changes with the day, and step 6 waits for it |
 | E6 | Every workflow that a push starts must finish before anything is tagged | `scripts/release.sh`, step 6. `tools/release_steps.py` reads the list from `.github/workflows/` and stops when it cannot tell what a push starts |
 | E7 | A tag is created only when all of them succeeded | `scripts/release.sh`, step 7. The message is read back from the tag before the tag is pushed |
 | E8 | A pushed tag is never moved or replaced | `scripts/release.sh` has no command that changes a pushed tag. The daily workflow compares the newest release with its manifest |
@@ -32,5 +32,5 @@ These are the release and hygiene rules this repository follows, and the place w
 | H6d | A check says something only about the object it was made for | `tools/validate.py` checks each data file against its own definition. `tools/gen_registry_release.py` refuses a shallow clone, where a release could be missed |
 | H7 | A check that could not run has failed | `tools/common.py` gives it exit code 2, and `tools/sentinel_gates.json` accepts only 0 |
 | H8 | Every tool runs somewhere, or its broken parts stay unseen | `tests/test_ci.py` fails on a tool that is neither in the gate nor excused with a reason |
-| H9 | Every lockfile is audited on each push | Not applicable: no lockfile exists before phase F4b, which adds `Cargo.lock` and a daily `cargo audit` (D10) |
+| H9 | Every lockfile is audited on each push | The `audit` job of `.github/workflows/validate.yml` runs `pip-audit` on `constraints.txt` and the QuantLib pin on each push. `.github/workflows/scheduled-checks.yml` does it every day. `Cargo.lock` comes with phase F4b and gets a daily `cargo audit` (D10) |
 | H10 | A check that has never been seen to fail proves nothing | `tests/test_rules.py` requires a test file for each tool, with a case for exit code 1 and one for exit code 2 |

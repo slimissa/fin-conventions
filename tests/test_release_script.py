@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+from common import sha256
 from repo_tree import copy_repository, git, read, write
 
 VERSION = "9.8.7"
@@ -151,6 +152,12 @@ def assert_released(world: World, commits: list[str]) -> None:
     assert message == section and "é" in message
     report = git(world.origin, "show", f"main:{REPORT}")
     assert released in report and "https://example.org/run/7" in report
+    digest = sha256((world.repo / REPORT).read_bytes())
+    assert git(world.origin, "show", f"main:{REPORT}.sha256") == f"{digest}  {REPORT}"
+    assert git(world.origin, "show", "--name-only", "--format=", "main").splitlines() == [
+        REPORT,
+        f"{REPORT}.sha256",
+    ]
     gates = read(world.repo / "tools/sentinel_gates.json")["gates"]
     for command in [" ".join(gate["argv"]) for gate in gates]:
         assert f"| `{command}` | 0 |" in report

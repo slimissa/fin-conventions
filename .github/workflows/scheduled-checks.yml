@@ -1,6 +1,6 @@
 name: scheduled-checks
 
-# Dates pass and sibling registries release on days when nobody pushes.
+# Dates pass, sibling registries release and vulnerabilities are found on days when nobody pushes.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -50,8 +50,29 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tools/gen_registry_release.py --check-newest-tag
 
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: python3 -m pip install pip-audit==2.10.1
+
+      # The three files name every package of this repository, development and QuantLib included.
+      - name: Look for known vulnerabilities in the pinned dependencies
+        run: python3 -m pip_audit --strict -r requirements-divergence.txt -r constraints.txt -r constraints-divergence.txt
+
   report:
-    needs: checks
+    needs: [checks, audit]
     if: ${{ failure() && github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
