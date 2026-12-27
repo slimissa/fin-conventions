@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from datetime import date, timedelta
 from fractions import Fraction
 from pathlib import Path
@@ -12,10 +13,20 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from fin_conventions import load_day_counts, year_fraction
+from fin_conventions import (
+    Period,
+    load_day_counts,
+    load_frequencies,
+    load_stubs,
+    schedule,
+    shift,
+    year_fraction,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = load_day_counts(ROOT / "conventions.json")
+FREQUENCIES = load_frequencies(ROOT / "conventions.json")
+STUBS = load_stubs(ROOT / "conventions.json")
 
 FIRST, LAST = date(1901, 1, 1), date(2199, 12, 31)
 ONE_DAY = timedelta(days=1)
@@ -134,6 +145,148 @@ def test_lowest_terms_and_nearest_float(dates: list[date]) -> None:
         assert math.gcd(result.numerator, result.denominator) == 1, shown(name, *dates)
         error = abs(Fraction(result.value) - Fraction(result.numerator, result.denominator))
         assert error <= Fraction(math.ulp(result.value)) / 2, shown(name, *dates)
+
+
+# --- schedules
+
+
+@dataclass(frozen=True)
+class Plan:
+    """What a schedule is made from, and the day its regular periods are counted from."""
+
+    unit: str
+    multiplier: int
+    effective: date
+    termination: date
+    end_of_month: bool
+    stub: str | None
+    first: date | None = None
+    last: date | None = None
+
+    def periods(self) -> tuple[Period, ...]:
+        return schedule(
+            FREQUENCIES[self.unit],
+            self.effective,
+            self.termination,
+            multiplier=self.multiplier,
+            end_of_month=self.end_of_month,
+            stub=None if self.stub is None else STUBS[self.stub],
+            first_regular_start=self.first,
+            last_regular_end=self.last,
+        )
+
+    def move(self, anchor: date, count: int) -> date:
+        return shift(
+            anchor,
+            count,
+            FREQUENCIES[self.unit],
+            multiplier=self.multiplier,
+            end_of_month=self.end_of_month,
+        )
+
+
+LENGTHS = {"D": 1, "W": 7, "M": 28, "Y": 365}
+
+
+def ends_its_month(day: date) -> bool:
+    return (day + ONE_DAY).day == 1
+
+
+@st.composite
+def plans(draw: st.DrawFn) -> Plan:
+    """Schedules of at most about 40 periods, with a stub, with inner dates or with neither."""
+    unit = draw(st.sampled_from(sorted(LENGTHS)))
+    multiplier = draw(st.integers(1, 6 if unit == "Y" else 24))
+    anchor = draw(any_date)
+    length = LENGTHS[unit] * multiplier
+    kind = draw(st.sampled_from([*sorted(STUBS), "exact", "inner"]))
+    keeps = unit in "MY" and ends_its_month(anchor) and draw(st.booleans())
+    count = draw(st.integers(1, 40))
+    if kind in STUBS:
+        other = timedelta(days=draw(st.integers(1, length * count)))
+        first, last = (
+            (anchor - other, anchor) if kind.endswith("Initial") else (anchor, anchor + other)
+        )
+        return Plan(unit, multiplier, first, last, keeps, kind)
+    exact = Plan(unit, multiplier, anchor, anchor, keeps, None)
+    start, end = sorted((anchor, exact.move(anchor, draw(st.sampled_from([-count, count])))))
+    if kind == "exact":
+        return Plan(unit, multiplier, start, end, keeps, None)
+    early = start - timedelta(days=draw(st.integers(1, length * 2)))
+    late = end + timedelta(days=draw(st.integers(1, length * 2)))
+    with_first, with_last = draw(st.sampled_from([(True, True), (True, False), (False, True)]))
+    return Plan(
+        unit,
+        multiplier,
+        early if with_first else start,
+        late if with_last else end,
+        keeps,
+        None,
+        start if with_first else None,
+        end if with_last else None,
+    )
+
+
+@given(plans())
+def test_periods_touch_and_fill_the_schedule(plan: Plan) -> None:
+    periods = plan.periods()
+    assert periods[0].start == plan.effective
+    assert periods[-1].end == plan.termination
+    assert all(period.start < period.end for period in periods)
+    assert all(a.end == b.start for a, b in zip(periods, periods[1:], strict=False))
+
+
+@given(plans())
+def test_only_the_named_end_of_a_schedule_is_odd(plan: Plan) -> None:
+    kinds = [period.kind for period in plan.periods()]
+    if plan.stub is None:
+        inside = kinds[plan.first is not None : len(kinds) - (plan.last is not None)]
+        assert inside == ["regular"] * len(inside)
+        return
+    outer = kinds.pop(0 if plan.stub.endswith("Initial") else -1)
+    assert kinds == ["regular"] * len(kinds)
+    allowed = {"regular", "short"} if plan.stub.startswith("Short") else {"regular", "long"}
+    # With no period to join, a long stub is short.
+    assert outer in allowed or (outer == "short" and not kinds)
+
+
+@given(plans())
+def test_regular_periods_are_counted_from_the_anchor(plan: Plan) -> None:
+    periods = plan.periods()
+    start, end = plan.first or plan.effective, plan.last or plan.termination
+    regular = [p for p in periods if p.kind == "regular" and start <= p.start and p.end <= end]
+    found = [(period.start, period.end) for period in regular]
+
+    def from_the_start() -> list[tuple[date, date]]:
+        return [(plan.move(start, i), plan.move(start, i + 1)) for i in range(len(found))]
+
+    def from_the_end() -> list[tuple[date, date]]:
+        return [(plan.move(end, -i), plan.move(end, 1 - i)) for i in range(len(found), 0, -1)]
+
+    if plan.stub is None:
+        assert found == from_the_start() or found == from_the_end()
+    else:
+        assert found == (from_the_end() if plan.stub.endswith("Initial") else from_the_start())
+
+
+@given(plans())
+def test_end_of_month_holds_everywhere_but_at_the_outer_end_of_a_stub(plan: Plan) -> None:
+    if not plan.end_of_month:
+        return
+    periods = plan.periods()
+    dates = [periods[0].start, *(period.end for period in periods)]
+    if plan.first is not None or (plan.stub or "").endswith("Initial"):
+        dates.pop(0)
+    if plan.last is not None or (plan.stub or "").endswith("Final"):
+        dates.pop()
+    assert dates and all(map(ends_its_month, dates))
+
+
+@given(plans())
+def test_year_fractions_of_the_periods_add_up(plan: Plan) -> None:
+    parts = [fraction("ACT/360", p.start, p.end, p.end) for p in plan.periods()]
+    whole = fraction("ACT/360", plan.effective, plan.termination, plan.termination)
+    assert sum(parts) == whole
 
 
 @pytest.mark.parametrize(

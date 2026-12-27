@@ -2,26 +2,36 @@
 """Compare the engine with QuantLib, an independent implementation of the same conventions.
 
 QuantLib is an oracle: it confirms a formula that was written from a document, and it never
-decides who is right. Two files hold what the pinned release says, so that the gate does not need
-the library itself:
+decides who is right. Three files hold what the pinned release says, so that the gate does not
+need the library itself:
 
-  tools/quantlib/day_counters.json         the name of every day counter, a coverage universe
-  tests/fixtures/engine/quantlib_grid.csv  one row per pair of dates, one column per comparison
+  tools/quantlib/day_counters.json
+      the name of every day counter, a coverage universe
+  tests/fixtures/engine/quantlib_grid.csv
+      day counts: one row per pair of dates, one column per comparison
+  tests/fixtures/engine/quantlib_schedules.csv
+      schedules: one row each, with the inputs and QuantLib's dates
 
-A column holds a number of days when the convention has a fixed denominator, and the year fraction
+A day count is a number of days when the convention has a fixed denominator, and the year fraction
 as QuantLib prints it otherwise. An empty value repeats the one to its left, which keeps the file
-small: most conventions agree on most pairs. Numbers of days must be equal. Year fractions may differ by
-1e-11, because QuantLib computes with floats.
+small: most conventions agree on most pairs. Numbers of days must be equal. Year fractions may
+differ by 1e-11, because QuantLib computes with floats.
 
-  --check              needs no QuantLib. Both files match the hashes in their meta files, the
-                       grid has the pairs and columns this tool defines, the engine agrees with
-                       every value or docs/divergence_triage.json covers the difference, every
-                       verdict there is used, and each record states the evidence it has
+The dates of a schedule must be equal. QuantLib has no name for a long stub, so its own schedule
+with a short stub is taken, and the inner boundary of the stub is removed. No date that the
+engine computed is ever given to QuantLib.
+
+  --check              needs no QuantLib. The files match the hashes in their meta files and have
+                       the rows and columns this tool defines. The engine agrees with every day
+                       count, or docs/divergence_triage.json covers the difference, and every
+                       verdict there is used. The engine agrees with every schedule: there is no
+                       verdict for those. Each day-count record states the evidence it has
   --write --date YYYY-MM-DD
-                       needs QuantLib. Writes both files and their meta files
-  --check-live [--pairs N] [--seed S]
-                       needs QuantLib. Builds both files again and compares them byte for byte,
-                       then compares the engine with QuantLib on N random pairs of dates
+                       needs QuantLib. Writes the files and their meta files
+  --check-live [--pairs N] [--schedules N] [--seed S]
+                       needs QuantLib. Builds the files again and compares them byte for byte,
+                       then compares the engine with QuantLib on random pairs of dates and on
+                       random schedules
 
 Exits 1 on a difference without a verdict, on a file or a record that does not match, and when
 QuantLib has a day counter that the table in this tool does not name. Exits 2 when a file cannot
@@ -29,7 +39,7 @@ be read, and when QuantLib is missing or is not the pinned version.
 
 Usage:
   python3 tools/quantlib_oracle.py --check
-  python3 tools/quantlib_oracle.py --check-live --pairs 100000 --seed 7
+  python3 tools/quantlib_oracle.py --check-live --pairs 100000 --schedules 20000 --seed 7
 """
 
 from __future__ import annotations
@@ -39,6 +49,7 @@ import csv
 import io
 import random
 import sys
+from calendar import monthrange
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -48,6 +59,7 @@ from typing import Any
 
 from common import (
     QUANTLIB_GRID,
+    QUANTLIB_SCHEDULES,
     CannotRun,
     Report,
     argument_parser,
@@ -62,14 +74,20 @@ from common import (
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from fin_conventions import load_day_counts, year_fraction  # noqa: E402
+from fin_conventions import (  # noqa: E402
+    load_day_counts,
+    load_frequencies,
+    load_stubs,
+    schedule,
+    year_fraction,
+)
 
 VERSION = "1.44.1"
 REVIEW_BY = "2027-03-01"
 UNIVERSE = "tools/quantlib/day_counters.json"
 TRIAGE = "docs/divergence_triage.json"
 CONVENTIONS = "conventions.json"
-FILES = (UNIVERSE, QUANTLIB_GRID)
+FILES = (UNIVERSE, QUANTLIB_GRID, QUANTLIB_SCHEDULES)
 
 TOLERANCE = Fraction(1, 10**11)
 
@@ -159,6 +177,114 @@ NOT_COMPARED = {
     "ACT/365L": "QuantLib has no counterpart",
     "30E+/360": "QuantLib has no counterpart",
 }
+
+
+# QuantLib's name for each unit of the schema. It has no word for a whole term.
+UNITS = {"day": "Days", "week": "Weeks", "month": "Months", "year": "Years"}
+WHOLE_TERM = "term"
+STUBS = ("ShortInitial", "LongInitial", "ShortFinal", "LongFinal")
+
+
+@dataclass(frozen=True)
+class Case:
+    """The inputs of one schedule. stub is the id of a record, or empty."""
+
+    effective: date
+    termination: date
+    multiplier: int
+    unit: str
+    stub: str = ""
+    end_of_month: bool = False
+    first_regular_start: date | None = None
+    last_regular_end: date | None = None
+
+    def values(self) -> list[str]:
+        """The case as the columns of the file."""
+        return [
+            self.effective.isoformat(),
+            self.termination.isoformat(),
+            str(self.multiplier),
+            self.unit,
+            self.stub,
+            "yes" if self.end_of_month else "no",
+            *("" if day is None else day.isoformat() for day in self.inner()),
+        ]
+
+    def inner(self) -> tuple[date | None, date | None]:
+        return self.first_regular_start, self.last_regular_end
+
+
+CASE_COLUMNS = [
+    "effective",
+    "termination",
+    "multiplier",
+    "unit",
+    "stub",
+    "end_of_month",
+    "first_regular_start",
+    "last_regular_end",
+]
+
+
+def clamped(year: int, month: int, day: int) -> date:
+    """That day of the month, or the last one. The month may lie outside 1 to 12."""
+    year, month = year + (month - 1) // 12, (month - 1) % 12 + 1
+    return date(year, month, min(day, monthrange(year, month)[1]))
+
+
+def is_month_end(day: date) -> bool:
+    return (day + timedelta(days=1)).day == 1
+
+
+def moved(day: date, count: int, unit: str, end_of_month: bool) -> date:
+    """That many units later. This tool's own arithmetic, so that no input comes from the engine."""
+    if unit in ("day", "week"):
+        return day + timedelta(days=count * (7 if unit == "week" else 1))
+    months = count * (12 if unit == "year" else 1)
+    return clamped(day.year, day.month + months, 31 if end_of_month else day.day)
+
+
+def end_of_month_answers(unit: str, *anchors: date) -> tuple[bool, ...]:
+    """The values end_of_month may have when the regular periods start or end on these days."""
+    if unit in ("month", "year") and all(map(is_month_end, anchors)):
+        return (False, True)
+    return (False,)
+
+
+def schedule_cases() -> list[Case]:
+    """The schedules of the grid, by a rule and in order."""
+    cases: set[Case] = set()
+    multipliers = {"month": (1, 2, 3, 6, 12), "year": (1,), "week": (2,), "day": (28,)}
+    for year in (1904, 2000, 2024, 2100):
+        for day in (28, 29, 30, 31):
+            winter = clamped(year - 1, 12, day)
+            february = clamped(year, 2, day)
+            for unit, counts in multipliers.items():
+                for count in counts:
+                    # Something is left over: every stub, with the anchor on that day.
+                    for start, end, position in (
+                        (winter, date(year, 5, 17), "Final"),
+                        (february, date(year, 9, 5), "Final"),
+                        (date(year - 1, 11, 12), clamped(year, 5, day), "Initial"),
+                        (date(year - 1, 7, 9), february, "Initial"),
+                    ):
+                        anchor = start if position == "Final" else end
+                        for keep in end_of_month_answers(unit, anchor):
+                            for length in ("Short", "Long"):
+                                stub = length + position
+                                cases.add(Case(start, end, count, unit, stub, keep))
+                    # Nothing is left over, counted from the start and from the end.
+                    for periods in (1, 2):
+                        for keep in end_of_month_answers(unit, winter):
+                            end = moved(winter, periods * count, unit, keep)
+                            cases.add(Case(winter, end, count, unit, "", keep))
+                            # An odd period at both ends, around the same regular ones.
+                            early = winter - timedelta(days=20)
+                            late = end + timedelta(days=40)
+                            cases.add(Case(early, late, count, unit, "", keep, winter, end))
+                        start = moved(february, -periods * count, unit, False)
+                        cases.add(Case(start, february, count, unit))
+    return sorted(cases, key=Case.values)
 
 
 def last_days(first: tuple[int, int], last: tuple[int, int]) -> list[date]:
@@ -252,6 +378,41 @@ class Library:
     def fraction(self, comparison: Comparison, d1: date, d2: date) -> float:
         return float(self.counter(comparison, d2).yearFraction(self.day(d1), self.day(d2)))
 
+    def schedule(self, case: Case) -> list[date]:
+        """QuantLib's own dates for a case."""
+        rules = self.module.DateGeneration
+        if case.stub:
+            rule = rules.Backward if case.stub.endswith("Initial") else rules.Forward
+            dates, regular = self.generate(case, rule)
+            # A long stub is the short one without its inner boundary.
+            if case.stub.startswith("Long") and len(regular) > 1 and not all(regular):
+                del dates[1 if case.stub.endswith("Initial") else -2]
+            return dates
+        dates, regular = self.generate(case, rules.Forward)
+        first, last = case.inner()
+        inside = regular[first is not None : len(regular) - (last is not None)]
+        if not all(inside):
+            # Counted from the start, the regular periods do not fit. QuantLib says so itself.
+            dates, _ = self.generate(case, rules.Backward)
+        return dates
+
+    def generate(self, case: Case, rule: Any) -> tuple[list[date], list[bool]]:
+        """The dates, and for each period whether QuantLib calls it regular."""
+        ql = self.module
+        made = ql.Schedule(
+            self.day(case.effective),
+            self.day(case.termination),
+            ql.Period(case.multiplier, getattr(ql, UNITS[case.unit])),
+            ql.NullCalendar(),
+            ql.Unadjusted,
+            ql.Unadjusted,
+            rule,
+            case.end_of_month,
+            *(ql.Date() if day is None else self.day(day) for day in case.inner()),
+        )
+        dates = [date(day.year(), day.month(), day.dayOfMonth()) for day in made]
+        return dates, [bool(made.isRegular(index)) for index in range(1, len(dates))]
+
     def universe(self, report: Report) -> bytes:
         """Every name, after checking that COUNTERS names every class and every constant."""
         classes = self.classes()
@@ -292,6 +453,76 @@ def records_by_id(root: Path) -> dict[str, dict[str, Any]]:
         raise CannotRun(f"{CONVENTIONS}: $: is not usable; run validate.py") from error
 
 
+class Schedules:
+    """The engine's schedules, from the frequency and stub records."""
+
+    def __init__(self, root: Path, report: Report) -> None:
+        load_json(root, CONVENTIONS)
+        try:
+            frequencies = load_frequencies(root / CONVENTIONS)
+            self.stubs = load_stubs(root / CONVENTIONS)
+            self.units = {record["period"]["unit"]: record for record in frequencies.values()}
+        except (KeyError, TypeError, ValueError) as error:
+            raise CannotRun(f"{CONVENTIONS}: $: is not usable; run validate.py") from error
+        for kind, found, known in (
+            ("frequency", self.units.keys(), {*UNITS, WHOLE_TERM}),
+            ("stub", self.stubs.keys(), {*STUBS}),
+        ):
+            for name in sorted(found ^ known):
+                what = "is not compared" if name in found else "is compared, but has no record"
+                report.problem(CONVENTIONS, f"{kind} {name}", what)
+
+    def dates(self, case: Case) -> str:
+        """The dates as the file writes them, or what the engine says instead."""
+        try:
+            periods = schedule(
+                self.units[case.unit],
+                case.effective,
+                case.termination,
+                multiplier=case.multiplier,
+                end_of_month=case.end_of_month,
+                stub=self.stubs[case.stub] if case.stub else None,
+                first_regular_start=case.first_regular_start,
+                last_regular_end=case.last_regular_end,
+            )
+        except (KeyError, ValueError) as error:
+            return f"an error ({error})"
+        return joined([periods[0].start, *(period.end for period in periods)])
+
+
+def joined(dates: list[date]) -> str:
+    return " ".join(day.isoformat() for day in dates)
+
+
+def build_schedules(library: Library) -> bytes:
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow([*CASE_COLUMNS, "dates"])
+    for case in schedule_cases():
+        writer.writerow([*case.values(), joined(library.schedule(case))])
+    return text.getvalue().encode("utf-8")
+
+
+def check_schedules(root: Path, report: Report) -> int:
+    """Compare the engine with every schedule, and return how many there are."""
+    engine = Schedules(root, report)
+    header, rows = csv_rows(root, QUANTLIB_SCHEDULES)
+    cases = schedule_cases()
+    if header != [*CASE_COLUMNS, "dates"] or [row[:-1] for row in rows] != [
+        case.values() for case in cases
+    ]:
+        report.problem(QUANTLIB_SCHEDULES, "$", "does not have the columns and rows of this tool")
+        return 0
+    for line, (case, row) in enumerate(zip(cases, rows, strict=True), start=2):
+        actual = engine.dates(case)
+        if row[-1] != actual:
+            where = f"line {line}"
+            report.problem(
+                QUANTLIB_SCHEDULES, where, f"QuantLib gives {row[-1]} and the engine {actual}"
+            )
+    return len(cases)
+
+
 def usable_comparisons(
     records: dict[str, dict[str, Any]], report: Report
 ) -> list[tuple[Comparison, dict[str, Any], int | None]]:
@@ -320,7 +551,9 @@ def build_grid(library: Library, root: Path, report: Report) -> bytes:
             else str(library.days(comparison, d1, d2))
             for comparison, _, fixed in usable
         ]
-        shown = ["" if now == left else now for left, now in zip(["", *values], values, strict=False)]
+        shown = [
+            "" if now == left else now for left, now in zip(["", *values], values, strict=False)
+        ]
         writer.writerow([d1.isoformat(), d2.isoformat(), *shown])
     return text.getvalue().encode("utf-8")
 
@@ -388,12 +621,12 @@ def check_files(root: Path, report: Report) -> None:
             )
 
 
-def grid_rows(root: Path) -> tuple[list[str], list[list[str]]]:
-    """The header line and the other lines of the grid."""
+def csv_rows(root: Path, name: str) -> tuple[list[str], list[list[str]]]:
+    """The header line and the other lines of a grid."""
     try:
-        text = read_bytes(root / QUANTLIB_GRID, QUANTLIB_GRID).decode("utf-8")
+        text = read_bytes(root / name, name).decode("utf-8")
     except UnicodeDecodeError as error:
-        raise CannotRun(f"{QUANTLIB_GRID}: $: is not UTF-8 text") from error
+        raise CannotRun(f"{name}: $: is not UTF-8 text") from error
     header, *rows = [*csv.reader(io.StringIO(text))] or [[]]
     return header, rows
 
@@ -410,7 +643,7 @@ def differs(value: str, fixed: int | None, engine: Fraction) -> bool:
 def check_grid(root: Path, triage: Triage, report: Report) -> int:
     """Compare the engine with every value, and return how many values there are."""
     usable = usable_comparisons(records_by_id(root), report)
-    header, rows = grid_rows(root)
+    header, rows = csv_rows(root, QUANTLIB_GRID)
     pairs = grid_pairs()
     columns = ["d1", "d2", *(comparison.column for comparison in COMPARISONS)]
     dates = [[d1.isoformat(), d2.isoformat()] for d1, d2 in pairs]
@@ -467,7 +700,7 @@ def check_evidence(root: Path, report: Report) -> None:
 
 
 def random_pairs(count: int, seed: int) -> Iterator[tuple[date, date]]:
-    """Half of the periods are at most five years long, and half of the days are near a month end."""
+    """Half of the periods last at most five years. Half of the days are near a month end."""
     source = random.Random(seed)
     first = date(FIRST_YEAR, 1, 1)
     span = (LATER - first).days
@@ -487,18 +720,93 @@ def random_pairs(count: int, seed: int) -> Iterator[tuple[date, date]]:
         yield d1, d2
 
 
-def check_live(root: Path, pairs: int, seed: int, report: Report) -> str:
+# Random schedules stay far enough from the ends of QuantLib's calendar for one more period, which
+# it computes before it stops.
+SCHEDULES_FROM, SCHEDULES_TO = date(1907, 1, 1), date(2190, 12, 31)
+RANDOM_MULTIPLIERS = {
+    "day": (1, 7, 28, 30, 90, 91, 182, 364),
+    "week": (1, 2, 4, 13, 26, 52),
+    "month": (1, 2, 3, 4, 6, 9, 12, 18),
+    "year": (1, 2, 3, 5),
+}
+
+
+def random_case(source: random.Random) -> Case:
+    unit = source.choice(("day", "week", "month", "month", "month", "month", "year"))
+    count = source.choice(RANDOM_MULTIPLIERS[unit])
+    span = (SCHEDULES_TO - SCHEDULES_FROM).days
+
+    def some_day(earliest: date, longest: int) -> date:
+        """Half of the time one of the last four days of a month."""
+        day = earliest + timedelta(days=source.randint(1, longest))
+        if source.random() < 0.5:
+            day = clamped(day.year, day.month, 31) - timedelta(days=source.randint(0, 3))
+        return max(day, earliest + timedelta(days=1))
+
+    start = some_day(SCHEDULES_FROM, span)
+    one = {"day": 1, "week": 7, "month": 31, "year": 366}[unit] * count
+    periods = source.randint(1, 30)
+    kind = source.choice((*STUBS, "forward", "backward", "inner"))
+    if kind in STUBS:
+        end = some_day(start, one * periods)
+        anchor = end if kind.endswith("Initial") else start
+        keep = source.choice(end_of_month_answers(unit, anchor))
+        return Case(start, end, count, unit, kind, keep)
+    keep = source.choice(end_of_month_answers(unit, start))
+    step = -count if kind == "backward" else count
+    start, end = sorted((start, moved(start, step * periods, unit, keep)))
+    if kind != "inner":
+        return Case(start, end, count, unit, "", keep)
+    early = start - timedelta(days=source.randint(1, one * 2))
+    late = some_day(end, one * 2)
+    outer = source.choice(("first", "last", "both"))
+    return Case(
+        start if outer == "last" else early,
+        end if outer == "first" else late,
+        count,
+        unit,
+        "",
+        keep,
+        None if outer == "last" else start,
+        None if outer == "first" else end,
+    )
+
+
+def random_cases(count: int, seed: int) -> Iterator[Case]:
+    """Every kind of schedule. Half of the days are near a month end."""
+    source = random.Random(seed)
+    while count:
+        case = random_case(source)
+        if SCHEDULES_FROM <= case.effective and case.termination <= SCHEDULES_TO:
+            count -= 1
+            yield case
+
+
+def compare_live_schedules(
+    library: Library, root: Path, count: int, seed: int, report: Report
+) -> None:
+    engine = Schedules(root, report)
+    for case in random_cases(count, seed):
+        expected, actual = joined(library.schedule(case)), engine.dates(case)
+        if expected != actual:
+            shown = ",".join(case.values())
+            report.problem("QuantLib", shown, f"gives {expected} and the engine {actual}")
+
+
+def check_live(root: Path, pairs: int, schedules: int, seed: int, report: Report) -> str:
     library = Library()
     rebuilt = {UNIVERSE: library.universe(report)}
     if report.problems:
         return ""
     rebuilt[QUANTLIB_GRID] = build_grid(library, root, report)
+    rebuilt[QUANTLIB_SCHEDULES] = build_schedules(library)
     for name, content in rebuilt.items():
         if read_bytes(root / name, name) != content:
             report.problem(name, "$", f"is not what QuantLib {VERSION} gives")
         else:
             print(f"{name}: the same bytes from QuantLib {VERSION}")
-    print(f"random pairs: {pairs}, seed {seed}")
+    print(f"random pairs: {pairs}, random schedules: {schedules}, seed {seed}")
+    compare_live_schedules(library, root, schedules, seed, report)
     triage = Triage(root, report)
     usable = usable_comparisons(records_by_id(root), report)
     covered = compared = 0
@@ -522,7 +830,10 @@ def check_live(root: Path, pairs: int, seed: int, report: Report) -> str:
                 f"{comparison.column}, {d1} to {d2}",
                 f"gives {fraction!r} and {days} days, and the engine {engine}",
             )
-    return f"{compared} comparisons on random pairs, {covered} differences with a verdict"
+    return (
+        f"{compared} comparisons on random pairs, {covered} differences with a verdict, "
+        f"{schedules} random schedules"
+    )
 
 
 def write(root: Path, day: str, report: Report) -> str:
@@ -530,6 +841,7 @@ def write(root: Path, day: str, report: Report) -> str:
     contents = {UNIVERSE: library.universe(report)}
     if not report.problems:
         contents[QUANTLIB_GRID] = build_grid(library, root, report)
+        contents[QUANTLIB_SCHEDULES] = build_schedules(library)
     if report.problems:
         return ""
     for name, content in contents.items():
@@ -545,7 +857,7 @@ def write(root: Path, day: str, report: Report) -> str:
         }
         write_file(root / name, content)
         write_file(root / meta_name(name), generated_json({"meta": meta}))
-    return f"wrote {' and '.join(FILES)}"
+    return f"wrote {', '.join(FILES)}"
 
 
 def check(root: Path, report: Report) -> str:
@@ -555,7 +867,11 @@ def check(root: Path, report: Report) -> str:
     if values:
         triage.report_unused(report)
     check_evidence(root, report)
-    return f"{values} values from QuantLib {VERSION}, {len(triage.used)} verdicts used"
+    schedules = check_schedules(root, report)
+    return (
+        f"{values} day counts and {schedules} schedules from QuantLib {VERSION}, "
+        f"{len(triage.used)} verdicts used"
+    )
 
 
 def positive(text: str) -> int:
@@ -567,17 +883,18 @@ def positive(text: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argument_parser(__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="compare the engine with the grid")
-    mode.add_argument("--write", action="store_true", help="write both files from QuantLib")
+    mode.add_argument("--check", action="store_true", help="compare the engine with the files")
+    mode.add_argument("--write", action="store_true", help="write the files from QuantLib")
     mode.add_argument("--check-live", action="store_true", help="compare with QuantLib itself")
     parser.add_argument("--date", type=date_argument, help="day of the extraction, with --write")
     parser.add_argument("--pairs", type=positive, help="random pairs, with --check-live")
+    parser.add_argument("--schedules", type=positive, help="random schedules, with --check-live")
     parser.add_argument("--seed", type=int, help="random by default, with --check-live")
     args = parser.parse_args(argv)
     if args.write != (args.date is not None):
         parser.error("--write and --date go together")
-    if not args.check_live and (args.pairs, args.seed) != (None, None):
-        parser.error("--pairs and --seed go with --check-live only")
+    if not args.check_live and (args.pairs, args.schedules, args.seed) != (None, None, None):
+        parser.error("--pairs, --schedules and --seed go with --check-live only")
 
     report = Report("quantlib_oracle")
     done = ""
@@ -588,7 +905,8 @@ def main(argv: list[str] | None = None) -> int:
             done = write(args.root, args.date, report)
         else:
             seed = random.SystemRandom().randrange(2**32) if args.seed is None else args.seed
-            done = check_live(args.root, args.pairs or 100_000, seed, report)
+            pairs, schedules = args.pairs or 100_000, args.schedules or 20_000
+            done = check_live(args.root, pairs, schedules, seed, report)
     except CannotRun as error:
         report.failed(error)
     return report.finish(done)

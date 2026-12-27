@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 from check_snapshot_freshness import main
-from common import QUANTLIB_GRID, QUANTLIB_GRID_META
+from common import VENDORED_ELSEWHERE
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -58,7 +58,9 @@ def test_top_level_review_by_does_not_count(tmp_path: Path) -> None:
     assert run(tmp_path, "2026-06-01") == 1
 
 
-@pytest.mark.parametrize("name", ["b_snapshot.json", "b.schema.json", "fpml/b.json", "quantlib/b.json"])
+@pytest.mark.parametrize(
+    "name", ["b_snapshot.json", "b.schema.json", "fpml/b.json", "quantlib/b.json"]
+)
 def test_vendored_file_without_meta(
     tmp_path: Path, name: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -79,21 +81,22 @@ def test_meta_without_its_file(tmp_path: Path, capsys: pytest.CaptureFixture[str
     )
 
 
-def test_the_quantlib_grid_and_its_meta_need_each_other(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("name", VENDORED_ELSEWHERE)
+def test_a_quantlib_grid_and_its_meta_need_each_other(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
-    grid, meta = tmp_path / QUANTLIB_GRID, tmp_path / QUANTLIB_GRID_META
+    grid, meta = tmp_path / name, tmp_path / VENDORED_ELSEWHERE[name]
     grid.parent.mkdir(parents=True)
     grid.write_text("d1,d2\n", encoding="utf-8")
     add(tmp_path, "a_snapshot.json", {"review_by": "2027-03-01"})
     assert run(tmp_path, "2026-06-01") == 1
-    assert capsys.readouterr().err == f"{QUANTLIB_GRID}: $: has no .meta.json file\n"
+    assert capsys.readouterr().err == f"{name}: $: has no .meta.json file\n"
     meta.parent.mkdir()
     meta.write_text('{"meta": {"review_by": "2027-03-01"}}\n', encoding="utf-8")
     assert run(tmp_path, "2026-06-01") == 0
     grid.unlink()
     assert run(tmp_path, "2026-06-01") == 1
-    assert f"{QUANTLIB_GRID_META}: $: describes {QUANTLIB_GRID}" in capsys.readouterr().err
+    assert f"{VENDORED_ELSEWHERE[name]}: $: describes {name}" in capsys.readouterr().err
 
 
 def test_nothing_to_check_cannot_run(tmp_path: Path) -> None:

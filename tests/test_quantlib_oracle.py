@@ -8,14 +8,14 @@ import io
 import json
 import shutil
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import date
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
-from common import QUANTLIB_GRID, meta_name, sha256, tracked_files
+from common import QUANTLIB_GRID, QUANTLIB_SCHEDULES, meta_name, sha256, tracked_files
 from quantlib_oracle import (
     COMPARISONS,
     CONVENTIONS,
@@ -23,6 +23,7 @@ from quantlib_oracle import (
     FILES,
     LATER,
     NOT_COMPARED,
+    STUBS,
     REVIEW_BY,
     TRIAGE,
     UNIVERSE,
@@ -30,7 +31,10 @@ from quantlib_oracle import (
     engine_fraction,
     grid_pairs,
     main,
+    moved,
+    random_cases,
     random_pairs,
+    schedule_cases,
 )
 from repo_tree import read, write
 
@@ -102,12 +106,73 @@ class Counter:
         return float(known) if "." in known else int(known) / record["denominator"].get("days", 1)
 
 
+class Day:
+    """A date the way QuantLib gives it back."""
+
+    def __init__(self, value: date) -> None:
+        self.value = value
+
+    def year(self) -> int:
+        return self.value.year
+
+    def month(self) -> int:
+        return self.value.month
+
+    def dayOfMonth(self) -> int:
+        return self.value.day
+
+
+class Schedule:
+    """A schedule with short stubs, made one date after the other from its anchor."""
+
+    def __init__(
+        self,
+        effective: date,
+        termination: date,
+        tenor: tuple[int, str],
+        calendar: str,
+        convention: str,
+        last_convention: str,
+        rule: str,
+        end_of_month: bool,
+        first: date | None,
+        last: date | None,
+    ) -> None:
+        assert (calendar, convention, last_convention) == ("no calendar", "as is", "as is")
+        count, unit = tenor
+        start, end = first or effective, last or termination
+        anchor, limit, sign = (start, end, 1) if rule == "forward" else (end, start, -1)
+        inside, fits = [anchor], [True]
+        while inside[-1] != limit:
+            day = moved(anchor, sign * count * len(inside), unit, end_of_month)
+            fits.append((day - limit).days * sign <= 0)
+            inside.append(day if fits[-1] else limit)
+        if sign == -1:
+            inside.reverse()
+            fits.reverse()
+        self.days = sorted({effective, *inside, termination})
+        between = fits[1:] if sign == 1 else fits[:-1]
+        self.regular = [False] * (first is not None) + between + [False] * (last is not None)
+
+    def __iter__(self) -> Iterator[Day]:
+        return map(Day, self.days)
+
+    def isRegular(self, index: int) -> bool:
+        return self.regular[index - 1]
+
+
 def install(monkeypatch: pytest.MonkeyPatch, version: str = VERSION) -> Any:
     """Put a stand-in for QuantLib where the tool imports it from."""
     module: Any = ModuleType("QuantLib")
     module.__version__ = version
     module.DayCounter = Counter
-    module.Date = lambda day, month, year: date(year, month, day)
+    module.Date = lambda *parts: date(*parts[::-1]) if parts else None
+    module.Schedule = Schedule
+    module.Period = lambda count, unit: (count, unit)
+    module.Days, module.Weeks, module.Months, module.Years = "day", "week", "month", "year"
+    module.NullCalendar = lambda: "no calendar"
+    module.Unadjusted = "as is"
+    module.DateGeneration = SimpleNamespace(Forward="forward", Backward="backward")
     for name, variants in COUNTERS.items():
         texts = sorted({a for variant in variants for a in variant if isinstance(a, str)})
         # Large numbers, so that each constant is an object of its own.
@@ -135,15 +200,13 @@ def edit(tree: Path, name: str, change: Edit) -> None:
     write(tree / name, data)
 
 
-def edit_grid(tree: Path, change: Callable[[list[str]], Any]) -> None:
-    """Change the lines of the grid, and keep its hash right."""
-    lines = (tree / QUANTLIB_GRID).read_text(encoding="utf-8").splitlines()
+def edit_grid(tree: Path, change: Callable[[list[str]], Any], name: str = QUANTLIB_GRID) -> None:
+    """Change the lines of a grid, and keep its hash right."""
+    lines = (tree / name).read_text(encoding="utf-8").splitlines()
     change(lines)
     content = ("\n".join(lines) + "\n").encode("utf-8")
-    (tree / QUANTLIB_GRID).write_bytes(content)
-    edit(
-        tree, meta_name(QUANTLIB_GRID), lambda d: d["meta"].update(snapshot_sha256=sha256(content))
-    )
+    (tree / name).write_bytes(content)
+    edit(tree, meta_name(name), lambda d: d["meta"].update(snapshot_sha256=sha256(content)))
 
 
 def record(data: Any, name: str) -> Any:
@@ -158,7 +221,8 @@ def test_repository_passes(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--check"]) == 0
     values = len(grid_pairs()) * len(COMPARISONS)
     assert capsys.readouterr().out == (
-        f"quantlib_oracle: OK ({values} values from QuantLib {VERSION}, 1 verdicts used)\n"
+        f"quantlib_oracle: OK ({values} day counts and {len(schedule_cases())} schedules from "
+        f"QuantLib {VERSION}, 1 verdicts used)\n"
     )
 
 
@@ -424,7 +488,7 @@ def test_unexpected_structure_cannot_run(tree: Path, name: str) -> None:
     assert run(tree) == 2
 
 
-LIVE = ("--check-live", "--pairs", "300", "--seed", "5")
+LIVE = ("--check-live", "--pairs", "300", "--schedules", "200", "--seed", "5")
 WRITE = ("--write", "--date", VENDORED_AT)
 
 
@@ -452,10 +516,11 @@ def test_live(
     install(monkeypatch)
     assert run(tree, *LIVE) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[:3] == [
+    assert lines[:4] == [
         f"{UNIVERSE}: the same bytes from QuantLib {VERSION}",
         f"{QUANTLIB_GRID}: the same bytes from QuantLib {VERSION}",
-        "random pairs: 300, seed 5",
+        f"{QUANTLIB_SCHEDULES}: the same bytes from QuantLib {VERSION}",
+        "random pairs: 300, random schedules: 200, seed 5",
     ]
 
 
@@ -465,8 +530,8 @@ def test_live_draws_and_prints_a_seed(
     install(monkeypatch)
     seeds = set()
     for _ in range(3):
-        assert run(tree, "--check-live", "--pairs", "1") == 0
-        seeds.add(capsys.readouterr().out.splitlines()[2])
+        assert run(tree, "--check-live", "--pairs", "1", "--schedules", "1") == 0
+        seeds.add(capsys.readouterr().out.splitlines()[3])
     assert len(seeds) == 3
 
 
@@ -560,6 +625,8 @@ def test_random_pairs() -> None:
         ["--write", "--date", "today"],
         ["--check", "--date", "2026-01-01"],
         ["--check", "--seed", "1"],
+        ["--check", "--schedules", "1"],
+        ["--check-live", "--schedules", "0"],
         ["--check-live", "--pairs", "0"],
         ["--check-live", "--pairs", "many"],
     ],
@@ -574,3 +641,151 @@ def test_a_mode_is_required() -> None:
     with pytest.raises(SystemExit) as caught:
         main([])
     assert caught.value.code == 2
+
+
+# --- schedules
+
+
+def test_the_schedule_grid_covers_what_it_should() -> None:
+    cases = schedule_cases()
+    assert cases == sorted(set(cases), key=lambda case: case.values())
+    assert 1000 < len(cases) < 2000
+    assert (ROOT / QUANTLIB_SCHEDULES).stat().st_size < 400_000
+    assert {case.unit for case in cases} == {"day", "week", "month", "year"}
+    assert {case.multiplier for case in cases if case.unit == "month"} == {1, 2, 3, 6, 12}
+    for unit in ("month", "year"):
+        found = {(case.stub, case.end_of_month) for case in cases if case.unit == unit}
+        assert found == {(stub, keep) for stub in ("", *STUBS) for keep in (False, True)}
+    assert any(all(case.inner()) for case in cases)
+    for stub in ("", *STUBS):
+        anchors = {
+            case.termination.day if stub.endswith("Initial") else case.effective.day
+            for case in cases
+            if case.stub == stub
+        }
+        assert {28, 29, 30, 31} <= anchors, stub
+    for year in (1904, 2000, 2024, 2100):
+        february = date(year, 2, 28)
+        assert any(case.effective < february < case.termination for case in cases)
+
+
+def test_no_input_of_a_schedule_comes_from_the_engine() -> None:
+    """The engine is called in one place, and its answer only goes into the comparison."""
+    text = (ROOT / "tools/quantlib_oracle.py").read_text(encoding="utf-8")
+    calls = [
+        node.func.id
+        for node in ast.walk(ast.parse(text))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    ]
+    assert (calls.count("schedule"), calls.count("shift")) == (1, 0)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda line: line.replace(" 1903-02-28 ", " 1903-02-27 "), "1902-02-28 1903-02-27 1904"),
+        (lambda line: line.replace(" 1903-02-28 ", " "), "1902-02-28 1904-02-28"),
+        (lambda line: line.rpartition(",")[0] + ",", " and the engine 1902-02-28 1903-02-28"),
+    ],
+)
+def test_changed_schedule(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[str], str], message: str
+) -> None:
+    edit_grid(tree, lambda lines: lines.__setitem__(1, change(lines[1])), QUANTLIB_SCHEDULES)
+    assert run(tree) == 1
+    [line] = errors(capsys)
+    assert line.startswith(f"{QUANTLIB_SCHEDULES}: line 2: QuantLib gives ") and message in line
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda lines: lines.pop(),
+        lambda lines: lines.clear(),
+        lambda lines: lines.__setitem__(2, lines[2].replace(",month,", ",year,")),
+        lambda lines: lines.__setitem__(3, lines[3].rpartition(",")[0]),
+        lambda lines: lines.__setitem__(0, lines[0].replace("stub", "odd")),
+    ],
+)
+def test_schedules_of_another_shape(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
+) -> None:
+    edit_grid(tree, change, QUANTLIB_SCHEDULES)
+    assert run(tree) == 1
+    message = f"{QUANTLIB_SCHEDULES}: $: does not have the columns and rows of this tool"
+    assert errors(capsys) == [message]
+
+
+def test_changed_stub_record(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    def change(data: Any) -> None:
+        data["records"]["stub"][0]["stub_period"]["length"] = "long"
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    lines = errors(capsys)
+    assert lines and all(line.startswith(f"{QUANTLIB_SCHEDULES}: line ") for line in lines)
+
+
+def test_an_engine_that_refuses_is_a_difference(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def change(data: Any) -> None:
+        data["records"]["stub"][0]["stub_period"]["length"] = "odd"
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    assert "and the engine an error (odd)" in errors(capsys)[0]
+
+
+@pytest.mark.parametrize(
+    ("concept", "index", "named"),
+    [("frequency", 0, "frequency day"), ("stub", 1, "stub LongInitial")],
+)
+def test_frequency_or_stub_without_a_record(
+    tree: Path, capsys: pytest.CaptureFixture[str], concept: str, index: int, named: str
+) -> None:
+    edit(tree, CONVENTIONS, lambda d: d["records"][concept].pop(index))
+    assert run(tree) == 1
+    lines = errors(capsys)
+    assert lines[0] == f"{CONVENTIONS}: {named}: is compared, but has no record"
+
+
+def test_stub_that_nobody_compares(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    def change(data: Any) -> None:
+        stubs = data["records"]["stub"]
+        stubs.append({**stubs[0], "id": "NEW"})
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    assert errors(capsys) == [f"{CONVENTIONS}: stub NEW: is not compared"]
+
+
+def test_live_notices_a_different_random_schedule(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = install(monkeypatch)
+    known = {(case.effective, case.termination) for case in schedule_cases()}
+
+    class Wrong(Schedule):
+        def __init__(self, *arguments: Any) -> None:
+            super().__init__(*arguments)
+            if arguments[:2] not in known:
+                self.days[0] = date(1901, 1, 1)
+
+    module.Schedule = Wrong
+    assert run(tree, *LIVE) == 1
+    lines = errors(capsys)
+    assert len(lines) == 200
+    assert all(line.startswith("QuantLib: ") and " gives 1901-01-01 " in line for line in lines)
+
+
+def test_random_schedules() -> None:
+    cases = list(random_cases(3000, 1))
+    assert cases == list(random_cases(3000, 1)) != list(random_cases(3000, 2))
+    assert {case.stub for case in cases} == {"", *STUBS}
+    assert {case.unit for case in cases} == {"day", "week", "month", "year"}
+    inner = {tuple(day is not None for day in case.inner()) for case in cases}
+    assert inner == {(False, False), (False, True), (True, False), (True, True)}
+    assert sum(case.end_of_month for case in cases) > 100
+    near = sum(moved(case.effective, 4, "day", False).day <= 4 for case in cases)
+    assert near > 1000

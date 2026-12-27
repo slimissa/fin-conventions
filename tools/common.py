@@ -30,9 +30,14 @@ DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
 Version = tuple[int, int, int]
 
-# The one vendored file that lives outside tools/, because the engine tests read it.
+# The vendored files that live outside tools/, with their meta files. They sit beside the other
+# reference values of the engine.
 QUANTLIB_GRID = "tests/fixtures/engine/quantlib_grid.csv"
-QUANTLIB_GRID_META = "tools/quantlib/quantlib_grid.meta.json"
+QUANTLIB_SCHEDULES = "tests/fixtures/engine/quantlib_schedules.csv"
+VENDORED_ELSEWHERE = {
+    QUANTLIB_GRID: "tools/quantlib/quantlib_grid.meta.json",
+    QUANTLIB_SCHEDULES: "tools/quantlib/quantlib_schedules.meta.json",
+}
 
 LAYER_FILES = ("conventions.json", "markets.json", "fixings.json")
 
@@ -186,7 +191,7 @@ def canonical_json(data: Any) -> bytes:
 def vendored_files(root: Path) -> list[str]:
     """Every vendored file, by its name pattern or by its meta file.
 
-    All are under tools/ with their meta file beside them, except the QuantLib grid.
+    All are under tools/ with their meta file beside them, except VENDORED_ELSEWHERE.
     """
     tools = root / "tools"
     found = {
@@ -195,20 +200,18 @@ def vendored_files(root: Path) -> list[str]:
         for path in tools.glob(pattern)
         if not path.name.endswith(".meta.json")
     }
+    elsewhere = {root / meta: root / name for name, meta in VENDORED_ELSEWHERE.items()}
     for meta in tools.rglob("*.meta.json"):
-        if meta != root / QUANTLIB_GRID_META:
-            found.add(meta.with_name(meta.name.removesuffix(".meta.json") + ".json"))
-    grid = root / QUANTLIB_GRID
-    if grid.exists() or (root / QUANTLIB_GRID_META).exists():
-        found.add(grid)
+        beside = meta.with_name(meta.name.removesuffix(".meta.json") + ".json")
+        found.add(elsewhere.get(meta, beside))
+    found |= {path for path in elsewhere.values() if path.exists()}
     return sorted(path.relative_to(root).as_posix() for path in found)
 
 
 def meta_name(vendored: str) -> str:
     """The meta file that belongs to a vendored file."""
-    if vendored == QUANTLIB_GRID:
-        return QUANTLIB_GRID_META
-    return vendored.removesuffix(".json") + ".meta.json"
+    beside = vendored.removesuffix(".json") + ".meta.json"
+    return VENDORED_ELSEWHERE.get(vendored, beside)
 
 
 def generated_json(data: Any) -> bytes:
