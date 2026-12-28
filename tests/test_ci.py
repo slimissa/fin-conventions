@@ -20,7 +20,8 @@ SCHEDULED = WORKFLOWS["scheduled-checks.yml"]
 DIVERGENCE = WORKFLOWS["divergence.yml"]
 GATE, AUDIT = VALIDATE.split("\n  audit:\n")
 CHECKS, REST = SCHEDULED.split("\n  audit:\n")
-DAILY_AUDIT, REPORT = REST.split("\n  report:\n")
+DAILY_AUDIT, REST = REST.split("\n  # Also when a check failed.")
+ADOPT, REPORT = REST.split("\n  adopt:\n")[1].split("\n  report:\n")
 WEEKLY, WEEKLY_REPORT = DIVERGENCE.split("\n  report:\n")
 INSTALL = "python3 -m pip install -r requirements-dev.txt -c constraints.txt"
 INSTALL_QUANTLIB = (
@@ -32,6 +33,7 @@ PIP_AUDIT = [
     "python3 -m pip_audit --strict -r requirements-divergence.txt -r constraints.txt "
     "-r constraints-divergence.txt",
 ]
+RUN_URL = "https://example.org/run/1"
 EVERY_WORKFLOW = pytest.mark.parametrize("name", WORKFLOWS)
 
 # A sibling's release must not turn a push red, so this one runs on the schedule only.
@@ -57,9 +59,9 @@ def make_recipe(text: str, target: str) -> list[str]:
     return [line.strip().replace("$(PYTHON)", "python3") for line in block[1].splitlines()]
 
 
-def report_script() -> str:
-    """The shell script of the report job."""
-    return textwrap.dedent(REPORT.split("        run: |\n")[1])
+def script_of(job: str) -> str:
+    """The shell script of a job that has one step."""
+    return textwrap.dedent(job.split("        run: |\n")[1])
 
 
 def test_the_workflows() -> None:
@@ -86,7 +88,7 @@ def test_scheduled_workflow_runs_the_checks_that_depend_on_the_day() -> None:
         "python3 tools/check_snapshot_freshness.py",
         "python3 tools/check_recheck_dates.py",
         "python3 tools/vendor_snapshots.py --check",
-        f"python3 tools/{SCHEDULE_ONLY}",
+        f'python3 tools/{SCHEDULE_ONLY} --output "$GITHUB_OUTPUT"',
         "python3 tools/gen_registry_release.py --check-newest-tag",
     ]
     # Without the tags, a repository with releases would look like one without.
@@ -160,8 +162,8 @@ def test_common_settings(name: str) -> None:
     jobs = len(re.findall(r"^  \w+:\n(?=    )", text.split("\njobs:\n")[1], flags=re.MULTILINE))
     assert text.count("    runs-on: ubuntu-24.04\n") == jobs
     assert text.count("    timeout-minutes: 15\n") == jobs
-    # The report job needs neither the repository nor Python.
-    working = jobs - text.count("\n  report:\n")
+    # The jobs that write issues need neither the repository nor Python.
+    working = jobs - text.count("\n  report:\n") - text.count("\n  adopt:\n")
     assert text.count("persist-credentials: false") == text.count("actions/checkout@") == working
     assert text.count('python-version: "3.12"') == text.count("actions/setup-python@") == working
 
@@ -172,26 +174,27 @@ def test_when_the_workflows_run() -> None:
     assert '\non:\n  schedule:\n    - cron: "41 4 * * 1"\n  workflow_dispatch:\n\n' in DIVERGENCE
 
 
-def test_only_the_report_job_may_write_and_only_issues() -> None:
+def test_only_the_two_issue_jobs_may_write_and_only_issues() -> None:
     writes = {name: re.findall(r"\S+: write", text) for name, text in WORKFLOWS.items()}
     assert writes == {
         "divergence.yml": ["issues: write"],
-        "scheduled-checks.yml": ["issues: write"],
+        "scheduled-checks.yml": ["issues: write", "issues: write"],
         "validate.yml": [],
     }
-    assert "    permissions:\n      issues: write\n    steps:\n" in REPORT
+    for job in (ADOPT, REPORT):
+        assert "    permissions:\n      issues: write\n    steps:\n" in job
 
 
 def test_both_report_jobs_differ_only_in_their_words() -> None:
     expected = REPORT.replace("Scheduled checks failing", "QuantLib divergence check failing")
-    expected = expected.replace("needs: [checks, audit]", "needs: checks")
+    expected = expected.replace("needs: [checks, audit, adopt]", "needs: checks")
     expected = expected.replace("The daily checks", "The weekly QuantLib comparison")
     assert WEEKLY_REPORT == expected != REPORT
 
 
 def test_report_runs_only_after_a_scheduled_failure() -> None:
     assert REPORT.startswith(
-        "    needs: [checks, audit]\n    if: ${{ failure() && github.event_name == 'schedule' }}\n"
+        "    needs: [checks, audit, adopt]\n    if: ${{ failure() && github.event_name == 'schedule' }}\n"
     )
     assert "GH_TOKEN: ${{ github.token }}" in REPORT
     assert "uses:" not in REPORT
@@ -206,27 +209,35 @@ def test_nothing_hides_an_exit_code(name: str) -> None:
         assert not command.startswith("-"), command
 
 
-def run_report(folder: Path, listing: str) -> tuple[int, list[str]]:
-    """Run the report script with a stand-in for gh, and return its exit code and gh's calls."""
+def run_job(
+    folder: Path, job: str, listing: str, viewing: str = "exit 9", **settings: str
+) -> tuple[int, list[str]]:
+    """Run the script of a job with a stand-in for gh. Returns its exit code and gh's calls."""
     log = folder / "calls"
+    log.write_text("", encoding="utf-8")
     stub = folder / "gh"
     stub.write_text(
         '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$LOG"\n'
-        f'if [ "$2" = list ]; then {listing}; fi\n',
+        f'if [ "$2" = list ]; then {listing}; fi\n'
+        f'if [ "$2" = view ]; then {viewing}; fi\n',
         encoding="utf-8",
     )
     stub.chmod(0o755)
     environment = {
         "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}",
         "LOG": str(log),
-        "TITLE": "Scheduled checks failing",
-        "SUBJECT": "The daily checks",
-        "RUN_URL": "https://example.org/run/1",
+        "RUN_URL": RUN_URL,
+        **settings,
     }
     # The options GitHub uses for `shell: bash`.
-    command = ["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", report_script()]
+    command = ["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", script_of(job)]
     done = subprocess.run(command, env=environment, capture_output=True, check=False)
     return done.returncode, log.read_text(encoding="utf-8").splitlines()
+
+
+def run_report(folder: Path, listing: str) -> tuple[int, list[str]]:
+    words = {"TITLE": "Scheduled checks failing", "SUBJECT": "The daily checks"}
+    return run_job(folder, REPORT, listing, **words)
 
 
 def test_report_opens_an_issue_when_none_is_open(tmp_path: Path) -> None:
@@ -253,3 +264,135 @@ def test_report_fails_when_the_issues_cannot_be_listed(tmp_path: Path) -> None:
     code, calls = run_report(tmp_path, "exit 4")
     assert code == 4
     assert len(calls) == 1
+
+
+# --- the issue about sibling releases
+
+WAITING = "settlement-calendar v0.6.0 (fails from 2027-02-10); iso4217 v2.1.0 (fails from 2027-02-14)"
+ADOPT_TITLE = "A sibling registry has a release to adopt"
+LIST_CALL = (
+    "issue list --state open --limit 1000 --json number,title --jq "
+    "map(select(.title == env.TITLE).number) | min // empty"
+)
+
+
+def body(siblings: str) -> str:
+    return (
+        "Newer releases of sibling registries change something that this registry copies:\n\n"
+        f"{siblings}\n\nThe output of the check lists the changes: {RUN_URL}\n\n"
+        "CONTRIBUTING.md says how to adopt a release. From the day named above, the daily checks "
+        "fail."
+    )
+
+
+def run_adopt(
+    folder: Path,
+    siblings: str,
+    listing: str = "true",
+    current: str | None = None,
+    checked: str = "true",
+) -> tuple[int, str]:
+    """current is the body of the open issue. Returns the exit code and gh's calls as one text."""
+    viewing = "exit 9"
+    if current is not None:
+        (folder / "body").write_bytes(current.encode("utf-8"))
+        viewing = f"cat '{folder / 'body'}'"
+    settings = {"TITLE": ADOPT_TITLE, "SIBLINGS": siblings, "CHECKED": checked}
+    code, calls = run_job(folder, ADOPT, listing, viewing, **settings)
+    return code, "\n".join(calls)
+
+
+def test_adopt_opens_an_issue(tmp_path: Path) -> None:
+    code, calls = run_adopt(tmp_path, WAITING)
+    assert code == 0
+    create = f"issue create --title {ADOPT_TITLE} --body {body(WAITING)}"
+    assert calls == f"{LIST_CALL}\n{create}"
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_adopt_says_nothing_twice(tmp_path: Path, newline: str) -> None:
+    """The link to the run is another one every day, and does not count."""
+    current = body(WAITING).replace("/run/1", "/run/0").replace("\n", newline)
+    code, calls = run_adopt(tmp_path, WAITING, "echo 7", current)
+    assert code == 0
+    assert calls == f"{LIST_CALL}\nissue view 7 --json body --jq .body"
+
+
+SHORTER = "iso4217 v2.1.0 (fails from 2027-02-14)"
+
+
+@pytest.mark.parametrize(
+    ("current", "siblings"),
+    [
+        (body(SHORTER), WAITING),
+        # The list that is left is a part of the one before.
+        (body(WAITING), SHORTER),
+        ("", WAITING),
+        ("Somebody wrote here.", "settlement-calendar v0.6.0 (fails from 2027-02-10) *"),
+    ],
+)
+def test_adopt_updates_the_issue(tmp_path: Path, current: str, siblings: str) -> None:
+    code, calls = run_adopt(tmp_path, siblings, "echo 7", current)
+    assert code == 0
+    assert calls == (
+        f"{LIST_CALL}\nissue view 7 --json body --jq .body\n"
+        f"issue edit 7 --body {body(siblings)}\n"
+        f"issue comment 7 --body The list is now: {siblings}. See {RUN_URL}"
+    )
+
+
+def test_adopt_closes_the_issue_when_nothing_is_left(tmp_path: Path) -> None:
+    code, calls = run_adopt(tmp_path, "", "echo 7", body(WAITING))
+    assert code == 0
+    close = f"issue close 7 --comment No sibling release is to adopt any more: {RUN_URL}"
+    assert calls == f"{LIST_CALL}\n{close}"
+
+
+def test_adopt_does_nothing_without_a_release_and_an_issue(tmp_path: Path) -> None:
+    assert run_adopt(tmp_path, "") == (0, LIST_CALL)
+
+
+@pytest.mark.parametrize("siblings", ["", WAITING])
+def test_adopt_fails_when_the_issues_cannot_be_listed(tmp_path: Path, siblings: str) -> None:
+    assert run_adopt(tmp_path, siblings, "exit 4") == (4, LIST_CALL)
+
+
+def test_adopt_fails_when_the_issue_cannot_be_read(tmp_path: Path) -> None:
+    code, calls = run_adopt(tmp_path, WAITING, "echo 7")
+    assert code == 9 and "issue edit" not in calls
+
+
+def test_with_two_open_issues_the_older_one_is_used() -> None:
+    """The query gives the smallest number of the issues that have exactly this title."""
+    query = "--jq 'map(select(.title == env.TITLE).number) | min // empty'"
+    assert query in ADOPT and query in REPORT
+
+
+def test_adopt_refuses_to_run_without_a_check(tmp_path: Path) -> None:
+    for checked in ("", "false"):
+        assert run_adopt(tmp_path, "", "echo 7", body(WAITING), checked) == (1, "")
+
+
+def test_when_adopt_runs() -> None:
+    """On the schedule, also after a failed check, and only when the check gave an answer."""
+    assert ADOPT.startswith(
+        "    needs: checks\n    if: ${{ !cancelled() && github.event_name == 'schedule' && "
+        "needs.checks.outputs.siblings_checked == 'true' }}\n"
+    )
+    outputs = re.search(r"^    outputs:\n((?:      .+\n)+)", CHECKS, flags=re.MULTILINE)
+    assert outputs is not None
+    assert outputs[1].splitlines() == [
+        f"      {name}: ${{{{ steps.siblings.outputs.{name} }}}}"
+        for name in ("siblings_checked", "siblings")
+    ]
+    step = CHECKS[CHECKS.index("        id: siblings\n") :].split("\n\n")[0]
+    assert f"run: python3 tools/{SCHEDULE_ONLY} --output" in step
+
+
+def test_the_values_reach_the_script_through_the_environment() -> None:
+    assert f"          TITLE: {ADOPT_TITLE}\n" in ADOPT
+    assert "          SIBLINGS: ${{ needs.checks.outputs.siblings }}\n" in ADOPT
+    assert "          CHECKED: ${{ needs.checks.outputs.siblings_checked }}\n" in ADOPT
+    assert "uses:" not in ADOPT and "        shell: bash\n" in ADOPT
+    for job in (ADOPT, REPORT):
+        assert "${{" not in script_of(job)

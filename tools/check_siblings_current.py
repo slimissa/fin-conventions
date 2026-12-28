@@ -29,6 +29,14 @@ the newest release:
                or validate.py would refuse it. Or the release is unusable
   exit code 0  anything else. One DEFERRED line for each registry with something to adopt
 
+With --output FILE, appends two lines to FILE, in the form that GitHub reads, unless a registry
+could not be read. They hold names, versions and days only, and no text of another registry.
+
+  siblings_checked=true
+  siblings=settlement-calendar v0.6.0 (fails from 2027-02-10); iso4217 v2.1.0 (fails from ...)
+
+siblings= is empty when nothing is to adopt.
+
 This check runs in the daily workflow and not in `make gate`, because a sibling's release must
 not turn a push red. To update a snapshot: change the pin in tools/vendor_snapshots.py, then run
 python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD.
@@ -365,6 +373,18 @@ def judge_for_release(
 
 
 @dataclass(frozen=True)
+class Newest:
+    """The newest release of a registry. fails_from is there when it is to adopt."""
+
+    repository: str
+    version: str
+    fails_from: date | None = None
+
+    def __str__(self) -> str:
+        return f"{self.repository} v{self.version}"
+
+
+@dataclass(frozen=True)
 class Upstream:
     """How the registries are reached. The tests bring their own."""
 
@@ -379,8 +399,8 @@ def check(
     upstream: Upstream,
     today: date | None,
     report: Report,
-) -> str:
-    """Compare one registry, and return its newest version. today is None for a release."""
+) -> Newest:
+    """Compare one registry. today is None for a release."""
     versions = listed_versions(upstream.list_tags(sibling))
     if not versions:
         raise CannotRun(f"{sibling.repository}: $: has no vX.Y.Z tag")
@@ -393,16 +413,17 @@ def check(
         if pinned is None or version > pinned
     ]
     if not newer:
-        return ".".join(map(str, max(versions)))
+        return Newest(sibling.repository, ".".join(map(str, max(versions))))
 
     newest = newer[-1]
+    result = Newest(sibling.repository, newest.version)
     found = compare(root, newest, upstream.fetch)
     if found.nothing:
         print(
             f"WARNING: {sibling.repository} v{newest.version} is out and {found.same} the "
             f"pinned v{sibling.version}; {HOW_TO_UPDATE}"
         )
-        return newest.version
+        return result
     where = "$.calendars" if isinstance(sibling, WholeFiles) else "$.codes"
     lines = shown(found.changes, newest.version)
     count = f"{len(found.changes)} differences from the pinned v{sibling.version}"
@@ -411,10 +432,10 @@ def check(
         for line in lines:
             report.problem(sibling.snapshot, where, line)
         print(f"{sibling.repository} v{newest.version} cannot be used, and has {count}")
-        return newest.version
+        return result
     if today is None:
         judge_for_release(root, newest, found, report)
-        return newest.version
+        return result
 
     first = next(
         release
@@ -423,20 +444,32 @@ def check(
     )
     tagged = upstream.tag_day(first)
     last_day = tagged + timedelta(days=ADOPT_WITHIN_DAYS)
+    fails_from = last_day + ONE_DAY
     clock = f"the first release with a change, v{first.version}, is of {tagged}"
     if today > last_day:
         for line in lines:
             report.problem(sibling.snapshot, where, line)
-        verdict = f"this check fails since {last_day + ONE_DAY}"
+        verdict = f"this check fails since {fails_from}"
     else:
         for line in lines:
             print(f"{sibling.snapshot}: {where}: {line}")
-        verdict = f"this check fails from {last_day + ONE_DAY}"
+        verdict = f"this check fails from {fails_from}"
     print(
         f"TO ADOPT: {sibling.repository} v{newest.version} has {count}. {clock}, so {verdict}; "
         f"{HOW_TO_UPDATE}"
     )
-    return newest.version
+    return replace(result, fails_from=fails_from)
+
+
+def append_output(path: Path, newest: list[Newest]) -> None:
+    """The two lines for the workflow, with what is due first at the front."""
+    waiting = [(found.fails_from, str(found)) for found in newest if found.fails_from is not None]
+    listed = "; ".join(f"{name} (fails from {day})" for day, name in sorted(waiting))
+    try:
+        with path.open("a", encoding="utf-8") as file:
+            file.write(f"siblings_checked=true\nsiblings={listed}\n")
+    except OSError as error:
+        raise CannotRun(f"{path.name}: $: cannot write the file ({error.strerror})") from error
 
 
 def main(argv: list[str] | None = None, upstream: Upstream = Upstream()) -> int:
@@ -447,19 +480,26 @@ def main(argv: list[str] | None = None, upstream: Upstream = Upstream()) -> int:
     parser.add_argument(
         "--release", action="store_true", help="stop only for what is wrong in a release"
     )
+    parser.add_argument("--output", type=Path, help="append what is to adopt to this file")
     args = parser.parse_args(argv)
     if args.release and args.today is not None:
         parser.error("--release does not depend on the day")
+    if args.release and args.output is not None:
+        parser.error("--output is for the daily check, and not for a release")
     today = None if args.release else date.fromisoformat(args.today or date.today().isoformat())
     report = Report("check_siblings_current")
-    newest: list[str] = []
+    newest: list[Newest] = []
     for sibling in SOURCES:
         try:
-            version = check(args.root, sibling, upstream, today, report)
-            newest.append(f"{sibling.repository} v{version}")
+            newest.append(check(args.root, sibling, upstream, today, report))
         except CannotRun as error:
             report.failed(error)
-    return report.finish(f"newest: {', '.join(newest)}")
+    if args.output is not None and not report.blockers:
+        try:
+            append_output(args.output, newest)
+        except CannotRun as error:
+            report.failed(error)
+    return report.finish(f"newest: {', '.join(map(str, newest))}")
 
 
 if __name__ == "__main__":

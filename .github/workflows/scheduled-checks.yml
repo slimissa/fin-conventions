@@ -13,6 +13,9 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      siblings_checked: ${{ steps.siblings.outputs.siblings_checked }}
+      siblings: ${{ steps.siblings.outputs.siblings }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,9 +45,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tools/vendor_snapshots.py --check
 
-      - name: Check that no sibling registry has moved on
+      # A newer release fails here only after 30 days, or when it cannot be used (ADR 0003).
+      - name: Check that no sibling release waits for too long
+        id: siblings
         if: ${{ !cancelled() }}
-        run: python3 tools/check_siblings_current.py
+        run: python3 tools/check_siblings_current.py --output "$GITHUB_OUTPUT"
 
       - name: Check the files of the newest release
         if: ${{ !cancelled() }}
@@ -71,8 +76,56 @@ jobs:
       - name: Look for known vulnerabilities in the pinned dependencies
         run: python3 -m pip_audit --strict -r requirements-divergence.txt -r constraints.txt -r constraints-divergence.txt
 
+  # Also when a check failed. Without siblings_checked, nobody knows what is to adopt.
+  adopt:
+    needs: checks
+    if: ${{ !cancelled() && github.event_name == 'schedule' && needs.checks.outputs.siblings_checked == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issue about sibling releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: A sibling registry has a release to adopt
+          CHECKED: ${{ needs.checks.outputs.siblings_checked }}
+          SIBLINGS: ${{ needs.checks.outputs.siblings }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$CHECKED" != true ]; then
+            echo "the sibling registries were not checked" >&2
+            exit 1
+          fi
+          number="$(gh issue list --state open --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE).number) | min // empty')"
+          if [ -z "$SIBLINGS" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "No sibling release is to adopt any more: $RUN_URL"
+            fi
+            exit 0
+          fi
+          printf -v body '%s\n\n%s\n\n%s\n\n%s' \
+            "Newer releases of sibling registries change something that this registry copies:" \
+            "$SIBLINGS" \
+            "The output of the check lists the changes: $RUN_URL" \
+            "CONTRIBUTING.md says how to adopt a release. From the day named above, the daily checks fail."
+          if [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --body "$body"
+            exit 0
+          fi
+          current="$(gh issue view "$number" --json body --jq .body)"
+          # The whole line, because a shorter list can be a part of a longer one.
+          if [[ $'\n'"${current//$'\r'/}"$'\n' == *$'\n'"$SIBLINGS"$'\n'* ]]; then
+            echo "issue $number already lists these releases"
+          else
+            gh issue edit "$number" --body "$body"
+            gh issue comment "$number" --body "The list is now: $SIBLINGS. See $RUN_URL"
+          fi
+
   report:
-    needs: [checks, audit]
+    needs: [checks, audit, adopt]
     if: ${{ failure() && github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15

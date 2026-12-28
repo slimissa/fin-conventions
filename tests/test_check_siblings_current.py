@@ -760,7 +760,7 @@ def test_the_code_of_a_verdict_stops_a_release_too(
 
 
 def release(tree: Path, remote: Remote) -> int:
-    """Without --today, which the check of a release refuses."""
+    """Without --today and --output, which the check of a release refuses."""
     code = main(["--root", str(tree), "--release"], remote.upstream)
     assert remote.dated == []
     return code
@@ -933,7 +933,64 @@ def test_records_that_cannot_be_read_cannot_run(
     assert release(tree, remote) == 2
 
 
-def test_a_release_does_not_depend_on_the_day(tree: Path) -> None:
+@pytest.mark.parametrize("more", [["--today", LATE], ["--output", "never"]])
+def test_options_that_a_release_does_not_take(tree: Path, more: list[str]) -> None:
     with pytest.raises(SystemExit) as caught:
-        main(["--root", str(tree), "--release", "--today", LATE])
+        main(["--root", str(tree), "--release", *more])
     assert caught.value.code == 2
+
+
+# --- the lines for the workflow
+
+
+def output(tree: Path, remote: Remote, today: str, code: int) -> str:
+    """What the check appends to a file that already has a line."""
+    path = tree.parent / f"{tree.name}-output"
+    path.write_text("before=1\n", encoding="utf-8")
+    assert run(tree, remote, today, "--output", str(path)) == code
+    text = path.read_text(encoding="utf-8")
+    assert text.startswith("before=1\n")
+    return text.removeprefix("before=1\n")
+
+
+def test_output_without_anything_to_adopt(tree: Path, remote: Remote) -> None:
+    remote.release("iso10383")
+    assert output(tree, remote, LATE, 0) == "siblings_checked=true\nsiblings=\n"
+
+
+def test_output_lists_what_is_to_adopt(tree: Path, remote: Remote) -> None:
+    """The one that is due first comes first. The line is the same on every day."""
+    remote.release("iso4217", CHANGES["classification"][1], "2.1.0", "2027-01-14")
+    remote.release(CALENDARS, reopened(0), "0.6.0", "2027-01-10")
+    remote.release("iso3166")
+    expected = (
+        "siblings_checked=true\n"
+        "siblings=settlement-calendar v0.6.0 (fails from 2027-02-10); "
+        "iso4217 v2.1.0 (fails from 2027-02-14)\n"
+    )
+    for today, code in (("2027-01-20", 0), ("2027-02-10", 1), ("2027-03-01", 1)):
+        assert output(tree, remote, today, code) == expected
+
+
+def test_output_has_no_text_from_upstream(tree: Path, remote: Remote) -> None:
+    evil = "X\nsiblings_checked=$(id)"
+    remote.release("iso10383", lambda d: d["mics"].append({"mic": evil, "status": evil}))
+    assert output(tree, remote, IN_TIME, 0) == (
+        f"siblings_checked=true\nsiblings=iso10383 v{NEW} (fails from 2027-02-10)\n"
+    )
+
+
+def test_output_of_a_release_that_cannot_be_used(tree: Path, remote: Remote) -> None:
+    """The run is red at once, and there is nothing that somebody could adopt."""
+    remote.release(CALENDARS, lambda d: d["calendars"].pop())
+    assert output(tree, remote, IN_TIME, 1) == "siblings_checked=true\nsiblings=\n"
+
+
+def test_no_output_when_a_registry_cannot_be_read(tree: Path, remote: Remote) -> None:
+    remote.release("iso4217", CHANGES["classification"][1])
+    remote.release("iso10383", lambda d: d.pop("mics"))
+    assert output(tree, remote, LATE, 2) == ""
+
+
+def test_output_that_cannot_be_written(tree: Path, remote: Remote) -> None:
+    assert run(tree, remote, LATE, "--output", str(tree)) == 2
