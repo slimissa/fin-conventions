@@ -5,13 +5,14 @@
   workflows                         every workflow that a push to main starts, by name
   gates --log FILE                  run every gate of tools/sentinel_gates.json and the manifest
                                     check, one by one, and stop at the first that fails; FILE
-                                    gets each command with its exit code
+                                    gets each command with its exit code and its DEFERRED lines
   ci --commit SHA --runs FILE       judge the runs `gh run list` wrote to FILE: every workflow
                                     above must have succeeded for exactly this commit
   notes --version X.Y.Z --out FILE  write the changelog section of a version to FILE
   tag --version X.Y.Z --notes FILE  the message of the tag vX.Y.Z is exactly FILE
   report --version X.Y.Z --log FILE --runs FILE
-                                    write docs/vX.Y.Z-verification.md, and its SHA-256 beside it
+                                    write docs/vX.Y.Z-verification.md, and its SHA-256 beside it.
+                                    The DEFERRED lines go into its section "Not adopted yet"
 
 Exits 1 when the answer is no: a wrong package, a failed gate, a failed or cancelled run, a tag
 message that differs. Exits 2 when there is no answer. For `ci` that means a run is missing or
@@ -24,9 +25,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
+import threading
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
@@ -52,6 +55,9 @@ GATES = "tools/sentinel_gates.json"
 MANIFEST_CHECK = ["python3", "tools/gen_registry_release.py", "--check"]
 WORKFLOWS = ".github/workflows"
 TIMED_OUT = 124
+DEFERRED = "DEFERRED: "
+# How long to wait for the rest of the output when a program that a gate started still holds it.
+REST_OF_THE_OUTPUT_S = 10
 
 
 def environment(args: Any, report: Report) -> str:
@@ -119,6 +125,40 @@ def workflows(args: Any, report: Report) -> str:
     return f"a push to main starts: {', '.join(push_workflows(args.root))}"
 
 
+def run_gate(argv: list[str], root: Path, timeout: int) -> tuple[int, str]:
+    """The exit code and the standard output of a command. The output is shown as it arrives."""
+    # Python would keep its output until the end when nobody looks at it directly.
+    environment = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    readable, writable = os.pipe()
+    try:
+        process = subprocess.Popen(argv, cwd=root, env=environment, stdout=writable)
+    except OSError:
+        os.close(readable)
+        raise
+    finally:
+        os.close(writable)
+    parts: list[bytes] = []
+
+    def show() -> None:
+        while chunk := os.read(readable, 65536):
+            parts.append(chunk)
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.flush()
+        os.close(readable)
+
+    # A thread, so that a gate that prints nothing runs out of time too.
+    reader = threading.Thread(target=show, daemon=True)
+    reader.start()
+    try:
+        code = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        code = TIMED_OUT
+    reader.join(REST_OF_THE_OUTPUT_S)
+    return code, b"".join(parts).decode("utf-8", "replace")
+
+
 def gates(args: Any, report: Report) -> str:
     log: list[dict[str, Any]] = []
     try:
@@ -132,12 +172,11 @@ def gates(args: Any, report: Report) -> str:
         command = " ".join(argv)
         print(f"-- {command}", flush=True)
         try:
-            code = subprocess.run(argv, cwd=args.root, timeout=timeout, check=False).returncode
-        except subprocess.TimeoutExpired:
-            code = TIMED_OUT
+            code, output = run_gate(argv, args.root, timeout)
         except OSError as error:
             raise CannotRun(f"{command}: $: cannot start ({error})") from error
-        log.append({"command": command, "exit_code": code})
+        deferred = [line for line in output.splitlines() if line.startswith(DEFERRED)]
+        log.append({"command": command, "exit_code": code, "deferred": deferred})
         if code not in passing:
             report.problem(command, "exit code", str(code))
             break
@@ -201,6 +240,21 @@ def tag(args: Any, report: Report) -> str:
     return f"the message of v{args.version} is the changelog section"
 
 
+def not_adopted(log: list[dict[str, Any]]) -> list[str]:
+    """What the sibling registries have and the release does not, as Markdown."""
+    if not any("deferred" in entry for entry in log):
+        return ["Not recorded: the log of the gates does not say it."]
+    lines = [line for entry in log for line in entry.get("deferred", [])]
+    if not lines:
+        return ["Nothing"]
+    return [
+        "Newer releases of the sibling registries have these changes. None of them changes or",
+        "withdraws an answer of this release.",
+        "",
+        *(f"- {line.removeprefix(DEFERRED)}" for line in lines),
+    ]
+
+
 def verification(args: Any, report: Report) -> str:
     version = args.version
     commit, tag_object = (
@@ -234,6 +288,12 @@ def verification(args: Any, report: Report) -> str:
         "| Command | Exit code |",
         "| --- | --- |",
         *(f"| `{entry['command']}` | {entry['exit_code']} |" for entry in log),
+        "",
+        "## Not adopted yet",
+        "",
+        *not_adopted(log),
+        "",
+        "## Check it yourself",
         "",
         "To check the release from its tag alone:",
         "",

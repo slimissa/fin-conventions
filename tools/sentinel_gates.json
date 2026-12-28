@@ -166,7 +166,8 @@
       "id": "check_siblings_current",
       "argv": [
         "python3",
-        "tools/check_siblings_current.py"
+        "tools/check_siblings_current.py",
+        "--release"
       ],
       "network": true,
       "timeout_s": 600,

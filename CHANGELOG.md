@@ -14,6 +14,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - The engine adjusts dates. `adjust` moves one date by a business-day convention, with one calendar or several. A modified convention never looks into the next month, so it still has an answer at the end of a calendar. `adjust_schedule` moves the dates of a whole schedule, each one alone, with one convention for the first date, one for the last and one for those in between. When two dates land on the same day, the schedule is refused, and no period is dropped without a word. `chained_dates` gives the dates of `FRN`.
 - Schedules on a roll. `roll_date` gives the day of a roll in one month, and `schedule` and `shift` take a `roll` instead of `end_of_month`. A schedule on the 30th goes from 28 February to 30 May, which its dates alone do not say. A schedule whose first day is not on the roll is refused and not moved.
 - The dates that the engine reaches are compared with QuantLib 1.44.1: business days, by a convention or by steps, the rolls `IMM` and `SFE`, and adjusted schedules. `NEAREST` is left out, because QuantLib has another rule under that name. `FRN` and `IMMNZD` have no counterpart that is known.
+- The verification report of a release has a section "Not adopted yet". It lists what newer releases of the sibling registries changed and this registry did not adopt, such as calendars with a longer range. A release stops when a sibling has changed or withdrawn something that it would ship.
 
 ### Changed
 

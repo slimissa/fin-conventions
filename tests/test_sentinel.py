@@ -69,7 +69,7 @@ def test_inventory_makefile_and_workflow_list_the_same_commands() -> None:
     workflow = workflow.split("\n  audit:\n")[0]
     install, *checks = re.findall(r"^\s+run: (.+)$", workflow, flags=re.MULTILINE)
     assert "pip install" in install
-    assert inventory == [*checks, "python3 tools/check_siblings_current.py"]
+    assert inventory == [*checks, "python3 tools/check_siblings_current.py --release"]
     assert checks == [line.strip() for line in recipe.splitlines()]
 
 

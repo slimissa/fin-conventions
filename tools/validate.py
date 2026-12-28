@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
-from common import CannotRun, Report, argument_parser, load_json, read_bytes
+from common import CannotRun, ForbiddenValue, Report, argument_parser, load_json, read_bytes
 from vendor_fpml import UNIVERSES
 
 QUANTLIB_COUNTERS = "tools/quantlib/day_counters.json"
@@ -305,6 +305,18 @@ def check_currency(where: str, code: str, snapshots: Snapshots, report: Report) 
         report.problem("markets.json", where, f"{code} is not in the iso4217 snapshot")
 
 
+def check_codes(data: dict[str, Any], snapshots: Snapshots, report: Report) -> None:
+    """Every MIC and every currency that an entry or a verdict of markets.json names."""
+    fields: tuple[tuple[str, str, Callable[..., None]], ...] = (
+        ("settlement_cycles", "mic", check_mic),
+        ("currency_conventions", "currency", check_currency),
+    )
+    for group, field, check_code in fields:
+        for at, holder in (("$", data), ("$.verdicts", data["verdicts"])):
+            for index, entry in enumerate(holder[group]):
+                check_code(f"{at}.{group}[{index}].{field}", entry[field], snapshots, report)
+
+
 def check_markets(
     data: dict[str, Any],
     conventions: dict[str, Any] | None,
@@ -313,6 +325,7 @@ def check_markets(
 ) -> None:
     file = "markets.json"
     covered: dict[tuple[str, str], str] = {}
+    check_codes(data, snapshots, report)
 
     cycles = data["settlement_cycles"]
     keys = [
@@ -322,7 +335,6 @@ def check_markets(
     check_unique(keys, file, "the settlement cycle of", report)
     for (at, key), cycle in zip(keys, cycles, strict=True):
         covered.setdefault(key, at)
-        check_mic(f"{at}.mic", cycle["mic"], snapshots, report)
         check_increasing(cycle["values"], f"{at}.values", report)
         check_verification(file, f"{at}.verification", cycle["verification"], report)
 
@@ -333,7 +345,6 @@ def check_markets(
     ]
     check_unique(names, file, "the currency", report)
     for (at, currency), entry in zip(names, currencies, strict=True):
-        check_currency(f"{at}.currency", currency, snapshots, report)
         check_verification(file, f"{at}.verification", entry["verification"], report)
         for field in ("money_market_basis", "spot_lag"):
             check_increasing(entry[field], f"{at}.{field}", report)
@@ -343,18 +354,16 @@ def check_markets(
             where = f"{at}.money_market_basis[{index}].day_count"
             check_day_count(file, where, value["day_count"], conventions, report)
 
-    checks: tuple[tuple[str, str, str, Callable[..., None]], ...] = (
-        ("settlement_cycles", "mic", "instrument_class", check_mic),
-        ("currency_conventions", "currency", "field", check_currency),
-    )
-    for group, first, second, check_code in checks:
+    for group, first, second in (
+        ("settlement_cycles", "mic", "instrument_class"),
+        ("currency_conventions", "currency", "field"),
+    ):
         verdicts = [
             (f"$.verdicts.{group}[{index}]", (verdict[first], verdict[second]))
             for index, verdict in enumerate(data["verdicts"][group])
         ]
         check_unique(verdicts, file, "the verdict for", report)
         for at, key in verdicts:
-            check_code(f"{at}.{first}", key[0], snapshots, report)
             if key in covered:
                 report.problem(file, at, f"{' '.join(key)} also has a value at {covered[key]}")
 
@@ -371,11 +380,11 @@ def check_fixings(
         check_verification(file, f"{at}.verification", fixing["verification"], report)
 
 
-def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
+def usable_aliases(root: Path, report: Report) -> list[tuple[str, str, str]]:
+    """The json path, the MIC of exchange-calendar and the MIC in use, for each good entry."""
     aliases = load_json(root, MIC_ALIASES)
     if not isinstance(aliases, list):
-        report.problem(MIC_ALIASES, "$", "is not a list")
-        return
+        raise ForbiddenValue(f"{MIC_ALIASES}: $: is not a list")
     usable: list[tuple[str, str, str]] = []
     for index, entry in enumerate(aliases):
         at = f"$[{index}]"
@@ -387,13 +396,13 @@ def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
             report.problem(MIC_ALIASES, at, f"needs exactly the texts {', '.join(MIC_ALIAS_KEYS)}")
             continue
         usable.append((at, entry["exchange_calendar_mic"], entry["iso10383_current_mic"]))
-    check_unique(
-        [(f"{at}.exchange_calendar_mic", source) for at, source, _ in usable],
-        MIC_ALIASES,
-        "the MIC",
-        report,
-    )
+    return usable
 
+
+def check_alias_codes(
+    usable: list[tuple[str, str, str]], snapshots: Snapshots, report: Report
+) -> None:
+    """The two MICs that each alias names."""
     statuses = snapshots.mics()
     exchange_mics = snapshots.exchange_mics()
     for at, source, target in usable:
@@ -413,6 +422,29 @@ def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
                 f"{at}.iso10383_current_mic",
                 f"{target} is {status} in iso10383, so not in use",
             )
+
+
+def check_named_codes(root: Path, snapshots: Snapshots, report: Report) -> None:
+    """Every code of a sibling registry that a record names, and nothing else.
+
+    conventions.json and fixings.json name none. check_siblings_current.py calls this with the
+    codes of a newer release.
+    """
+    check_codes(load_json(root, "markets.json"), snapshots, report)
+    check_alias_codes(usable_aliases(root, report), snapshots, report)
+
+
+def check_mic_aliases(root: Path, snapshots: Snapshots, report: Report) -> None:
+    usable = usable_aliases(root, report)
+    check_unique(
+        [(f"{at}.exchange_calendar_mic", source) for at, source, _ in usable],
+        MIC_ALIASES,
+        "the MIC",
+        report,
+    )
+    check_alias_codes(usable, snapshots, report)
+    statuses = snapshots.mics()
+    exchange_mics = snapshots.exchange_mics()
     mapping = {source: target for _, source, target in usable}
     for mic in exchange_mics:
         if statuses.get(mic) not in MIC_IN_USE and mic not in mapping:

@@ -21,6 +21,14 @@ as a change. The day of a release is the UTC date of its tag.
 Exits 2 when a registry cannot be reached, has no release tag, or publishes a newest file that
 cannot be read.
 
+With --release, for the gates of a release, the age of a change does not matter. Compared with
+the newest release:
+
+  exit code 1  a day that is shipped as open or closed is something else or refused, or has
+               weaker evidence, in any vendored calendar. Or a code that a record names is gone,
+               or validate.py would refuse it. Or the release is unusable
+  exit code 0  anything else. One DEFERRED line for each registry with something to adopt
+
 This check runs in the daily workflow and not in `make gate`, because a sibling's release must
 not turn a push red. To update a snapshot: change the pin in tools/vendor_snapshots.py, then run
 python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD.
@@ -28,12 +36,14 @@ python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD.
 Usage:
   python3 tools/check_siblings_current.py
   python3 tools/check_siblings_current.py --today 2027-02-10
+  python3 tools/check_siblings_current.py --release
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
@@ -54,6 +64,7 @@ from common import (
     release_versions,
     run_git,
 )
+from validate import Snapshots, check_named_codes
 from vendor_snapshots import (
     SOURCES,
     Fetch,
@@ -73,6 +84,7 @@ from fin_conventions import (  # noqa: E402
     Unpublished,
     load_calendars,
 )
+from fin_conventions.calendars import weakest  # noqa: E402
 
 LIMIT = 20
 ADOPT_WITHIN_DAYS = 30
@@ -171,6 +183,16 @@ class Run:
     was: Answer
     now: Answer
 
+    @property
+    def stops_a_release(self) -> bool:
+        """Whether an answer that is shipped was changed or withdrawn, or is known less well."""
+        if self.was.open is None:
+            return False
+        if self.now.open is not self.was.open:
+            return True
+        known = [str(self.was.evidence), str(self.now.evidence)]
+        return known[0] != known[1] == weakest(known)
+
     def __str__(self) -> str:
         days = str(self.first) if self.first == self.last else f"{self.first} to {self.last}"
         return f"{self.calendar}: {days} was {self.was}, is {self.now}"
@@ -218,11 +240,16 @@ def calendar_runs(name: str, old: Answers, new: Answers) -> Iterator[Run]:
 
 @dataclass(frozen=True)
 class Compared:
-    """One release against the committed snapshot. problems say why it cannot be used at all."""
+    """One release against the committed snapshot. problems say why it cannot be used at all.
+
+    codes are those of the release, and runs the changes of its calendars. One of them is empty.
+    """
 
     problems: list[str]
     changes: list[str]
     same: str
+    codes: list[Any]
+    runs: list[Run]
 
     @property
     def nothing(self) -> bool:
@@ -233,8 +260,10 @@ def compare_codes(root: Path, release: Sibling, fetch: Fetch) -> Compared:
     report = Report("")
     committed = load_json(root, release.snapshot)["codes"]
     snapshot, _ = build(release, fetch(release.url), "", report)
-    changes = differences(committed, json.loads(snapshot)["codes"])
-    return Compared(report.problems, changes, "has the same codes as")
+    codes = json.loads(snapshot)["codes"]
+    return Compared(
+        report.problems, differences(committed, codes), "has the same codes as", codes, []
+    )
 
 
 def compare_calendars(root: Path, release: WholeFiles, fetch: Fetch) -> Compared:
@@ -242,17 +271,17 @@ def compare_calendars(root: Path, release: WholeFiles, fetch: Fetch) -> Compared
     committed = read_bytes(root / release.snapshot, release.snapshot)
     raw = fetch(release.url)
     if read_whole(release, raw, report) is None:
-        return Compared(report.problems, [], "")
+        return Compared(report.problems, [], "", [], [])
     old, new = Answers(committed), Answers(raw)
     names = old.ranges.keys() & new.ranges.keys()
     for name in sorted(old.ranges.keys() - names):
         report.problem(
             release.snapshot, "$.calendars", f"v{release.version} removed the calendar {name}"
         )
-    changes = [str(run) for name in sorted(names) for run in calendar_runs(name, old, new)]
+    runs = [run for name in sorted(names) for run in calendar_runs(name, old, new)]
     added = ", ".join(sorted(new.ranges.keys() - names))
     same = f"adds {added}, and gives" if added else "gives"
-    return Compared(report.problems, changes, f"{same} the same answers as")
+    return Compared(report.problems, [*map(str, runs)], f"{same} the same answers as", [], runs)
 
 
 def compare(root: Path, release: Sibling | WholeFiles, fetch: Fetch) -> Compared:
@@ -281,6 +310,60 @@ def shown(changes: list[str], version: str) -> list[str]:
     return lines + ([f"v{version} has {rest} more differences"] if rest > 0 else [])
 
 
+def refused_codes(root: Path, release: Sibling, codes: list[Any]) -> list[str]:
+    """The codes that a record names and that validate.py would refuse after the update."""
+    now, then = Report(""), Report("")
+    snapshots = Snapshots(root)
+    try:
+        check_named_codes(root, snapshots, now)
+        snapshots.cache[release.snapshot] = codes
+        check_named_codes(root, snapshots, then)
+    except (KeyError, TypeError) as error:
+        raise CannotRun("markets.json: $: is not usable; run validate.py") from error
+    worse = [line for line in then.problems if line not in now.problems]
+    return [f"{line}, with v{release.version}" for line in worse]
+
+
+def in_short(found: Compared) -> str:
+    """Numbers and names of our own calendars only, because the report of a release repeats it."""
+
+    def counted(number: int, what: str) -> str:
+        return f"{number} {what}{'' if number == 1 else 's'}"
+
+    if not found.runs:
+        kinds = Counter(change.partition(" ")[0] for change in found.changes)
+        return ", ".join(f"{counted(number, 'code')} {kind}" for kind, number in kinds.items())
+    days: dict[str, Counter[str]] = {}
+    for run in found.runs:
+        kind = "an answer that was refused" if run.was.open is None else "stronger evidence"
+        days.setdefault(run.calendar, Counter())[kind] += (run.last - run.first).days + 1
+    texts = {
+        name: [f"{kind} for {counted(number, 'day')}" for kind, number in kinds.items()]
+        for name, kinds in days.items()
+    }
+    return "; ".join(f"{name}: {', '.join(parts)}" for name, parts in texts.items())
+
+
+def judge_for_release(
+    root: Path, newest: Sibling | WholeFiles, found: Compared, report: Report
+) -> None:
+    """Stop for what is wrong in the release, and say what is deferred otherwise."""
+    if isinstance(newest, WholeFiles):
+        stops = [str(run) for run in found.runs if run.stops_a_release]
+        for line in shown(stops, newest.version):
+            report.problem(newest.snapshot, "$.calendars", line)
+    else:
+        stops = refused_codes(root, newest, found.codes)
+        report.problems += stops
+    if stops:
+        print(
+            f"{newest.repository} v{newest.version} changes what this release would ship; "
+            f"{HOW_TO_UPDATE}"
+        )
+    else:
+        print(f"DEFERRED: {newest.repository} v{newest.version}: {in_short(found)}")
+
+
 @dataclass(frozen=True)
 class Upstream:
     """How the registries are reached. The tests bring their own."""
@@ -291,9 +374,13 @@ class Upstream:
 
 
 def check(
-    root: Path, sibling: Sibling | WholeFiles, upstream: Upstream, today: date, report: Report
+    root: Path,
+    sibling: Sibling | WholeFiles,
+    upstream: Upstream,
+    today: date | None,
+    report: Report,
 ) -> str:
-    """Compare one registry, and return its newest version."""
+    """Compare one registry, and return its newest version. today is None for a release."""
     versions = listed_versions(upstream.list_tags(sibling))
     if not versions:
         raise CannotRun(f"{sibling.repository}: $: has no vX.Y.Z tag")
@@ -325,6 +412,9 @@ def check(
             report.problem(sibling.snapshot, where, line)
         print(f"{sibling.repository} v{newest.version} cannot be used, and has {count}")
         return newest.version
+    if today is None:
+        judge_for_release(root, newest, found, report)
+        return newest.version
 
     first = next(
         release
@@ -354,8 +444,13 @@ def main(argv: list[str] | None = None, upstream: Upstream = Upstream()) -> int:
     parser.add_argument(
         "--today", type=date_argument, default=None, help="check as of this date (default: today)"
     )
+    parser.add_argument(
+        "--release", action="store_true", help="stop only for what is wrong in a release"
+    )
     args = parser.parse_args(argv)
-    today = date.fromisoformat(args.today) if args.today else date.today()
+    if args.release and args.today is not None:
+        parser.error("--release does not depend on the day")
+    today = None if args.release else date.fromisoformat(args.today or date.today().isoformat())
     report = Report("check_siblings_current")
     newest: list[str] = []
     for sibling in SOURCES:

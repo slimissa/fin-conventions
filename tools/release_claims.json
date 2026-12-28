@@ -733,6 +733,14 @@
     {
       "file": "docs/ROADMAP.md",
       "contains": "The rolls `IMMCAD`, `IMMAUD` and `TBILL` moved to F5"
+    },
+    {
+      "file": "tools/release_steps.py",
+      "contains": "\"## Not adopted yet\""
+    },
+    {
+      "file": "tools/sentinel_gates.json",
+      "contains": "\"--release\""
     }
   ]
 }

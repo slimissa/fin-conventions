@@ -141,7 +141,7 @@ def world(tmp_path: Path) -> World:
     return World(tmp_path, repo, origin)
 
 
-def assert_released(world: World, commits: list[str]) -> None:
+def assert_released(world: World, commits: list[str], not_adopted: str = "Nothing") -> None:
     """The tag is right, from what origin holds."""
     assert world.subjects()[: len(commits)] == commits
     released = git(world.origin, "rev-parse", f"{TAG}^{{commit}}")
@@ -161,6 +161,7 @@ def assert_released(world: World, commits: list[str]) -> None:
     gates = read(world.repo / "tools/sentinel_gates.json")["gates"]
     for command in [" ".join(gate["argv"]) for gate in gates]:
         assert f"| `{command}` | 0 |" in report
+    assert f"\n## Not adopted yet\n\n{not_adopted}\n\n## " in report
     check = ["python3", "tools/gen_registry_release.py", "--check-tag", TAG]
     assert subprocess.run([sys.executable, *check[1:]], cwd=world.repo, check=False).returncode == 0
     assert git(world.repo, "status", "--short") == ""
@@ -196,6 +197,37 @@ def test_full_release(world: World, language: str) -> None:
         ]
     )
     assert f"gh release create {TAG} " in output.splitlines()[-1]
+
+
+def test_a_full_release_with_something_deferred(world: World) -> None:
+    line = "settlement-calendar v9.9.9: ZZ-ONE: stronger evidence for 2 days"
+    world.push(
+        "tools/check_siblings_current.py",
+        lambda text: (
+            f"import sys\nassert sys.argv[1:] == ['--release']\nprint('DEFERRED: {line}')\n"
+        ),
+    )
+    code, output = world.release()
+    assert code == 0, output
+    assert f"\nDEFERRED: {line}\n" in output
+    assert_released(
+        world,
+        [
+            f"docs: verification report for {TAG}",
+            f"Release {TAG}",
+            "Change tools/check_siblings_current.py",
+        ],
+        "Newer releases of the sibling registries have these changes. None of them changes or\n"
+        f"withdraws an answer of this release.\n\n- {line}",
+    )
+
+
+def test_a_sibling_change_that_stops_a_release(world: World) -> None:
+    world.push("tools/check_siblings_current.py", lambda text: "raise SystemExit(1)\n")
+    code, output = world.release()
+    assert code == 1
+    assert "check_siblings_current.py --release: exit code: 1" in output
+    assert world.tags() == []
 
 
 @pytest.mark.parametrize("language", ["C.UTF-8", FRENCH])

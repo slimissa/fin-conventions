@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
+import subprocess
 import sys
 from collections.abc import Callable
 from importlib import metadata
@@ -10,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import release_steps
 from common import CannotRun, sha256
 from release_steps import main, push_workflow, push_workflows
 from repo_tree import git, write
@@ -138,6 +142,7 @@ def test_gates_run_in_order_and_the_manifest_check_comes_last(tree: Path) -> Non
     assert run(tree, "gates", log=log) == 0
     entries = json.loads(log.read_text(encoding="utf-8"))
     assert [entry["exit_code"] for entry in entries] == [0, 0, 0]
+    assert [entry["deferred"] for entry in entries] == [[], [], []]
     assert entries[-1]["command"] == "python3 tools/gen_registry_release.py --check"
 
 
@@ -156,6 +161,68 @@ def test_gate_that_takes_too_long_fails(tree: Path) -> None:
     log = tree / "log.json"
     assert run(tree, "gates", log=log) == 1
     assert json.loads(log.read_text(encoding="utf-8"))[0]["exit_code"] == 124
+
+
+def test_a_gate_that_prints_and_then_takes_too_long(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What it printed is shown and kept, also when a program that it started stays behind."""
+    child = "import time\nwhile True: time.sleep(1)"
+    code = (
+        "import subprocess, sys\n"
+        "print('DEFERRED: iso4217 v9.9.9: 1 code added')\n"
+        "print('é and no newline', end='')\n"
+        f"child = subprocess.Popen([sys.executable, '-c', {child!r}])\n"
+        "open('child', 'w').write(str(child.pid))\n"
+        "while True: pass"
+    )
+    inventory(tree, (code, 2), ("open('late', 'w')", 60))
+    log = tree / "log.json"
+    monkeypatch.setattr(release_steps, "REST_OF_THE_OUTPUT_S", 1)
+    try:
+        assert run(tree, "gates", log=log) == 1
+    finally:
+        os.kill(int((tree / "child").read_text(encoding="utf-8")), signal.SIGKILL)
+    assert "é and no newline" in capsys.readouterr().out
+    [entry] = json.loads(log.read_text(encoding="utf-8"))
+    assert entry["exit_code"] == 124
+    assert entry["deferred"] == ["DEFERRED: iso4217 v9.9.9: 1 code added"]
+    assert not (tree / "late").exists()
+
+
+def test_the_output_of_a_gate_is_shown_while_it_runs(tree: Path) -> None:
+    """The gate ends only once its first text, without a newline, was seen outside."""
+    seen = "import os\nprint('first', end='')\nwhile not os.path.exists('seen'): pass"
+    inventory(tree, (seen, 60))
+    tool = [sys.executable, str(ROOT / "tools/release_steps.py"), "--root", str(tree)]
+    (tree / "tools/gen_registry_release.py").write_text("", encoding="utf-8")
+    command = [*tool, "gates", "--log", str(tree / "log.json")]
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
+        assert process.stdout is not None
+        shown = b""
+        while b"first" not in shown.rpartition(b"exists('seen'): pass\n")[2]:
+            chunk = os.read(process.stdout.fileno(), 1024)
+            assert chunk, shown
+            shown += chunk
+        (tree / "seen").write_text("", encoding="utf-8")
+        process.stdout.read()
+    assert process.returncode == 0
+
+
+def test_only_deferred_lines_are_kept(tree: Path) -> None:
+    lines = ["DEFERRED: a v1.0.0: x", "not DEFERRED: b", "WARNING: c", "DEFERRED: d v2.0.0: y"]
+    inventory(tree, (f"print({chr(10).join(lines)!r})", 60))
+    (tree / "tools/gen_registry_release.py").write_text("", encoding="utf-8")
+    log = tree / "log.json"
+    assert run(tree, "gates", log=log) == 0
+    entries = json.loads(log.read_text(encoding="utf-8"))
+    assert [entry["deferred"] for entry in entries] == [[lines[0], lines[3]], []]
+
+
+def test_a_gate_that_cannot_start_cannot_run(tree: Path) -> None:
+    gate = {"argv": ["no-such-program"], "timeout_s": 60, "ok_exit_codes": [0]}
+    write(tree / "tools/sentinel_gates.json", {"gates": [gate]})
+    assert run(tree, "gates", log=tree / "log.json") == 2
 
 
 def test_missing_inventory_cannot_run(tree: Path) -> None:
@@ -268,6 +335,33 @@ def test_report(tree: Path) -> None:
     assert "| CI: validate | <https://example.org/1> |" in text
     assert "| `python3 tools/demo.py` | 0 |" in text
     assert wrong_reports(tree) == []
+
+
+@pytest.mark.parametrize(
+    ("logged", "expected"),
+    [
+        (
+            [["DEFERRED: a v1.0.0: x"], [], ["DEFERRED: b v2.0.0: y"]],
+            "Newer releases of the sibling registries have these changes. None of them changes or\n"
+            "withdraws an answer of this release.\n\n- a v1.0.0: x\n- b v2.0.0: y",
+        ),
+        ([[], []], "Nothing"),
+        ([None, None], "Not recorded: the log of the gates does not say it."),
+    ],
+)
+def test_report_lists_what_was_not_adopted(
+    tree: Path, logged: list[list[str] | None], expected: str
+) -> None:
+    """None stands for a log from before this section."""
+    tagged(tree, "Release\n")
+    gate = {"command": "python3 tools/demo.py", "exit_code": 0}
+    log = [gate if lines is None else {**gate, "deferred": lines} for lines in logged]
+    write(tree / "log.json", log)
+    write(tree / "runs.json", [ci_run(headSha=git(tree, "rev-parse", "HEAD"))])
+    options = {"log": tree / "log.json", "runs": tree / "runs.json"}
+    assert run(tree, "report", version="1.2.3", **options) == 0
+    text = (tree / "docs/v1.2.3-verification.md").read_text(encoding="utf-8")
+    assert f"\n## Not adopted yet\n\n{expected}\n\n## " in text
 
 
 def wrong_reports(root: Path) -> list[str]:

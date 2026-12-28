@@ -23,8 +23,11 @@ from check_siblings_current import (
     main,
 )
 from common import CannotRun
-from repo_tree import git
+from repo_tree import git, read, write
+from validate import MIC_ALIAS_KEYS
 from vendor_snapshots import SETTLEMENT_CALENDAR, SOURCES, Release
+
+from fin_conventions.calendars import _EVIDENCE
 
 NEW = "99.0.0"
 # The day of a release of the tests, a day on which a change can still wait, and one on which it
@@ -664,4 +667,273 @@ def test_the_day_of_a_tag_is_in_utc(
 def test_bad_day_exits_2(tree: Path) -> None:
     with pytest.raises(SystemExit) as caught:
         main(["--root", str(tree), "--today", "tomorrow"])
+    assert caught.value.code == 2
+
+
+# --- a release of this registry
+
+
+def add_records(tree: Path, **more: Any) -> None:
+    """Records that name XAAA and AAA, and an alias from XOLD, which is expired, to XAAA."""
+    markets: dict[str, Any] = {
+        "settlement_cycles": [{"mic": "XAAA"}],
+        "currency_conventions": [{"currency": "AAA"}],
+        "verdicts": {"settlement_cycles": [], "currency_conventions": []},
+        **more,
+    }
+    alias = dict.fromkeys(MIC_ALIAS_KEYS, "Invented.")
+    alias.update(exchange_calendar_mic="XOLD", iso10383_current_mic="XAAA")
+    write(tree / "markets.json", markets)
+    write(tree / "tools/mic_aliases.json", [alias])
+    for name, code in (("iso10383", OLD), ("exchange_calendar", "XOLD")):
+        snapshot = read(tree / BY_NAME[name].snapshot)
+        snapshot["codes"].append(code)
+        write(tree / BY_NAME[name].snapshot, snapshot)
+
+
+OLD = {"mic": "XOLD", "status": "EXPIRED"}
+
+
+def mics(*others: dict[str, str], status: str = "ACTIVE", old: Any = OLD) -> Any:
+    """The MICs of a release: XAAA with a status, XOLD, and others."""
+    listed = [{"mic": "XAAA", "status": status}] if status else []
+    return lambda d: d.update(mics=[*listed, *([old] if old else []), *others])
+
+
+def exchanges(*names: str) -> Any:
+    return lambda d: d.update(exchanges=[{"mic": name} for name in names])
+
+
+STOPS: dict[str, tuple[str, Callable[[Any], Any], str]] = {
+    "currency_that_is_gone": (
+        "iso4217",
+        lambda d: d["currencies"]["active"].pop(0),
+        "markets.json: $.currency_conventions[0].currency: AAA is not in the iso4217 snapshot",
+    ),
+    "mic_that_is_gone": (
+        "iso10383",
+        mics(status=""),
+        "markets.json: $.settlement_cycles[0].mic: XAAA is not in the iso10383 snapshot",
+    ),
+    "mic_that_expires": (
+        "iso10383",
+        mics(status="EXPIRED"),
+        "markets.json: $.settlement_cycles[0].mic: XAAA is EXPIRED in iso10383, so not in use",
+    ),
+    "alias_that_is_in_use_again": (
+        "iso10383",
+        mics(old={"mic": "XOLD", "status": "ACTIVE"}),
+        "tools/mic_aliases.json: $[0].exchange_calendar_mic: unused: XOLD is ACTIVE in iso10383",
+    ),
+    "alias_that_exchange_calendar_drops": (
+        "exchange_calendar",
+        exchanges("XAAA"),
+        "tools/mic_aliases.json: $[0].exchange_calendar_mic: unused: XOLD is not in the "
+        "exchange-calendar snapshot",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", STOPS)
+def test_a_code_that_a_record_names_stops_a_release(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    add_records(tree)
+    registry, change, expected = STOPS[name]
+    remote.release(registry, change)
+    capsys.readouterr()
+    assert release(tree, remote) == 1
+    out, err = capsys.readouterr()
+    assert f"{expected}, with v{NEW}" in err.splitlines()
+    assert "DEFERRED" not in out and "change the pin" in out
+
+
+def test_the_code_of_a_verdict_stops_a_release_too(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str]
+) -> None:
+    verdicts = {"settlement_cycles": [], "currency_conventions": [{"currency": "AAA"}]}
+    add_records(tree, currency_conventions=[], verdicts=verdicts)
+    remote.release("iso4217", lambda d: d["currencies"]["active"].pop(0))
+    capsys.readouterr()
+    assert release(tree, remote) == 1
+    assert "$.verdicts.currency_conventions[0].currency: AAA is not" in capsys.readouterr().err
+
+
+def release(tree: Path, remote: Remote) -> int:
+    """Without --today, which the check of a release refuses."""
+    code = main(["--root", str(tree), "--release"], remote.upstream)
+    assert remote.dated == []
+    return code
+
+
+DEFERRED: dict[str, tuple[str, Callable[[Any], Any], str]] = {
+    # ADR 0002: UPDATED is in use.
+    "active_to_updated": ("iso10383", mics(status="UPDATED"), "1 code changed"),
+    "codes_that_no_record_names": (
+        "iso10383",
+        mics({"mic": "XBBB", "status": "ACTIVE"}, {"mic": "XCCC", "status": "EXPIRED"}),
+        "2 codes added",
+    ),
+    "a_currency_that_no_record_names": (
+        "iso4217",
+        lambda d: d["currencies"].update(
+            active=[
+                {"code": "AAA", "classification": "circulating"},
+                {"code": "CCC"},
+                {"code": "DDD"},
+            ]
+        ),
+        "2 codes added, 1 code removed, 1 code changed",
+    ),
+    "a_country": ("iso3166", lambda d: d["countries"]["active"].clear(), "1 code changed"),
+    "an_exchange_without_an_alias": (
+        "exchange_calendar",
+        exchanges("XAAA", "XOLD", "XNEW"),
+        "1 code added",
+    ),
+    "stronger_evidence": (
+        CALENDARS,
+        ANSWERS["stronger_evidence"][0],
+        "ZZ-ONE: stronger evidence for 1 day",
+    ),
+    "longer_range": (
+        CALENDARS,
+        longer,
+        "ZZ-ONE: an answer that was refused for 365 days",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", DEFERRED)
+def test_a_release_goes_on_and_says_what_it_defers(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    add_records(tree)
+    registry, change, expected = DEFERRED[name]
+    remote.release(registry, change)
+    capsys.readouterr()
+    assert release(tree, remote) == 0
+    out, err = capsys.readouterr()
+    lines = [line for line in out.splitlines() if line.startswith("DEFERRED")]
+    assert lines == [f"DEFERRED: {BY_NAME[registry].repository} v{NEW}: {expected}"]
+    assert err == ""
+
+
+WRONG_NOW = (
+    "shorter_range",
+    "nothing_is_published",
+    "weekend",
+    "weaker_evidence_of_open_days",
+    "weaker_evidence_of_a_weekend_day_only",
+    "closure_that_is_gone",
+    "new_closure",
+    "weaker_evidence",
+    "early_close_that_closes",
+    "special_opening",
+)
+
+
+def test_every_change_of_an_answer_is_judged() -> None:
+    assert {*ANSWERS} == {*WRONG_NOW, "longer_range", "stronger_evidence"}
+
+
+@pytest.mark.parametrize("name", WRONG_NOW)
+def test_an_answer_that_is_changed_or_withdrawn_stops_a_release(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    """In a calendar that no record names."""
+    change, expected = ANSWERS[name]
+    remote.release(CALENDARS, change)
+    capsys.readouterr()
+    assert release(tree, remote) == 1
+    out, err = capsys.readouterr()
+    where = f"{SETTLEMENT_CALENDAR.snapshot}: $.calendars: v{NEW} ZZ-ONE: "
+    assert err.splitlines() == [where + line for line in expected]
+    assert "DEFERRED" not in out
+
+
+@pytest.mark.parametrize("was", _EVIDENCE)
+@pytest.mark.parametrize("now", _EVIDENCE)
+def test_every_step_of_the_evidence(tree: Path, remote: Remote, was: str, now: str) -> None:
+    """The order is that of the engine."""
+    name = SETTLEMENT_CALENDAR.snapshot
+    committed = read(tree / name)
+    one(committed)["closures"][0]["evidence"] = was
+    write(tree / name, committed)
+    remote.release(CALENDARS, lambda d: one(d)["closures"][0].update(evidence=now))
+    assert release(tree, remote) == int(_EVIDENCE.index(now) > _EVIDENCE.index(was))
+
+
+def test_one_change_that_stops_is_enough(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The same release also has stronger evidence. Another registry is still deferred."""
+    add_records(tree)
+
+    def change(data: Any) -> None:
+        one(data)["closures"][2]["evidence"] = "published"
+        one(data)["closures"].pop(0)
+
+    remote.release(CALENDARS, change)
+    remote.release("iso3166", lambda d: d["countries"]["active"].clear())
+    capsys.readouterr()
+    assert release(tree, remote) == 1
+    out, err = capsys.readouterr()
+    [line] = err.splitlines()
+    assert line.endswith("ZZ-ONE: 2050-05-02 was closed (published), is open (published)")
+    assert [x for x in out.splitlines() if x.startswith("DEFERRED")] == [
+        f"DEFERRED: iso3166 v{NEW}: 1 code changed"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (lambda d: None, 0),
+        (lambda d: d["calendars"].append(calendar("ZZ-NEW")), 0),
+        (lambda d: d["calendars"].pop(), 1),
+        (lambda d: d.update(format_version="3.0.0"), 1),
+        (lambda d: d["calendars"].clear(), 1),
+        (lambda d: d.pop("calendars"), 2),
+    ],
+    ids=["same", "new calendar", "calendar gone", "format", "all gone", "unreadable"],
+)
+def test_the_other_results_for_a_release(
+    tree: Path,
+    remote: Remote,
+    capsys: pytest.CaptureFixture[str],
+    change: Callable[[Any], Any],
+    code: int,
+) -> None:
+    remote.release(CALENDARS, change)
+    capsys.readouterr()
+    assert release(tree, remote) == code
+    assert "DEFERRED" not in capsys.readouterr().out
+
+
+def test_a_release_without_newer_siblings(tree: Path, remote: Remote) -> None:
+    assert release(tree, remote) == 0
+    assert remote.fetched == []
+
+
+def test_a_release_when_a_pinned_tag_is_gone(tree: Path) -> None:
+    listing = f"{'0' * 40}\trefs/tags/v0.0.1\n"
+    assert main(["--root", str(tree), "--release"], Upstream(lambda sibling: listing)) == 1
+
+
+@pytest.mark.parametrize("text", [None, "{}"])
+def test_records_that_cannot_be_read_cannot_run(
+    tree: Path, remote: Remote, text: str | None
+) -> None:
+    add_records(tree)
+    (tree / "markets.json").unlink()
+    if text is not None:
+        (tree / "markets.json").write_text(text, encoding="utf-8")
+    remote.release("iso10383", mics(status="UPDATED"))
+    assert release(tree, remote) == 2
+
+
+def test_a_release_does_not_depend_on_the_day(tree: Path) -> None:
+    with pytest.raises(SystemExit) as caught:
+        main(["--root", str(tree), "--release", "--today", LATE])
     assert caught.value.code == 2
