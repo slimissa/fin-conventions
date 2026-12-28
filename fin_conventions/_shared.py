@@ -7,6 +7,9 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, NoReturn
 
+# As the schema names them, and in the order in which Python counts them.
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
 
 class UnsupportedConvention(ValueError):
     """The record uses a kind or a rule that this engine does not implement."""
@@ -20,6 +23,11 @@ def check_date(name: str, value: object) -> None:
     """A datetime is a date to Python, but its time of day would be lost without a word."""
     if not isinstance(value, date) or isinstance(value, datetime):
         raise TypeError(f"{name} must be a datetime.date, not {type(value).__name__}")
+
+
+def is_integer(value: object) -> bool:
+    """True and False are integers to Python, but nobody means a number by them."""
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def refuse_float(text: str) -> NoReturn:

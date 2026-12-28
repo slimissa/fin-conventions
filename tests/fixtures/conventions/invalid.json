@@ -1,13 +1,53 @@
 [
   {
+    "name": "after_day_too_early",
+    "change": {"op": "set", "path": ["records", "roll", 2, "rule", "after_day"], "value": 0},
+    "error": {"path": "$.records.roll[2].rule.after_day", "message": "0 is less than the minimum of 1"}
+  },
+  {
+    "name": "after_day_too_late",
+    "change": {"op": "set", "path": ["records", "roll", 2, "rule", "after_day"], "value": 25},
+    "error": {"path": "$.records.roll[2].rule.after_day", "message": "25 is greater than the maximum of 24"}
+  },
+  {
+    "name": "after_day_with_chained_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "chained", "after_day": 9}},
+    "error": {"path": "$.records.roll[0].rule.after_day", "message": "9 should not be valid under {}"}
+  },
+  {
+    "name": "after_day_without_nth_weekday_of_month",
+    "change": {"op": "set", "path": ["records", "roll", 1, "rule", "after_day"], "value": 9},
+    "error": {"path": "$.records.roll[1].rule.after_day", "message": "9 should not be valid under {}"}
+  },
+  {
     "name": "aliases_fpml_as_string",
     "change": {"op": "set", "path": ["records", "day_count", 0, "aliases", "fpml"], "value": "TEST/A"},
     "error": {"path": "$.records.day_count[0].aliases.fpml", "message": "'TEST/A' is not of type 'array'"}
   },
   {
+    "name": "business_day_offset_with_chained_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "chained", "business_day_offset": -1}},
+    "error": {"path": "$.records.roll[0].rule.business_day_offset", "message": "-1 should not be valid under {}"}
+  },
+  {
     "name": "business_day_offset_with_no_roll",
     "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "none", "business_day_offset": -1}},
     "error": {"path": "$.records.roll[0].rule.business_day_offset", "message": "-1 should not be valid under {}"}
+  },
+  {
+    "name": "chained_is_false",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment", "chained"], "value": false},
+    "error": {"path": "$.records.business_day[0].adjustment.chained", "message": "True was expected"}
+  },
+  {
+    "name": "chained_without_following",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment"], "value": {"direction": "preceding", "stay_in_month": true, "chained": true}},
+    "error": {"path": "$.records.business_day[0].adjustment.chained", "message": "True should not be valid under {}"}
+  },
+  {
+    "name": "chained_without_stay_in_month",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment"], "value": {"direction": "following", "stay_in_month": false, "chained": true}},
+    "error": {"path": "$.records.business_day[0].adjustment.chained", "message": "True should not be valid under {}"}
   },
   {
     "name": "d1_rules_without_thirty_360",
@@ -18,6 +58,11 @@
     "name": "d2_rules_without_thirty_360",
     "change": {"op": "append", "path": ["records", "day_count", 1, "numerator", "d2_rules"], "value": "d2_31_to_30"},
     "error": {"path": "$.records.day_count[1].numerator.d2_rules", "message": "['d2_31_to_30'] is expected to be empty"}
+  },
+  {
+    "name": "day_with_chained_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "chained", "day": 7}},
+    "error": {"path": "$.records.roll[0].rule.day", "message": "7 should not be valid under {}"}
   },
   {
     "name": "day_without_day_of_month",
@@ -555,9 +600,19 @@
     "error": {"path": "$.records.roll[1].rule", "message": "'weekday' is a required property"}
   },
   {
+    "name": "months_with_chained_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "chained", "months": [3]}},
+    "error": {"path": "$.records.roll[0].rule.months", "message": "[3] should not be valid under {}"}
+  },
+  {
     "name": "months_with_no_roll",
     "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "none", "months": [3]}},
     "error": {"path": "$.records.roll[0].rule.months", "message": "[3] should not be valid under {}"}
+  },
+  {
+    "name": "nth_with_chained_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "chained", "nth": 2}},
+    "error": {"path": "$.records.roll[0].rule.nth", "message": "2 should not be valid under {}"}
   },
   {
     "name": "nth_without_nth_weekday_of_month",
@@ -642,7 +697,7 @@
   {
     "name": "unknown_kind_in_roll_rule",
     "change": {"op": "set", "path": ["records", "roll", 0, "rule", "kind"], "value": "not_a_value"},
-    "error": {"path": "$.records.roll[0].rule.kind", "message": "'not_a_value' is not one of ['none', 'end_of_month', 'day_of_month', 'weekday', 'nth_weekday_of_month']"}
+    "error": {"path": "$.records.roll[0].rule.kind", "message": "'not_a_value' is not one of ['none', 'end_of_month', 'day_of_month', 'weekday', 'nth_weekday_of_month', 'chained']"}
   },
   {
     "name": "unknown_length_in_stub_period",
@@ -683,6 +738,11 @@
     "name": "unknown_weekday",
     "change": {"op": "set", "path": ["records", "roll", 1, "rule", "weekday"], "value": "not_a_value"},
     "error": {"path": "$.records.roll[1].rule.weekday", "message": "'not_a_value' is not one of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']"}
+  },
+  {
+    "name": "weekday_with_chained_roll",
+    "change": {"op": "set", "path": ["records", "roll", 0, "rule"], "value": {"kind": "chained", "weekday": "monday"}},
+    "error": {"path": "$.records.roll[0].rule.weekday", "message": "'monday' should not be valid under {}"}
   },
   {
     "name": "weekday_without_weekday_kind",

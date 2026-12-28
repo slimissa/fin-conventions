@@ -539,6 +539,10 @@
           "items": {
             "$ref": "#/definitions/weekday"
           }
+        },
+        "chained": {
+          "description": "Present, and always true, when each date of a schedule is counted from the date before it, after that one was adjusted. Without it, every date is adjusted alone and no date depends on another. It goes only with following and stay_in_month. The first date is counted from the start of the schedule. A month without that day gives its last business day. Once a date is the last business day of its month, or the start is, every later date is the last business day of its month.",
+          "const": true
         }
       },
       "allOf": [
@@ -604,11 +608,53 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "direction"
+            ],
+            "properties": {
+              "direction": {
+                "enum": [
+                  "none",
+                  "preceding",
+                  "nearest"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chained": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "stay_in_month"
+            ],
+            "properties": {
+              "stay_in_month": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chained": {
+                "not": {}
+              }
+            }
+          }
         }
       ]
     },
     "roll_rule": {
-      "description": "Which day a schedule rolls on. day goes with day_of_month only, nth with nth_weekday_of_month only, and weekday with weekday or nth_weekday_of_month. months limits the rule to some months (1 to 12). business_day_offset moves the result by business days. none takes no other field.",
+      "description": "Which day a schedule rolls on. A rule by month gives one day for every month, and a schedule applies it to each month it reaches, counted from the month of its anchor. day goes with day_of_month only, nth and after_day with nth_weekday_of_month only, and weekday with weekday or nth_weekday_of_month. months limits the rule to some months (1 to 12). business_day_offset moves the result by business days. none and chained take no other field.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -616,14 +662,15 @@
       ],
       "properties": {
         "kind": {
-          "description": "none: no roll. end_of_month: the last day. day_of_month: a fixed day number. weekday: a day of the week. nth_weekday_of_month: for example the third Wednesday.",
+          "description": "none: no roll. end_of_month: the last day of the month, whatever its length. day_of_month: a fixed day number; a shorter month gives its last day. weekday: a day of the week, every week. nth_weekday_of_month: for example the third Wednesday. chained: no day is fixed, because each date is counted from the date before it, after that one was adjusted to a business day; the business-day convention of the same name has the rule.",
           "type": "string",
           "enum": [
             "none",
             "end_of_month",
             "day_of_month",
             "weekday",
-            "nth_weekday_of_month"
+            "nth_weekday_of_month",
+            "chained"
           ]
         },
         "day": {
@@ -638,6 +685,12 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 5
+        },
+        "after_day": {
+          "description": "Optional. The count of weekdays starts on the day after this one: nth 1, wednesday and after_day 9 is the first Wednesday after the ninth. Without it the count starts on the first day of the month.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
         },
         "months": {
           "type": "array",
@@ -723,7 +776,8 @@
                   "none",
                   "end_of_month",
                   "weekday",
-                  "nth_weekday_of_month"
+                  "nth_weekday_of_month",
+                  "chained"
                 ]
               }
             }
@@ -746,7 +800,8 @@
                 "enum": [
                   "none",
                   "end_of_month",
-                  "day_of_month"
+                  "day_of_month",
+                  "chained"
                 ]
               }
             }
@@ -770,7 +825,8 @@
                   "none",
                   "end_of_month",
                   "day_of_month",
-                  "weekday"
+                  "weekday",
+                  "chained"
                 ]
               }
             }
@@ -791,7 +847,33 @@
             "properties": {
               "kind": {
                 "enum": [
-                  "none"
+                  "none",
+                  "end_of_month",
+                  "day_of_month",
+                  "weekday",
+                  "chained"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "after_day": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "none",
+                  "chained"
                 ]
               }
             }

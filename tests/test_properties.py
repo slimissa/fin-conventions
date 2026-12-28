@@ -24,8 +24,10 @@ from fin_conventions import (
     load_calendars,
     load_day_counts,
     load_frequencies,
+    load_rolls,
     load_stubs,
     periods_per_year,
+    roll_date,
     schedule,
     shift,
     year_fraction,
@@ -202,6 +204,7 @@ class Plan:
         )
 
 
+ROLL_KINDS_BY_MONTH = ("day_of_month", "end_of_month", "nth_weekday_of_month")
 LENGTHS = {"D": 1, "W": 7, "M": 28, "Y": 365}
 
 
@@ -390,6 +393,37 @@ def test_a_fraction_of_a_schedule_never_shrinks_when_a_day_is_added(data: st.Dat
         assert of_plan(plan, periods, a, b + ONE_DAY) >= now
     if a > plan.effective:
         assert of_plan(plan, periods, a - ONE_DAY, b) >= now
+
+
+# --- rolls
+
+ROLLS = load_rolls(ROOT / "conventions.json")
+BY_MONTH = sorted(
+    name for name, record in ROLLS.items() if record["rule"]["kind"] in ROLL_KINDS_BY_MONTH
+)
+months = st.tuples(st.integers(1, 9999), st.integers(1, 12))
+
+
+@given(months, st.sampled_from(BY_MONTH))
+def test_a_roll_lies_in_its_month(month: tuple[int, int], name: str) -> None:
+    result = roll_date(ROLLS[name], *month)
+    assert (result.year, result.month) == month
+
+
+@given(months)
+def test_where_the_weekday_rolls_fall(month: tuple[int, int]) -> None:
+    for name, weekday, earliest in (("IMM", 2, 15), ("SFE", 4, 8), ("IMMNZD", 2, 10)):
+        result = roll_date(ROLLS[name], *month)
+        assert result.weekday() == weekday, name
+        assert earliest <= result.day <= earliest + 6, name
+
+
+@given(months)
+def test_the_end_of_the_month_is_the_31st_of_a_month_that_may_be_shorter(
+    month: tuple[int, int],
+) -> None:
+    fixed = {"rule": {"kind": "day_of_month", "day": 31}}
+    assert roll_date(ROLLS["EOM"], *month) == roll_date(fixed, *month)
 
 
 # --- business days

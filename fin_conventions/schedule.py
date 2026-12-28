@@ -23,7 +23,12 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from fin_conventions._shared import UnsupportedConvention, check_date, load_records
+from fin_conventions._shared import (
+    UnsupportedConvention,
+    check_date,
+    is_integer,
+    load_records,
+)
 
 _DAYS = {"day": 1, "week": 7}
 _MONTHS = {"month": 1, "year": 12}
@@ -67,11 +72,6 @@ def _is_end_of_month(day: date) -> bool:
     return day.day == monthrange(day.year, day.month)[1]
 
 
-def _is_integer(value: object) -> bool:
-    """True and False are integers to Python, but nobody means a number by them."""
-    return isinstance(value, int) and not isinstance(value, bool)
-
-
 @dataclass(frozen=True)
 class _Step:
     """One regular period: a number of units, and what happens at the end of a month."""
@@ -102,7 +102,7 @@ class _Step:
 
 def _step(frequency: Mapping[str, Any], multiplier: int, end_of_month: bool) -> _Step:
     """Check what the caller says about one period. A step in terms is never taken."""
-    if not _is_integer(multiplier):
+    if not is_integer(multiplier):
         raise TypeError(f"multiplier must be an integer, not {type(multiplier).__name__}")
     if not isinstance(end_of_month, bool):
         raise TypeError(f"end_of_month must be True or False, not {type(end_of_month).__name__}")
@@ -137,7 +137,7 @@ def shift(
     is not implemented.
     """
     check_date("anchor", anchor)
-    if not _is_integer(periods):
+    if not is_integer(periods):
         raise TypeError(f"periods must be an integer, not {type(periods).__name__}")
     step = _step(frequency, multiplier, end_of_month)
     if step.unit == _WHOLE_TERM:

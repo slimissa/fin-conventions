@@ -22,6 +22,7 @@ from fin_conventions.day_count import (
     load_day_counts,
     year_fraction,
 )
+from fin_conventions.roll import load_rolls, roll_date
 from fin_conventions.schedule import (
     Period,
     load_frequencies,
@@ -51,8 +52,10 @@ __all__ = [
     "load_calendars",
     "load_day_counts",
     "load_frequencies",
+    "load_rolls",
     "load_stubs",
     "periods_per_year",
+    "roll_date",
     "schedule",
     "shift",
     "year_fraction",

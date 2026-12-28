@@ -1016,7 +1016,1270 @@
         "note": "The date stays where it is, on a business day or not. No calendar is needed."
       }
     ],
-    "roll": [],
+    "roll": [
+      {
+        "id": "1",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "1"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 1
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 1st day of the month."
+      },
+      {
+        "id": "2",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "2"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 2
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 2nd day of the month."
+      },
+      {
+        "id": "3",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "3"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 3
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 3rd day of the month."
+      },
+      {
+        "id": "4",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "4"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 4
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 4th day of the month."
+      },
+      {
+        "id": "5",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "5"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 5
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 5th day of the month. The description of this code in the FpML 5.14 schema says the 4th day, like that of the code 4. The registry takes it for a misprint. See docs/source-notes.md."
+      },
+      {
+        "id": "6",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "6"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 6
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 6th day of the month."
+      },
+      {
+        "id": "7",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "7"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 7
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 7th day of the month."
+      },
+      {
+        "id": "8",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "8"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 8
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 8th day of the month."
+      },
+      {
+        "id": "9",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "9"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 9
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 9th day of the month."
+      },
+      {
+        "id": "10",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "10"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 10
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 10th day of the month."
+      },
+      {
+        "id": "11",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "11"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 11
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 11th day of the month."
+      },
+      {
+        "id": "12",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "12"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 12
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 12th day of the month."
+      },
+      {
+        "id": "13",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "13"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 13
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 13th day of the month."
+      },
+      {
+        "id": "14",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "14"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 14
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 14th day of the month."
+      },
+      {
+        "id": "15",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "15"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 15
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 15th day of the month."
+      },
+      {
+        "id": "16",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "16"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 16
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 16th day of the month."
+      },
+      {
+        "id": "17",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "17"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 17
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 17th day of the month."
+      },
+      {
+        "id": "18",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "18"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 18
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 18th day of the month."
+      },
+      {
+        "id": "19",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "19"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 19
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 19th day of the month."
+      },
+      {
+        "id": "20",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "20"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 20
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 20th day of the month."
+      },
+      {
+        "id": "21",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "21"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 21
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 21st day of the month."
+      },
+      {
+        "id": "22",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "22"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 22
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 22nd day of the month."
+      },
+      {
+        "id": "23",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "23"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 23
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 23rd day of the month."
+      },
+      {
+        "id": "24",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "24"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 24
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 24th day of the month."
+      },
+      {
+        "id": "25",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "25"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 25
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 25th day of the month."
+      },
+      {
+        "id": "26",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "26"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 26
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 26th day of the month."
+      },
+      {
+        "id": "27",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "27"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 27
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 27th day of the month."
+      },
+      {
+        "id": "28",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "28"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 28
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 28th day of the month."
+      },
+      {
+        "id": "29",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "29"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 29
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 29th day of the month. February has no such day in a common year, and then gives its last day. FpML does not state this. It is the rule for short months in the section on schedules of docs/source-notes.md."
+      },
+      {
+        "id": "30",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "30"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "day_of_month",
+          "day": 30
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The 30th day of the month. February has no such day, and gives its last one. FpML does not state this. It is the rule for short months in the section on schedules of docs/source-notes.md."
+      },
+      {
+        "id": "EOM",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "EOM"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "end_of_month"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The last day of the month, whatever its length."
+      },
+      {
+        "id": "IMM",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "IMM"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "nth_weekday_of_month",
+          "weekday": "wednesday",
+          "nth": 3
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The third Wednesday of the month. The result can be a holiday: the rule uses no calendar."
+      },
+      {
+        "id": "SFE",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "SFE"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "nth_weekday_of_month",
+          "weekday": "friday",
+          "nth": 2
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The second Friday of the month. FpML names the rule after the Sydney Futures Exchange."
+      },
+      {
+        "id": "IMMNZD",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "IMMNZD"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "nth_weekday_of_month",
+          "weekday": "wednesday",
+          "nth": 1,
+          "after_day": 9
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The first Wednesday after the ninth day of the month, so from the 10th to the 16th. In some months it is the second Wednesday, and in others the third."
+      },
+      {
+        "id": "MON",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "MON"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "monday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Monday, for periods counted in weeks."
+      },
+      {
+        "id": "TUE",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "TUE"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "tuesday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Tuesday, for periods counted in weeks."
+      },
+      {
+        "id": "WED",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "WED"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "wednesday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Wednesday, for periods counted in weeks."
+      },
+      {
+        "id": "THU",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "THU"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "thursday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Thursday, for periods counted in weeks."
+      },
+      {
+        "id": "FRI",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "FRI"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "friday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Friday, for periods counted in weeks."
+      },
+      {
+        "id": "SAT",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "SAT"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "saturday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Saturday, for periods counted in weeks."
+      },
+      {
+        "id": "SUN",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "SUN"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "weekday",
+          "weekday": "sunday"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "Every Sunday, for periods counted in weeks."
+      },
+      {
+        "id": "NONE",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "NONE"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "none"
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "RollConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "No roll. FpML gives daily periods as the example. It says nothing about a short month, so a schedule in months or years needs another roll, or an answer to whether its dates stay at the end of the month."
+      }
+    ],
     "frequency": [
       {
         "id": "D",

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fin_conventions._shared import (
+    WEEKDAYS,
     MissingInput,
     UnsupportedConvention,
     check_date,
@@ -20,7 +21,6 @@ from fin_conventions._shared import (
 from fin_conventions.calendars import BusinessCalendar, BusinessDay, ReachedDay, weakest
 
 _FORWARD, _BACK = timedelta(days=1), timedelta(days=-1)
-_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
 def load_business_days(path: str | Path) -> dict[str, dict[str, Any]]:
@@ -32,9 +32,9 @@ def _nearest(adjustment: Mapping[str, Any], day: date) -> timedelta:
     """Forward from the weekdays that the record lists, and back from the others."""
     forward = adjustment["following_weekdays"]
     for name in forward:
-        if name not in _WEEKDAYS:
+        if name not in WEEKDAYS:
             raise UnsupportedConvention(name)
-    return _FORWARD if _WEEKDAYS[day.weekday()] in forward else _BACK
+    return _FORWARD if WEEKDAYS[day.weekday()] in forward else _BACK
 
 
 def _look_until_open(

@@ -275,6 +275,7 @@
           "kind": "nth_weekday_of_month",
           "weekday": "friday",
           "nth": 2,
+          "after_day": 9,
           "months": [
             1,
             7

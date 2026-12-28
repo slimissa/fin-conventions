@@ -44,13 +44,16 @@ def without_texts(node: Any) -> Any:
     return [without_texts(child) for child in node] if isinstance(node, list) else node
 
 
-def when_direction(kinds: list[str], then: dict[str, Any]) -> dict[str, Any]:
-    condition = {"required": ["direction"], "properties": {"direction": {"enum": kinds}}}
-    return {"if": condition, "then": then}
+def when(field: str, value: dict[str, Any], then: dict[str, Any]) -> dict[str, Any]:
+    return {"if": {"required": [field], "properties": {field: value}}, "then": then}
+
+
+def without(field: str) -> dict[str, Any]:
+    return {"properties": {field: {"not": {}}}}
 
 
 def test_what_changed_since_version_1_1_0() -> None:
-    """Beside the descriptions, schema 1.2.0 adds one field. The fixture is that of release 0.2.0."""
+    """Every rule that schema 1.2.0 adds. The fixture is the schema of release 0.2.0."""
     expected = load(FIXTURES / "schema_v0.2.0.json")
     adjustment = expected["definitions"]["business_day_adjustment"]
     adjustment["properties"]["following_weekdays"] = {
@@ -59,13 +62,25 @@ def test_what_changed_since_version_1_1_0() -> None:
         "uniqueItems": True,
         "items": {"$ref": "#/definitions/weekday"},
     }
+    adjustment["properties"]["chained"] = {"const": True}
+    others = {"enum": ["none", "following", "preceding"]}
     adjustment["allOf"] += [
-        when_direction(["nearest"], {"required": ["following_weekdays"]}),
-        when_direction(
-            ["none", "following", "preceding"],
-            {"properties": {"following_weekdays": {"not": {}}}},
-        ),
+        when("direction", {"enum": ["nearest"]}, {"required": ["following_weekdays"]}),
+        when("direction", others, without("following_weekdays")),
+        when("direction", {"enum": ["none", "preceding", "nearest"]}, without("chained")),
+        when("stay_in_month", {"const": False}, without("chained")),
     ]
+    roll = expected["definitions"]["roll_rule"]
+    kinds = roll["properties"]["kind"]["enum"]
+    roll["properties"]["after_day"] = {"type": "integer", "minimum": 1, "maximum": 24}
+    # The new kind takes no other field, so it joins every list that forbids one.
+    for part in roll["allOf"]:
+        listed = part["if"]["properties"]["kind"]["enum"]
+        if "none" in listed:
+            listed.append("chained")
+    kinds.append("chained")
+    not_counted = {"enum": [kind for kind in kinds if kind != "nth_weekday_of_month"]}
+    roll["allOf"].insert(-1, when("kind", not_counted, without("after_day")))
     rules_now = without_texts({key: value for key, value in SCHEMA.items() if key != "$id"})
     assert SCHEMA["$id"] == f"{SCHEMA_ID}1.2.0"
     assert rules_now == expected
@@ -158,6 +173,26 @@ def test_fixture_folders_hold_only_the_files_the_tests_read() -> None:
             p.relative_to(FIXTURES / layer).as_posix() for p in (FIXTURES / layer).rglob("*.*")
         }
         assert found == {"invalid.json", "valid/complete.json"}
+
+
+@pytest.mark.parametrize(
+    ("concept", "field", "value"),
+    [
+        ("business_day", "adjustment", {"direction": "following", "stay_in_month": True}),
+        (
+            "business_day",
+            "adjustment",
+            {"direction": "following", "stay_in_month": True, "chained": True},
+        ),
+        ("roll", "rule", {"kind": "chained"}),
+        ("roll", "rule", {"kind": "none"}),
+        ("roll", "rule", {"kind": "nth_weekday_of_month", "weekday": "friday", "nth": 2}),
+    ],
+)
+def test_other_valid_rules(concept: str, field: str, value: dict[str, Any]) -> None:
+    data = valid("conventions")
+    data["records"][concept][0][field] = value
+    assert errors("conventions", data) == []
 
 
 @pytest.mark.parametrize("layer", LAYERS)

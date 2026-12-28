@@ -578,14 +578,15 @@ def names_in(source: str, names: set[str]) -> set[str]:
 def test_the_engine_names_no_convention() -> None:
     names = {ICMA["convention"], *(row["convention"] for row in REFERENCE)}
     conventions = read(CONVENTIONS)["records"]
-    assert conventions["frequency"] and conventions["stub"] and conventions["business_day"]
+    for concept in ("frequency", "stub", "business_day", "roll"):
+        assert conventions[concept]
     for record in (record for records in conventions.values() for record in records):
         names |= {record["id"], *(name for group in record["aliases"].values() for name in group)}
     calendars = read(ROOT / "tools/settlement_calendar_snapshot.json")["calendars"]
     names |= {entry["calendar_id"] for entry in calendars}
     assert names_in('if record["id"] == "ACT/360": pass', names) == {"ACT/360"}
     assert names_in('calendars.joint("EUTA")', names) == {"EUTA"}
-    expected = {"business_day.py", "calendars.py", "day_count.py", "schedule.py"}
+    expected = {"business_day.py", "calendars.py", "day_count.py", "roll.py", "schedule.py"}
     assert {path.name for path in SOURCES} >= expected
     for path in SOURCES:
         assert names_in(path.read_text(encoding="utf-8"), names) == set(), path.name

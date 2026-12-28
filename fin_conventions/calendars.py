@@ -24,7 +24,7 @@ from typing import Any
 from fin_conventions._shared import check_date, refuse_float
 
 # The major version of meta.format_version that this module reads.
-_FORMAT_MAJOR = "2"
+_FORMAT_MAJOR = 2
 _EVIDENCE = ("published", "rule_derived", "tentative", "predicted", "unconfirmed")
 _DOUBTFUL = _EVIDENCE[2:]
 _UNPUBLISHED = "unpublished"
@@ -339,7 +339,7 @@ def load_calendars(path: str | Path) -> Calendars:
     text = Path(path).read_text(encoding="utf-8")
     data = json.loads(text, parse_float=refuse_float, parse_constant=refuse_float)
     format_version = str(data["meta"]["format_version"])
-    if format_version.split(".")[0] != _FORMAT_MAJOR:
+    if format_version.split(".")[0] != str(_FORMAT_MAJOR):
         raise UnsupportedFormat(
             f"the format is {format_version}, and only {_FORMAT_MAJOR}.x can be read"
         )

@@ -633,6 +633,46 @@
     {
       "file": "README.md",
       "contains": "no `FRN` convention"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"30\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"EOM\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"IMM\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"SFE\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"IMMNZD\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"MON\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"SUN\""
+    },
+    {
+      "file": "fin_conventions/roll.py",
+      "contains": "def roll_date("
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"after_day\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"chained\""
     }
   ]
 }
