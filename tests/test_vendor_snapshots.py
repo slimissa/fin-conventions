@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 import vendor_snapshots
-from common import CannotRun, sha256
-from vendor_snapshots import REVIEW_BY, SIBLINGS, fetch_url, main
+from common import CannotRun, meta_name, sha256
+from vendor_snapshots import REVIEW_BY, SETTLEMENT_CALENDAR, SIBLINGS, SOURCES, fetch_url, main
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = {s.name: s.version for s in SIBLINGS}
+VERSION = {s.name: s.version for s in SOURCES}
 WRITE = ["--write", "--date", "2026-01-02"]
 
 
@@ -48,7 +48,18 @@ def upstream() -> dict[str, Any]:
 
 def serve(data: dict[str, Any]) -> vendor_snapshots.Fetch:
     by_url = {s.url: json.dumps(data[s.name]).encode() for s in SIBLINGS}
+    by_url.update(whole_files(data.get("settlement_calendar")))
     return by_url.__getitem__
+
+
+def whole_files(meta: dict[str, Any] | None = None) -> dict[str, bytes]:
+    """The files that are copied whole. Their layout is not one that this repository writes."""
+    pinned = {"version": SETTLEMENT_CALENDAR.version, "format_version": "2.7.1"}
+    data = {"calendars": [], "meta": {**pinned, **(meta or {})}}
+    files = {SETTLEMENT_CALENDAR.url: json.dumps(data, indent=3).encode() + b"\n\n"}
+    for theirs, _ in SETTLEMENT_CALENDAR.rows:
+        files[SETTLEMENT_CALENDAR.url_of(theirs)] = f'{{"file": "{theirs}"}}'.encode()
+    return files
 
 
 def run(root: Path, args: list[str], data: dict[str, Any] | None = None) -> int:
@@ -62,7 +73,8 @@ def tree(root: Path) -> dict[str, bytes]:
 def test_write_then_check(tmp_path: Path) -> None:
     assert run(tmp_path, WRITE) == 0
     files = tree(tmp_path)
-    assert sorted(files) == sorted(name for s in SIBLINGS for name in (s.snapshot, s.meta))
+    whole = [name for ours in SETTLEMENT_CALENDAR.copies for name in (ours, meta_name(ours))]
+    assert sorted(files) == sorted([*(n for s in SIBLINGS for n in (s.snapshot, s.meta)), *whole])
     assert run(tmp_path, ["--check"]) == 0
     assert tree(tmp_path) == files, "--check must not write"
 
@@ -181,7 +193,7 @@ def test_network_failure_cannot_run(
     run(tmp_path, WRITE)
     monkeypatch.setattr(urllib.request, "urlopen", fail)
     assert main(["--root", str(tmp_path), "--check"]) == 2
-    assert capsys.readouterr().err.count("cannot fetch the file") == len(SIBLINGS)
+    assert capsys.readouterr().err.count("cannot fetch the file") == len(SOURCES)
     with pytest.raises(CannotRun):
         fetch_url(SIBLINGS[0].url)
 
@@ -203,7 +215,7 @@ def test_bad_arguments_exit_2(tmp_path: Path, args: list[str]) -> None:
 
 
 def test_only_pinned_tags_are_fetched() -> None:
-    for sibling in SIBLINGS:
+    for sibling in SOURCES:
         assert f"/refs/tags/v{sibling.version}/" in sibling.url
         assert re.fullmatch(r"[0-9a-f]{40}", sibling.commit)
 
@@ -225,3 +237,109 @@ def test_committed_snapshots_match_their_meta_files() -> None:
     for sibling in SIBLINGS:
         meta = json.loads((ROOT / sibling.meta).read_text(encoding="utf-8"))["meta"]
         assert meta["snapshot_sha256"] == sha256((ROOT / sibling.snapshot).read_bytes())
+
+
+# --- files that are copied whole
+
+
+def test_whole_files_keep_their_bytes(tmp_path: Path) -> None:
+    assert run(tmp_path, WRITE) == 0
+    upstream_files = whole_files()
+    assert len(SETTLEMENT_CALENDAR.copies) == len(upstream_files) == 4
+    for ours, theirs in SETTLEMENT_CALENDAR.copies.items():
+        raw = upstream_files[SETTLEMENT_CALENDAR.url_of(theirs)]
+        assert (tmp_path / ours).read_bytes() == raw
+        meta = json.loads((tmp_path / meta_name(ours)).read_text(encoding="utf-8"))["meta"]
+        assert meta["source_sha256"] == meta["snapshot_sha256"] == sha256(raw)
+        assert meta["source_url"] == SETTLEMENT_CALENDAR.url_of(theirs)
+        assert (meta["source"], meta["source_version"], meta["source_commit"]) == (
+            "settlement-calendar",
+            SETTLEMENT_CALENDAR.version,
+            SETTLEMENT_CALENDAR.commit,
+        )
+        assert (meta["vendored_at"], meta["review_by"]) == ("2026-01-02", REVIEW_BY)
+        expected = "2.7.1" if ours == SETTLEMENT_CALENDAR.snapshot else None
+        assert meta.get("format_version") == expected
+
+
+@pytest.mark.parametrize("name", list(SETTLEMENT_CALENDAR.copies))
+def test_one_changed_byte_in_a_whole_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    run(tmp_path, WRITE)
+    path = tmp_path / name
+    path.write_bytes(path.read_bytes().replace(b"e", b"f", 1))
+    capsys.readouterr()
+    assert run(tmp_path, ["--check"]) == 1
+    message = f"{name}: $: differs from v{SETTLEMENT_CALENDAR.version} upstream\n"
+    assert capsys.readouterr().err == message
+
+
+@pytest.mark.parametrize(
+    ("meta", "message"),
+    [
+        (
+            {"version": "9.9.9"},
+            f"$.meta.version: is '9.9.9', but the pin is {SETTLEMENT_CALENDAR.version!r}",
+        ),
+        (
+            {"format_version": "3.0.0"},
+            "$.meta.format_version: is '3.0.0', and the engine reads format 2 only",
+        ),
+        (
+            {"format_version": "20.0.0"},
+            "$.meta.format_version: is '20.0.0', and the engine reads format 2 only",
+        ),
+    ],
+)
+def test_whole_file_that_is_not_the_pinned_one(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], meta: dict[str, Any], message: str
+) -> None:
+    changed = {**upstream(), "settlement_calendar": meta}
+    assert run(tmp_path, WRITE, changed) == 1
+    assert capsys.readouterr().err == f"{SETTLEMENT_CALENDAR.url}: {message}\n"
+    assert tree(tmp_path) == {}
+    assert run(tmp_path, WRITE) == 0
+    assert run(tmp_path, ["--check"], changed) == 1
+
+
+@pytest.mark.parametrize("meta", [{"format_version": 2}, {"format_version": None}])
+def test_whole_file_without_a_readable_format_cannot_run(
+    tmp_path: Path, meta: dict[str, Any]
+) -> None:
+    assert run(tmp_path, WRITE, {**upstream(), "settlement_calendar": meta}) == 2
+    assert tree(tmp_path) == {}
+
+
+def test_missing_whole_file_cannot_run(tmp_path: Path) -> None:
+    run(tmp_path, WRITE)
+    (tmp_path / SETTLEMENT_CALENDAR.rows[1][1]).unlink()
+    assert run(tmp_path, ["--check"]) == 2
+
+
+# The hashes of these files at tag v0.4.0. They change with the pin.
+PINNED = {
+    "tools/settlement_calendar_snapshot.json": (
+        "b5fedd41ad09cb87e1a371f6de22f31ff87053b6726b7c3548f919927870d081"
+    ),
+    "tests/fixtures/settlement_calendar/registry.json": (
+        "7ee2fb0980bd4b90d9a8f8f2ad6c7fecbdab553d7ca8e4234388adfde8b86f58"
+    ),
+    "tests/fixtures/settlement_calendar/cases.json": (
+        "7f5de5e7707d0480bf48c965f9ac197a65cd42c67c26bbf3d1638307448e19fb"
+    ),
+    "tests/fixtures/settlement_calendar/steps.json": (
+        "e4b081d3118d2357d5f45c8e591c87f2dd9c7bb7c34ebaa9284bb315c73e5cdf"
+    ),
+}
+
+
+def test_committed_whole_files_are_those_of_the_tag() -> None:
+    assert {*PINNED} == {*SETTLEMENT_CALENDAR.copies}
+    for name, expected in PINNED.items():
+        raw = (ROOT / name).read_bytes()
+        assert sha256(raw) == expected
+        # Git stores text with LF, so a CR would not survive a checkout.
+        assert b"\r" not in raw
+        meta = json.loads((ROOT / meta_name(name)).read_text(encoding="utf-8"))["meta"]
+        assert meta["snapshot_sha256"] == expected

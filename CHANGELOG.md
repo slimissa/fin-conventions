@@ -4,6 +4,10 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- The calendars of settlement-calendar v0.4.0, copied byte for byte: `tools/settlement_calendar_snapshot.json`. They say when payment systems, settlement systems and market associations are closed, and how well each date is known.
+
 ### Changed
 
 - The record `ACT/ACT.ICMA` and the source notes now say plainly that one rule is an inference: where the regular periods behind an odd one are counted from. ICMA's text does not state it, and other texts count from another day. No value changes.

@@ -62,6 +62,15 @@
       "used_for": "The markets that make the coverage universe for settlement cycles.",
       "licence": "Apache-2.0",
       "access": "public"
+    },
+    {
+      "id": "settlement_calendar",
+      "publisher": "QuantOS",
+      "url": "https://raw.githubusercontent.com/slimissa/settlement-calendar/refs/tags/v0.4.0/settlement_calendar.json",
+      "version": "0.4.0",
+      "used_for": "The closing days of payment systems, settlement systems and market associations, from which the engine counts business days.",
+      "licence": "Apache-2.0",
+      "access": "public"
     }
   ]
 }

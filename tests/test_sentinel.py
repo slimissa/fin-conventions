@@ -18,7 +18,7 @@ import pytest
 from common import sha256
 from quantlib_oracle import VERSION as QUANTLIB
 from vendor_fpml import SCHEMA, SCHEMES
-from vendor_snapshots import SIBLINGS
+from vendor_snapshots import SOURCES as RELEASES
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_SHA256 = "4720fdbdf4982920d2a5cad82a8ecdc34077738561c88faf337ad8aac416e495"
@@ -86,7 +86,7 @@ def test_sources_match_what_the_vendoring_tools_use() -> None:
         "fpml_coding_schemes": (SCHEMES.url, SCHEMES.version),
         "fpml_schema": (SCHEMA.url, SCHEMA.version),
         "quantlib": (f"https://pypi.org/project/quantlib/{QUANTLIB}/", QUANTLIB),
-        **{sibling.name: (sibling.url, sibling.version) for sibling in SIBLINGS},
+        **{sibling.name: (sibling.url, sibling.version) for sibling in RELEASES},
     }
     assert {s["id"]: (s["url"], s["version"]) for s in SOURCES} == expected
     assert len(SOURCES) == len(expected)

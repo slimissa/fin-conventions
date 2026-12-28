@@ -35,10 +35,16 @@ Version = tuple[int, int, int]
 QUANTLIB_GRID = "tests/fixtures/engine/quantlib_grid.csv"
 QUANTLIB_SCHEDULES = "tests/fixtures/engine/quantlib_schedules.csv"
 QUANTLIB_ICMA = "tests/fixtures/engine/quantlib_icma.csv"
+# settlement-calendar's own questions and answers, which the engine must reproduce.
+SETTLEMENT_ROWS = "tests/fixtures/settlement_calendar"
 VENDORED_ELSEWHERE = {
     QUANTLIB_GRID: "tools/quantlib/quantlib_grid.meta.json",
     QUANTLIB_SCHEDULES: "tools/quantlib/quantlib_schedules.meta.json",
     QUANTLIB_ICMA: "tools/quantlib/quantlib_icma.meta.json",
+    **{
+        f"{SETTLEMENT_ROWS}/{name}.json": f"tools/settlement_calendar/{name}.meta.json"
+        for name in ("registry", "cases", "steps")
+    },
 }
 
 LAYER_FILES = ("conventions.json", "markets.json", "fixings.json")

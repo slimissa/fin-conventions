@@ -1,0 +1,658 @@
+{
+  "meta": {
+    "version": "0.0.0",
+    "format_version": "2.0.0",
+    "schema_version": "1.1.0",
+    "updated": "2050-01-02",
+    "description": "An invented registry, for the tests of the wrappers.",
+    "project": "https://example.org",
+    "license": "Apache-2.0"
+  },
+  "calendars": [
+    {
+      "calendar_id": "ZZ-CHANGE",
+      "name": "Invented calendar ZZ-CHANGE",
+      "fpml_business_center": null,
+      "kind": "payment_system",
+      "authority": {"name": "Invented Authority", "mic": null, "lei": null},
+      "currencies": ["QAA"],
+      "country_code": "ZZ",
+      "timezone": "Etc/UTC",
+      "generation_range": ["2050-01-01", "2050-02-28"],
+      "sources": {
+        "sf26969fd": {
+          "source_title": "Invented weekend",
+          "source_url": "https://example.org/weekend",
+          "checked_on": "2049-12-01"
+        }
+      },
+      "reasons": {},
+      "weekend": [
+        {"effective_from": "2050-01-01", "weekend_days": [5, 6], "source": "sf26969fd"},
+        {"effective_from": "2050-02-04", "weekend_days": [3, 4], "source": "sf26969fd"}
+      ],
+      "rules": [],
+      "closures": [],
+      "ad_hoc_closures": [],
+      "special_openings": [],
+      "early_closes": [],
+      "operating_hours": [],
+      "cutoffs": [],
+      "fetcher_status": "none",
+      "verification": {
+        "class": "single_source",
+        "basis": "curated",
+        "last_checked": "2049-12-01",
+        "reference_note": "Invented.",
+        "coverage": {
+          "from": "2050-01-01",
+          "to": "2050-02-28",
+          "sources": [
+            {
+              "from": "2050-01-01",
+              "to": "2050-02-28",
+              "source": "invented",
+              "evidence": "published",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-02-28"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": null
+            }
+          ]
+        },
+        "hours": []
+      },
+      "note": "Invented, for the tests of the wrappers."
+    },
+    {
+      "calendar_id": "ZZ-GAP",
+      "name": "Invented calendar ZZ-GAP",
+      "fpml_business_center": null,
+      "kind": "payment_system",
+      "authority": {"name": "Invented Authority", "mic": null, "lei": null},
+      "currencies": ["QAA"],
+      "country_code": "ZZ",
+      "timezone": "Etc/UTC",
+      "generation_range": ["2050-01-01", "2050-03-31"],
+      "sources": {
+        "sf26969fd": {
+          "source_title": "Invented weekend",
+          "source_url": "https://example.org/weekend",
+          "checked_on": "2049-12-01"
+        }
+      },
+      "reasons": {},
+      "weekend": [{"effective_from": "2050-01-01", "weekend_days": [5, 6], "source": "sf26969fd"}],
+      "rules": [],
+      "closures": [],
+      "ad_hoc_closures": [],
+      "special_openings": [],
+      "early_closes": [],
+      "operating_hours": [],
+      "cutoffs": [],
+      "fetcher_status": "none",
+      "verification": {
+        "class": "single_source",
+        "basis": "curated",
+        "last_checked": "2049-12-01",
+        "reference_note": "Invented.",
+        "coverage": {
+          "from": "2050-01-01",
+          "to": "2050-03-31",
+          "sources": [
+            {
+              "from": "2050-01-01",
+              "to": "2050-01-31",
+              "source": "invented",
+              "evidence": "published",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-03-31"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": null
+            },
+            {
+              "from": "2050-02-01",
+              "to": "2050-02-28",
+              "source": "invented",
+              "evidence": "unpublished",
+              "documents": [],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": "2050-06-01"
+            },
+            {
+              "from": "2050-03-01",
+              "to": "2050-03-31",
+              "source": "invented",
+              "evidence": "published",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-03-31"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": null
+            }
+          ]
+        },
+        "hours": []
+      },
+      "note": "Invented, for the tests of the wrappers."
+    },
+    {
+      "calendar_id": "ZZ-GUESS",
+      "name": "Invented calendar ZZ-GUESS",
+      "fpml_business_center": null,
+      "kind": "payment_system",
+      "authority": {"name": "Invented Authority", "mic": null, "lei": null},
+      "currencies": ["QAA"],
+      "country_code": "ZZ",
+      "timezone": "Etc/UTC",
+      "generation_range": ["2050-01-01", "2050-03-31"],
+      "sources": {
+        "sf26969fd": {
+          "source_title": "Invented weekend",
+          "source_url": "https://example.org/weekend",
+          "checked_on": "2049-12-01"
+        },
+        "sa70335bc": {
+          "source_title": "Invented list",
+          "source_url": "https://example.org/list",
+          "checked_on": "2049-12-01"
+        }
+      },
+      "reasons": {"raa970ef5": "An invented pattern of earlier years."},
+      "weekend": [{"effective_from": "2050-01-01", "weekend_days": [5, 6], "source": "sf26969fd"}],
+      "rules": [],
+      "closures": [
+        {
+          "date": "2050-01-05",
+          "name": "Guessed Day",
+          "status": "closed",
+          "predicted": true,
+          "evidence": "predicted",
+          "source": "sa70335bc",
+          "reason": "raa970ef5",
+          "predicted_as_of": "2049-12-01",
+          "prediction_confidence": "low",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-06",
+          "name": "Second Guessed Day",
+          "status": "closed",
+          "predicted": true,
+          "evidence": "predicted",
+          "source": "sa70335bc",
+          "reason": "raa970ef5",
+          "predicted_as_of": "2049-12-01",
+          "prediction_confidence": "low",
+          "recheck_date": "2050-06-01"
+        }
+      ],
+      "ad_hoc_closures": [],
+      "special_openings": [],
+      "early_closes": [],
+      "operating_hours": [],
+      "cutoffs": [],
+      "fetcher_status": "none",
+      "verification": {
+        "class": "single_source",
+        "basis": "curated",
+        "last_checked": "2049-12-01",
+        "reference_note": "Invented.",
+        "coverage": {
+          "from": "2050-01-01",
+          "to": "2050-03-31",
+          "sources": [
+            {
+              "from": "2050-01-01",
+              "to": "2050-03-31",
+              "source": "invented",
+              "evidence": "predicted",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-03-31"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": "2050-06-01"
+            }
+          ]
+        },
+        "hours": []
+      },
+      "note": "Invented, for the tests of the wrappers."
+    },
+    {
+      "calendar_id": "ZZ-MAIN",
+      "name": "Invented calendar ZZ-MAIN",
+      "fpml_business_center": null,
+      "kind": "payment_system",
+      "authority": {"name": "Invented Authority", "mic": null, "lei": null},
+      "currencies": ["QAA"],
+      "country_code": "ZZ",
+      "timezone": "Etc/UTC",
+      "generation_range": ["2050-01-01", "2050-03-31"],
+      "sources": {
+        "sf26969fd": {
+          "source_title": "Invented weekend",
+          "source_url": "https://example.org/weekend",
+          "checked_on": "2049-12-01"
+        },
+        "sa70335bc": {
+          "source_title": "Invented list",
+          "source_url": "https://example.org/list",
+          "checked_on": "2049-12-01"
+        },
+        "s6c2cdfa2": {
+          "source_title": "Invented notice",
+          "source_url": "https://example.org/notice",
+          "checked_on": "2049-12-01"
+        }
+      },
+      "reasons": {
+        "r75bcc05b": "An invented announcement is still awaited.",
+        "raa970ef5": "An invented pattern of earlier years."
+      },
+      "weekend": [{"effective_from": "2050-01-01", "weekend_days": [5, 6], "source": "sf26969fd"}],
+      "rules": [],
+      "closures": [
+        {
+          "date": "2050-01-03",
+          "name": "Listed Day",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-01-04",
+          "name": "Provisional Day",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "tentative",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-05",
+          "name": "Unread Day",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "unconfirmed",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-08",
+          "name": "Unread Saturday",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "unconfirmed",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-11",
+          "name": "Predicted Day",
+          "status": "closed",
+          "predicted": true,
+          "evidence": "predicted",
+          "source": "sa70335bc",
+          "reason": "r75bcc05b",
+          "predicted_as_of": "2049-12-01",
+          "prediction_confidence": "medium",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-12",
+          "name": "Provisional Wednesday",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "tentative",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-14",
+          "name": "Ruled Day",
+          "status": "closed",
+          "predicted": true,
+          "evidence": "rule_derived",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-01-23",
+          "name": "Listed Sunday",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-01-29",
+          "name": "Unread Holiday",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "unconfirmed",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-02-05",
+          "name": "Listed Saturday",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-02-26",
+          "name": "Provisional Saturday",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "tentative",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        }
+      ],
+      "ad_hoc_closures": [
+        {
+          "date": "2050-01-12",
+          "name": "Day of mourning",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "published",
+          "source": "s6c2cdfa2"
+        },
+        {
+          "date": "2050-01-13",
+          "name": "Outage",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "published",
+          "source": "s6c2cdfa2"
+        },
+        {
+          "date": "2050-01-15",
+          "name": "Rumoured outage",
+          "status": "closed",
+          "predicted": false,
+          "evidence": "unconfirmed",
+          "source": "s6c2cdfa2",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-18",
+          "name": "Late start",
+          "status": "delayed_open",
+          "delayed_open_time": "10:00",
+          "scope": "settlement",
+          "predicted": false,
+          "evidence": "published",
+          "source": "s6c2cdfa2"
+        },
+        {
+          "date": "2050-01-19",
+          "name": "Early finish",
+          "status": "early_close",
+          "early_close_time": "12:00",
+          "scope": "trading",
+          "predicted": false,
+          "evidence": "published",
+          "source": "s6c2cdfa2"
+        }
+      ],
+      "special_openings": [
+        {
+          "date": "2050-01-16",
+          "name": "Working Sunday",
+          "status": "open",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-01-22",
+          "name": "Possible Saturday",
+          "status": "open",
+          "predicted": true,
+          "evidence": "predicted",
+          "source": "sa70335bc",
+          "reason": "raa970ef5",
+          "predicted_as_of": "2049-12-01",
+          "prediction_confidence": "low",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-23",
+          "name": "Provisional Sunday",
+          "status": "open",
+          "predicted": false,
+          "evidence": "tentative",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        },
+        {
+          "date": "2050-01-29",
+          "name": "Working Saturday",
+          "status": "open",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-02-06",
+          "name": "Ruled Sunday",
+          "status": "open",
+          "predicted": true,
+          "evidence": "rule_derived",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-03-06",
+          "name": "Announced Sunday",
+          "status": "open",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-03-12",
+          "name": "Unread Saturday opening",
+          "status": "open",
+          "predicted": false,
+          "evidence": "unconfirmed",
+          "source": "sa70335bc",
+          "recheck_date": "2050-06-01"
+        }
+      ],
+      "early_closes": [
+        {
+          "date": "2050-01-20",
+          "name": "Half day for trading",
+          "status": "early_close",
+          "early_close_time": "12:00",
+          "scope": "trading",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        },
+        {
+          "date": "2050-01-21",
+          "name": "Half day for settlement",
+          "status": "early_close",
+          "early_close_time": "13:00",
+          "scope": "settlement",
+          "predicted": false,
+          "evidence": "published",
+          "source": "sa70335bc"
+        }
+      ],
+      "operating_hours": [],
+      "cutoffs": [],
+      "fetcher_status": "none",
+      "verification": {
+        "class": "single_source",
+        "basis": "curated",
+        "last_checked": "2049-12-01",
+        "reference_note": "Invented.",
+        "coverage": {
+          "from": "2050-01-01",
+          "to": "2050-03-31",
+          "sources": [
+            {
+              "from": "2050-01-01",
+              "to": "2050-01-31",
+              "source": "invented",
+              "evidence": "published",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-03-31"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": null
+            },
+            {
+              "from": "2050-02-01",
+              "to": "2050-02-28",
+              "source": "invented",
+              "evidence": "rule_derived",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-03-31"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": null
+            },
+            {
+              "from": "2050-03-01",
+              "to": "2050-03-31",
+              "source": "invented",
+              "evidence": "predicted",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-03-31"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": "2050-06-01"
+            }
+          ]
+        },
+        "hours": []
+      },
+      "note": "Invented, for the tests of the wrappers."
+    },
+    {
+      "calendar_id": "ZZ-NONE",
+      "name": "Invented calendar ZZ-NONE",
+      "fpml_business_center": null,
+      "kind": "payment_system",
+      "authority": {"name": "Invented Authority", "mic": null, "lei": null},
+      "currencies": ["QAA"],
+      "country_code": "ZZ",
+      "timezone": "Etc/UTC",
+      "generation_range": ["2050-01-10", "2050-02-28"],
+      "sources": {
+        "sf26969fd": {
+          "source_title": "Invented weekend",
+          "source_url": "https://example.org/weekend",
+          "checked_on": "2049-12-01"
+        },
+        "sa70335bc": {
+          "source_title": "Invented list",
+          "source_url": "https://example.org/list",
+          "checked_on": "2049-12-01"
+        }
+      },
+      "reasons": {},
+      "weekend": [{"effective_from": "2050-01-10", "weekend_days": [], "source": "sf26969fd"}],
+      "rules": [],
+      "closures": [
+        {
+          "date": "2050-01-20",
+          "name": "Ruled Holiday",
+          "status": "closed",
+          "predicted": true,
+          "evidence": "rule_derived",
+          "source": "sa70335bc"
+        }
+      ],
+      "ad_hoc_closures": [],
+      "special_openings": [],
+      "early_closes": [],
+      "operating_hours": [],
+      "cutoffs": [],
+      "fetcher_status": "none",
+      "verification": {
+        "class": "single_source",
+        "basis": "curated",
+        "last_checked": "2049-12-01",
+        "reference_note": "Invented.",
+        "coverage": {
+          "from": "2050-01-10",
+          "to": "2050-02-28",
+          "sources": [
+            {
+              "from": "2050-01-10",
+              "to": "2050-02-28",
+              "source": "invented",
+              "evidence": "published",
+              "documents": [
+                {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01",
+                  "covers_to": "2050-02-28"
+                }
+              ],
+              "unconfirmed": [],
+              "contradicted_by": [],
+              "recheck_date": null
+            }
+          ]
+        },
+        "hours": []
+      },
+      "note": "Invented, for the tests of the wrappers."
+    }
+  ]
+}

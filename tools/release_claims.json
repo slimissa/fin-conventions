@@ -529,6 +529,18 @@
     {
       "file": "tools/exchange_calendar_snapshot.meta.json",
       "contains": "\"2.44.2\""
+    },
+    {
+      "file": "tools/settlement_calendar_snapshot.meta.json",
+      "contains": "\"source_version\": \"0.4.0\""
+    },
+    {
+      "file": "tools/settlement_calendar_snapshot.json",
+      "contains": "\"calendar_id\": \"EUTA\""
+    },
+    {
+      "file": "NOTICE",
+      "contains": "https://github.com/slimissa/settlement-calendar"
     }
   ]
 }

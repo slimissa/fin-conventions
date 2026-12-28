@@ -1,0 +1,2400 @@
+{
+  "about": [
+    "Questions to registry.json, and the whole answer to each. Typed by hand from docs/query_semantics.md, for the wrappers of every language.",
+    "covers names the rules that a case is about. An answer or an error is expected, never both.",
+    "An error is one of: unknown_calendar, out_of_range, unpublished, no_cutoff_data, not_a_business_day, invalid_argument.",
+    "To correct a case, read the rule again. Never copy the answer of a program."
+  ],
+  "registry": "registry.json",
+  "cases": [
+    {
+      "name": "an open day in a published span",
+      "covers": ["one: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an open day in a rule_derived span",
+      "covers": ["one: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-02-01",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "rule_derived",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "rule_derived",
+            "coverage": "rule_derived",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an open day in a predicted span is doubtful",
+      "covers": ["one: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-01",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a published special opening",
+      "covers": ["one: opened", "opening: firm"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-16",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Working Sunday",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a rule_derived special opening",
+      "covers": ["one: opened", "opening: firm"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-02-06",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "rule_derived",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "rule_derived",
+            "coverage": "rule_derived",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Ruled Sunday",
+                "evidence": "rule_derived",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a published opening in a predicted span has its own evidence",
+      "covers": ["one: opened", "opening: firm"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-06",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Announced Sunday",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a weekend day takes the evidence of its span",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-09",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a weekend day in a predicted span is doubtful",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-05",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a published closure",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-03",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Listed Day",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a rule_derived closure in a published span",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-14",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "rule_derived",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "rule_derived",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Ruled Day",
+                "evidence": "rule_derived",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a tentative closure",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-04",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "tentative",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "tentative",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Provisional Day",
+                "evidence": "tentative",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a predicted closure has a reason and a confidence",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-11",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Predicted Day",
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": "An invented announcement is still awaited.",
+                "confidence": "medium"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unconfirmed closure",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-05",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "unconfirmed",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "unconfirmed",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Unread Day",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an ad hoc closure",
+      "covers": ["one: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-13",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "ad_hoc_closure",
+                "name": "Outage",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented notice",
+                  "source_url": "https://example.org/notice",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "weekend and closure, where the weekend is stronger",
+      "covers": ["one: closed", "causes: weekend and closure"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-08",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              },
+              {
+                "kind": "closure",
+                "name": "Unread Saturday",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "weekend and closure, where the closure is stronger",
+      "covers": ["one: closed", "causes: weekend and closure"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-02-05",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "rule_derived",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "rule_derived",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              },
+              {
+                "kind": "closure",
+                "name": "Listed Saturday",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "weekend and ad hoc closure",
+      "covers": ["one: closed", "causes: weekend and ad hoc closure"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-15",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              },
+              {
+                "kind": "ad_hoc_closure",
+                "name": "Rumoured outage",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented notice",
+                  "source_url": "https://example.org/notice",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "closure and ad hoc closure",
+      "covers": ["one: closed", "causes: closure and ad hoc closure"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-12",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Provisional Wednesday",
+                "evidence": "tentative",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              },
+              {
+                "kind": "ad_hoc_closure",
+                "name": "Day of mourning",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented notice",
+                  "source_url": "https://example.org/notice",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a predicted opening replaces the weekend",
+      "covers": ["one: closed", "opening: doubtful"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-22",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Possible Saturday",
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": "An invented pattern of earlier years.",
+                "confidence": "low"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unconfirmed opening is weaker than its predicted span",
+      "covers": ["one: closed", "opening: doubtful"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-12",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "unconfirmed",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "unconfirmed",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Unread Saturday opening",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a doubtful opening with a closure",
+      "covers": ["one: closed", "opening: doubtful with a closure"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-23",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Provisional Sunday",
+                "evidence": "tentative",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              },
+              {
+                "kind": "closure",
+                "name": "Listed Sunday",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a firm opening with a closure: the weekend is not a cause",
+      "covers": ["one: closed", "opening: firm with a closure"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-29",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "unconfirmed",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "unconfirmed",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Unread Holiday",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a delayed open changes nothing",
+      "covers": ["one: open", "unchanged: delayed_open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-18",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an ad hoc early close changes nothing",
+      "covers": ["one: open", "unchanged: ad hoc early_close"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-19",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an early close for trading changes nothing",
+      "covers": ["one: open", "unchanged: early_closes trading"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-20",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an early close for settlement changes nothing",
+      "covers": ["one: open", "unchanged: early_closes settlement"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-21",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "the day before a change of weekend",
+      "covers": ["one: open", "weekend: day before a change"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-CHANGE"],
+        "date": "2050-02-03",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-CHANGE",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "the day of a change of weekend",
+      "covers": ["one: closed", "weekend: day of a change"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-CHANGE"],
+        "date": "2050-02-04",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-CHANGE",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Saturday after the change",
+      "covers": ["one: open", "weekend: after a change"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-CHANGE"],
+        "date": "2050-02-05",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-CHANGE",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Saturday in a calendar with no weekend",
+      "covers": ["one: open", "weekend: none"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-NONE"],
+        "date": "2050-01-15",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-NONE",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "the first day of a range",
+      "covers": ["one: closed", "range: first day"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-01",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the last day of a range",
+      "covers": ["one: open", "range: last day"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-31",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "the last day before an unpublished span",
+      "covers": ["one: open", "unpublished: beside"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-GAP"],
+        "date": "2050-01-31",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-GAP",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "one id that is not in a list",
+      "covers": ["one: open", "ids: a string"],
+      "question": {
+        "function": "is_business_day",
+        "ids": "ZZ-MAIN",
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "one day before the range",
+      "covers": ["range: day before"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2049-12-31",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "one day after the range",
+      "covers": ["range: day after"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-04-01",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "a day in an unpublished span",
+      "covers": ["unpublished: inside"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-GAP"],
+        "date": "2050-02-01",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "a weekend day in an unpublished span",
+      "covers": ["unpublished: inside"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-GAP"],
+        "date": "2050-02-05",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "all, open: the weakest among all",
+      "covers": ["all: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "all, closed by one: the evidence of that one",
+      "covers": ["all: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-03",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Listed Day",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "all, closed by a doubtful one",
+      "covers": ["all: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-06",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Second Guessed Day",
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": "An invented pattern of earlier years.",
+                "confidence": "low"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "all, closed by both: the strongest of the two",
+      "covers": ["all: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "unconfirmed",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Unread Day",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Guessed Day",
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": "An invented pattern of earlier years.",
+                "confidence": "low"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "any, open in both: the strongest of the two",
+      "covers": ["any: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "mode": "any"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "any, open in one: the evidence of that one",
+      "covers": ["any: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-03",
+        "mode": "any"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Listed Day",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "any, open in the firm one",
+      "covers": ["any: open"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-06",
+        "mode": "any"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "published",
+        "doubtful": false,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Second Guessed Day",
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": "An invented pattern of earlier years.",
+                "confidence": "low"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "any, closed: the weakest among all",
+      "covers": ["any: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "mode": "any"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "unconfirmed",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "unconfirmed",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Unread Day",
+                "evidence": "unconfirmed",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "closure",
+                "name": "Guessed Day",
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": "An invented pattern of earlier years.",
+                "confidence": "low"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "any, closed on a weekend",
+      "covers": ["any: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-09",
+        "mode": "any"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": false,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the members are in the order asked",
+      "covers": ["ids: order"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-GUESS", "ZZ-MAIN"],
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a repeated id counts once",
+      "covers": ["ids: repeated"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS", "ZZ-MAIN"],
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {
+        "open": true,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": true,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "three calendars",
+      "covers": ["all: closed"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-NONE", "ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-16",
+        "mode": "all"
+      },
+      "answer": {
+        "open": false,
+        "evidence": "predicted",
+        "doubtful": true,
+        "members": [
+          {
+            "calendar_id": "ZZ-NONE",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": []
+          },
+          {
+            "calendar_id": "ZZ-MAIN",
+            "open": true,
+            "evidence": "published",
+            "coverage": "published",
+            "causes": [
+              {
+                "kind": "special_opening",
+                "name": "Working Sunday",
+                "evidence": "published",
+                "source": {
+                  "source_title": "Invented list",
+                  "source_url": "https://example.org/list",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          },
+          {
+            "calendar_id": "ZZ-GUESS",
+            "open": false,
+            "evidence": "predicted",
+            "coverage": "predicted",
+            "causes": [
+              {
+                "kind": "weekend",
+                "name": null,
+                "evidence": "predicted",
+                "source": {
+                  "source_title": "Invented weekend",
+                  "source_url": "https://example.org/weekend",
+                  "checked_on": "2049-12-01"
+                },
+                "reason": null,
+                "confidence": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "all: a member out of range, another closed",
+      "covers": ["range: a member outside"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-NONE"],
+        "date": "2050-01-03",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "all: a member unpublished, another open",
+      "covers": ["unpublished: a member"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GAP"],
+        "date": "2050-02-01",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "any: a member out of range, another closed",
+      "covers": ["range: a member outside"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-NONE"],
+        "date": "2050-01-03",
+        "mode": "any"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "any: a member unpublished, another open",
+      "covers": ["unpublished: a member"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GAP"],
+        "date": "2050-02-01",
+        "mode": "any"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "all: a member unpublished, another closed",
+      "covers": ["unpublished: a member"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GAP"],
+        "date": "2050-02-05",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "a count over no day",
+      "covers": ["count: no day all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "start": "2050-01-07",
+        "end": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {"days": 0, "evidence": null, "doubtful": false}
+    },
+    {
+      "name": "any: a count over no day",
+      "covers": ["count: no day any"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "start": "2050-01-07",
+        "end": "2050-01-07",
+        "mode": "any"
+      },
+      "answer": {"days": 0, "evidence": null, "doubtful": false}
+    },
+    {
+      "name": "a count over no day looks at nothing, even in an unpublished span",
+      "covers": ["count: no day all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-GAP"],
+        "start": "2050-02-10",
+        "end": "2050-02-10",
+        "mode": "all"
+      },
+      "answer": {"days": 0, "evidence": null, "doubtful": false}
+    },
+    {
+      "name": "a count over one open day",
+      "covers": ["count: one day all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "start": "2050-01-07",
+        "end": "2050-01-08",
+        "mode": "all"
+      },
+      "answer": {"days": 1, "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: a count over one open day",
+      "covers": ["count: one day any"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "start": "2050-01-07",
+        "end": "2050-01-08",
+        "mode": "any"
+      },
+      "answer": {"days": 1, "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "a count over one closed day has its evidence",
+      "covers": ["count: one day all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN"],
+        "start": "2050-01-05",
+        "end": "2050-01-06",
+        "mode": "all"
+      },
+      "answer": {"days": 0, "evidence": "unconfirmed", "doubtful": true}
+    },
+    {
+      "name": "a count over a week has the evidence of its weakest day",
+      "covers": ["count: several days all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN"],
+        "start": "2050-01-06",
+        "end": "2050-01-13",
+        "mode": "all"
+      },
+      "answer": {"days": 3, "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "a count over a firm week",
+      "covers": ["count: several days all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN"],
+        "start": "2050-01-16",
+        "end": "2050-01-22",
+        "mode": "all"
+      },
+      "answer": {"days": 6, "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "all: a count over five days of two calendars",
+      "covers": ["count: several days all"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "start": "2050-01-03",
+        "end": "2050-01-08",
+        "mode": "all"
+      },
+      "answer": {"days": 1, "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: a count over five days of two calendars",
+      "covers": ["count: several days any"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "start": "2050-01-03",
+        "end": "2050-01-08",
+        "mode": "any"
+      },
+      "answer": {"days": 4, "evidence": "unconfirmed", "doubtful": true}
+    },
+    {
+      "name": "the end is not looked at",
+      "covers": ["count: end excluded"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-GAP"],
+        "start": "2050-01-28",
+        "end": "2050-02-01",
+        "mode": "all"
+      },
+      "answer": {"days": 2, "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "a count across an unpublished day",
+      "covers": ["unpublished: a count"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-GAP"],
+        "start": "2050-01-31",
+        "end": "2050-02-02",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "the end of a count must be in the range",
+      "covers": ["range: a count"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN"],
+        "start": "2050-03-30",
+        "end": "2050-04-01",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "a count that ends before it starts",
+      "covers": ["arguments: start after end"],
+      "question": {
+        "function": "business_days_between",
+        "ids": ["ZZ-MAIN"],
+        "start": "2050-01-08",
+        "end": "2050-01-07",
+        "mode": "all"
+      },
+      "error": "invalid_argument"
+    },
+    {
+      "name": "all: next, from an open day",
+      "covers": ["next: all open"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-10", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: next, from a closed day",
+      "covers": ["next: all closed"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-03",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-07", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: next, from an open day",
+      "covers": ["next: any open"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-10", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: next, from a closed day",
+      "covers": ["next: any closed"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "all: previous, from an open day",
+      "covers": ["previous: all open"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-17",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-10", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: previous, from a closed day",
+      "covers": ["previous: all closed"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-09",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-07", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: previous, from an open day",
+      "covers": ["previous: any open"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "any: previous, from a closed day",
+      "covers": ["previous: any closed"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-04", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: two days on, from an open day",
+      "covers": ["add above 0: all open"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "n": 2,
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-17", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: two days on, from a closed day",
+      "covers": ["add above 0: all closed"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-06",
+        "n": 2,
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-10", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: three days on, from an open day",
+      "covers": ["add above 0: any open"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "n": 3,
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-12", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: two days on, from a closed day",
+      "covers": ["add above 0: any closed"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "n": 2,
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-07", "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "all: two days back, from an open day",
+      "covers": ["add below 0: all open"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-17",
+        "n": -2,
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-07", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: one day back, from a closed day",
+      "covers": ["add below 0: all closed"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-12",
+        "n": -1,
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-10", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "any: two days back, across an unconfirmed day",
+      "covers": ["add below 0: any open", "steps: across a doubtful day"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "n": -2,
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-04", "evidence": "unconfirmed", "doubtful": true}
+    },
+    {
+      "name": "any: one day back, from a closed day",
+      "covers": ["add below 0: any closed"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "n": -1,
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-04", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: no step from an open day looks at that day",
+      "covers": ["add 0: all open"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-07",
+        "n": 0,
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-07", "evidence": "predicted", "doubtful": true}
+    },
+    {
+      "name": "all: no step from a closed day",
+      "covers": ["add 0: all closed"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-03",
+        "n": 0,
+        "mode": "all"
+      },
+      "error": "not_a_business_day"
+    },
+    {
+      "name": "any: no step from an open day",
+      "covers": ["add 0: any open"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-06",
+        "n": 0,
+        "mode": "any"
+      },
+      "answer": {"date": "2050-01-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "any: no step from a closed day",
+      "covers": ["add 0: any closed"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN", "ZZ-GUESS"],
+        "date": "2050-01-05",
+        "n": 0,
+        "mode": "any"
+      },
+      "error": "not_a_business_day"
+    },
+    {
+      "name": "next, across two doubtful closed days",
+      "covers": ["steps: across a doubtful day"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-03",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-06", "evidence": "unconfirmed", "doubtful": true}
+    },
+    {
+      "name": "next, where the doubtful day is the one asked about",
+      "covers": ["steps: the date is not looked at"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-05",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-01-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "next, past the end of the range",
+      "covers": ["steps: past the end"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-31",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "two days on, where only one is left",
+      "covers": ["steps: past the end"],
+      "question": {
+        "function": "add_business_days",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-03-30",
+        "n": 2,
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "previous, past the start of the range",
+      "covers": ["steps: past the start"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-06",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "previous, past the start of the range of one member",
+      "covers": ["steps: past the start"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-NONE"],
+        "date": "2050-01-10",
+        "mode": "any"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "next, from a day outside the range",
+      "covers": ["steps: from outside"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2049-12-31",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "name": "next, into an unpublished span",
+      "covers": ["steps: unpublished"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-GAP"],
+        "date": "2050-01-31",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "previous, into an unpublished span",
+      "covers": ["steps: unpublished"],
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["ZZ-GAP"],
+        "date": "2050-03-01",
+        "mode": "all"
+      },
+      "error": "unpublished"
+    },
+    {
+      "name": "next, from the last unpublished day",
+      "covers": ["steps: the date is not looked at"],
+      "question": {
+        "function": "next_business_day",
+        "ids": ["ZZ-GAP"],
+        "date": "2050-02-28",
+        "mode": "all"
+      },
+      "answer": {"date": "2050-03-01", "evidence": "published", "doubtful": false}
+    },
+    {
+      "name": "an unknown calendar",
+      "covers": ["arguments: unknown calendar"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN", "ZZ-ABSENT"],
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "error": "unknown_calendar"
+    },
+    {
+      "name": "two ids in one string are one unknown id",
+      "covers": ["arguments: unknown calendar"],
+      "question": {
+        "function": "is_business_day",
+        "ids": "ZZ-MAIN,ZZ-GUESS",
+        "date": "2050-01-07",
+        "mode": "all"
+      },
+      "error": "unknown_calendar"
+    },
+    {
+      "name": "no calendar",
+      "covers": ["arguments: no calendar"],
+      "question": {"function": "is_business_day", "ids": [], "date": "2050-01-07", "mode": "all"},
+      "error": "invalid_argument"
+    },
+    {
+      "name": "an unknown mode",
+      "covers": ["arguments: unknown mode"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-01-07",
+        "mode": "most"
+      },
+      "error": "invalid_argument"
+    },
+    {
+      "name": "a date without its zeros",
+      "covers": ["arguments: malformed date"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-1-7",
+        "mode": "all"
+      },
+      "error": "invalid_argument"
+    },
+    {
+      "name": "a date that does not exist",
+      "covers": ["arguments: malformed date"],
+      "question": {
+        "function": "is_business_day",
+        "ids": ["ZZ-MAIN"],
+        "date": "2050-02-30",
+        "mode": "all"
+      },
+      "error": "invalid_argument"
+    },
+    {
+      "name": "no cut-off is recorded",
+      "covers": ["can_settle_at: no data"],
+      "question": {"function": "can_settle_at", "id": "ZZ-MAIN", "moment": "2050-01-07T12:00:00+00:00"},
+      "error": "no_cutoff_data"
+    },
+    {
+      "name": "no cut-off is recorded for a kind",
+      "covers": ["can_settle_at: no data"],
+      "question": {
+        "function": "can_settle_at",
+        "id": "ZZ-MAIN",
+        "moment": "2050-01-07T12:00:00+01:00",
+        "kind": "interbank"
+      },
+      "error": "no_cutoff_data"
+    },
+    {
+      "name": "a moment without an offset",
+      "covers": ["can_settle_at: no offset"],
+      "question": {"function": "can_settle_at", "id": "ZZ-MAIN", "moment": "2050-01-07T12:00:00"},
+      "error": "invalid_argument"
+    },
+    {
+      "name": "an unknown kind of cut-off",
+      "covers": ["can_settle_at: unknown kind"],
+      "question": {
+        "function": "can_settle_at",
+        "id": "ZZ-MAIN",
+        "moment": "2050-01-07T12:00:00+00:00",
+        "kind": "retail"
+      },
+      "error": "invalid_argument"
+    }
+  ]
+}

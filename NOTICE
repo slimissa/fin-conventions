@@ -18,3 +18,9 @@ The Licensor of the FpML Specifications is the International Swaps and
 Derivatives Association, Inc. All Rights Reserved.
 
 This project is not affiliated with ISDA or endorsed by it.
+
+tools/settlement_calendar_snapshot.json and the JSON files in
+tests/fixtures/settlement_calendar/ come from settlement-calendar:
+https://github.com/slimissa/settlement-calendar
+
+They are copied unchanged, under the Apache License, Version 2.0.

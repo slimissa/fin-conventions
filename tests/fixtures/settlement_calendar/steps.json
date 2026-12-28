@@ -1,0 +1,434 @@
+{
+  "about": [
+    "Questions to settlement_calendar.json, the real data, for days that the authorities have published. Typed by hand from their lists.",
+    "The questions and the answers have the form of cases.json. fin-conventions tests against the same file.",
+    "A change of the data that changes one of these answers must be seen here, and explained."
+  ],
+  "registry": "settlement_calendar.json",
+  "cases": [
+    {
+      "asks": "Easter 2026: TARGET is closed on Friday and on Monday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["EUTA"],
+        "date": "2026-04-02",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-07", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2026: the Reserve Banks are open on Good Friday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["NYFD"],
+        "date": "2026-04-02",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-03", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2026: SIFMA has an early close on Good Friday, which is a business day",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["USGS"],
+        "date": "2026-04-02",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-03", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2027: SIFMA has a full close on Good Friday, and none on Monday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["USGS"],
+        "date": "2027-03-25",
+        "mode": "all"
+      },
+      "answer": {"date": "2027-03-29", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2026: one day on in London",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["GBLO"],
+        "date": "2026-04-02",
+        "n": 1,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-07", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2026: back over the weekend from Tuesday",
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["EUTA"],
+        "date": "2026-04-07",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-02", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2026: two days on, open in both",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["EUTA", "NYFD"],
+        "date": "2026-04-02",
+        "n": 2,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-08", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2026: two days on, open in at least one",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["EUTA", "NYFD"],
+        "date": "2026-04-02",
+        "n": 2,
+        "mode": "any"
+      },
+      "answer": {"date": "2026-04-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2027: five days on over the weekend",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["EUTA"],
+        "date": "2027-03-24",
+        "n": 5,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-04-02", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Easter 2027: five days back over the weekend in London",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["GBLO"],
+        "date": "2027-03-31",
+        "n": -5,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-03-22", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Christmas 2026: TARGET has no substitute day",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["EUTA"],
+        "date": "2026-12-24",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-12-28", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Christmas 2026: London has one, for Boxing Day on a Saturday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["GBLO"],
+        "date": "2026-12-24",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-12-29", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Christmas 2027: London has two substitute days",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["GBLO"],
+        "date": "2027-12-24",
+        "mode": "all"
+      },
+      "answer": {"date": "2027-12-29", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "New Year 2027: Tokyo is closed from 31 December to 3 January",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["JPTO"],
+        "date": "2026-12-30",
+        "n": 1,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-01-04", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "New Year 2027: the first day open in London, New York and Tokyo",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["GBLO", "USNY", "JPTO"],
+        "date": "2026-12-30",
+        "n": 1,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-01-04", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "New Year 2027: the first day open in one of the three",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["GBLO", "USNY", "JPTO"],
+        "date": "2026-12-30",
+        "n": 1,
+        "mode": "any"
+      },
+      "answer": {"date": "2026-12-31", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "New Year 2027: back from the first Monday",
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["EUTA", "NYFD"],
+        "date": "2027-01-04",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-12-31", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "New Year 2027: five days on over the turn of the year",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["EUTA"],
+        "date": "2026-12-28",
+        "n": 5,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-01-05", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "New Year 2026: Tokyo has no data before 2026, so there is no earlier day",
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["JPTO"],
+        "date": "2026-01-05",
+        "mode": "all"
+      },
+      "error": "out_of_range"
+    },
+    {
+      "asks": "Golden Week 2026: Tokyo closes for three weekdays after a Friday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["JPTO"],
+        "date": "2026-05-01",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-05-07", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Golden Week 2026: two days on over 29 April",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["JPTO"],
+        "date": "2026-04-28",
+        "n": 2,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-05-01", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Golden Week 2027: five days on",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["JPTO"],
+        "date": "2027-04-28",
+        "n": 5,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-05-11", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Golden Week 2026: one day back",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["JPTO"],
+        "date": "2026-05-07",
+        "n": -1,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-05-01", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Golden Week 2026: five days back",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["JPTO"],
+        "date": "2026-05-08",
+        "n": -5,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-04-27", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Golden Week 2026: Labour Day in TARGET joins it",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["JPTO", "EUTA"],
+        "date": "2026-04-30",
+        "n": 1,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-05-07", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "September 2026: a day between two holidays closes Tokyo",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["JPTO"],
+        "date": "2026-09-18",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-09-24", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "4 July 2026 is a Saturday: New York is open on the Friday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["USNY"],
+        "date": "2026-07-02",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-07-03", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "4 July 2026 is a Saturday: SIFMA closes on the Friday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["USGS"],
+        "date": "2026-07-02",
+        "mode": "all"
+      },
+      "answer": {"date": "2026-07-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "4 July 2026 is a Saturday: the Friday itself, with no step",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["USNY"],
+        "date": "2026-07-03",
+        "n": 0,
+        "mode": "all"
+      },
+      "answer": {"date": "2026-07-03", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "4 July 2026 is a Saturday: no step from the Saturday",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["USNY"],
+        "date": "2026-07-04",
+        "n": 0,
+        "mode": "all"
+      },
+      "error": "not_a_business_day"
+    },
+    {
+      "asks": "4 July 2027 is a Sunday: the Reserve Banks close on the Monday",
+      "question": {
+        "function": "next_business_day",
+        "ids": ["NYFD"],
+        "date": "2027-07-02",
+        "mode": "all"
+      },
+      "answer": {"date": "2027-07-06", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Christmas 2027 is a Saturday: New York has no day off",
+      "question": {
+        "function": "add_business_days",
+        "ids": ["USNY"],
+        "date": "2027-12-24",
+        "n": 1,
+        "mode": "all"
+      },
+      "answer": {"date": "2027-12-27", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "Christmas 2027 is a Saturday: SIFMA closes on the Friday",
+      "question": {
+        "function": "previous_business_day",
+        "ids": ["USGS"],
+        "date": "2027-12-27",
+        "mode": "all"
+      },
+      "answer": {"date": "2027-12-23", "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A month: April 2026 in TARGET",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["EUTA"],
+        "start": "2026-04-01",
+        "end": "2026-05-01",
+        "mode": "all"
+      },
+      "answer": {"days": 20, "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A month: May 2026 in Tokyo",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["JPTO"],
+        "start": "2026-05-01",
+        "end": "2026-06-01",
+        "mode": "all"
+      },
+      "answer": {"days": 18, "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A quarter: the first of 2027 in London",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["GBLO"],
+        "start": "2027-01-01",
+        "end": "2027-04-01",
+        "mode": "all"
+      },
+      "answer": {"days": 61, "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A quarter: the last of 2026 at the Reserve Banks",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["NYFD"],
+        "start": "2026-10-01",
+        "end": "2027-01-01",
+        "mode": "all"
+      },
+      "answer": {"days": 62, "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A quarter: the first of 2026 in London, New York and Tokyo",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["GBLO", "USNY", "JPTO"],
+        "start": "2026-01-01",
+        "end": "2026-04-01",
+        "mode": "all"
+      },
+      "answer": {"days": 56, "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A year: 2027, open in TARGET and at the Reserve Banks",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["EUTA", "NYFD"],
+        "start": "2027-01-01",
+        "end": "2028-01-01",
+        "mode": "all"
+      },
+      "answer": {"days": 250, "evidence": "published", "doubtful": false}
+    },
+    {
+      "asks": "A year: 2027, open in at least one of the two",
+      "question": {
+        "function": "business_days_between",
+        "ids": ["EUTA", "NYFD"],
+        "start": "2027-01-01",
+        "end": "2028-01-01",
+        "mode": "any"
+      },
+      "answer": {"days": 260, "evidence": "published", "doubtful": false}
+    }
+  ]
+}
