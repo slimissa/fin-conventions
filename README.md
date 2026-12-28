@@ -4,7 +4,7 @@
 
 ## What it is
 
-fin-conventions is an open registry of the conventions that turn dates into money: day counts, business-day adjustments, rolls, settlement cycles, spot lags and fixing definitions. Every value names the document it comes from and how it was verified, in JSON files that a schema describes and that any language can read. **The registry is at its beginning**: this version holds day counts, business-day conventions, frequencies and stubs. An engine in Python computes [year fractions](fin_conventions/day_count.py) as exact fractions, builds [schedules](fin_conventions/schedule.py) of unadjusted dates, counts [business days](fin_conventions/calendars.py) and [adjusts](fin_conventions/business_day.py) a date to one. Market facts and fixings come later.
+fin-conventions is an open registry of the conventions that turn dates into money: day counts, business-day adjustments, rolls, settlement cycles, spot lags and fixing definitions. Every value names the document it comes from and how it was verified, in JSON files that a schema describes and that any language can read. **The registry is at its beginning**: this version holds day counts, business-day conventions, rolls, frequencies and stubs. An engine in Python computes [year fractions](fin_conventions/day_count.py) as exact fractions, builds [schedules](fin_conventions/schedule.py), counts [business days](fin_conventions/calendars.py) and [moves](fin_conventions/adjusted.py) the dates of a schedule to them. Market facts and fixings come later.
 
 ## At a glance
 
@@ -83,6 +83,30 @@ payment = adjust(convention, date(2027, 5, 31), both)
 print(payment.date, payment.evidence)  # 2027-05-28 published
 ```
 
+A whole schedule works the same way. This one falls on the 30th every 3 months, a roll that its first day in February does not show. That first day stays where it is, and the others move:
+
+```python
+from datetime import date
+
+from fin_conventions import adjust_schedule, load_business_days, load_calendars
+from fin_conventions import load_frequencies, load_rolls, schedule
+
+month = load_frequencies("conventions.json")["M"]
+the_30th = load_rolls("conventions.json")["30"]
+move = load_business_days("conventions.json")
+both = load_calendars("tools/settlement_calendar_snapshot.json").joint(["EUTA", "NYFD"])
+
+periods = schedule(month, date(2027, 2, 28), date(2027, 11, 30), multiplier=3, roll=the_30th)
+adjusted = adjust_schedule(
+    periods,
+    both,
+    effective=move["NONE"],
+    convention=move["MODFOLLOWING"],
+    termination=move["FOLLOWING"],
+)
+print(*(period.end.date for period in adjusted))  # 2027-05-28 2027-08-30 2027-11-30
+```
+
 ## How correctness is checked
 
 `make gate` runs every check below, and so does CI on every change. A check that cannot run fails. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run them.
@@ -105,18 +129,20 @@ print(payment.date, payment.evidence)  # 2027-05-28 published
 
 A daily workflow repeats the checks that depend on the date. It also runs `check_siblings_current.py`, which reports a sibling registry whose newer release has different codes or calendars, and compares the newest release with its manifest. The packages that the checks use are looked up in a database of known vulnerabilities, every day and on each push.
 
-QuantLib is an oracle for formulas. The gate compares the engine with committed lists of the [day counts](tests/fixtures/engine/quantlib_grid.csv), the [schedules](tests/fixtures/engine/quantlib_schedules.csv), the [ACT/ACT ICMA fractions](tests/fixtures/engine/quantlib_icma.csv) and the [business days](tests/fixtures/engine/quantlib_business_days.csv) that the pinned QuantLib gives, so it does not need the library. A weekly workflow runs the library itself on random dates, schedules and calendars. QuantLib is never the only evidence for a formula, and never evidence for a market fact.
+QuantLib is an oracle for formulas. The gate compares the engine with committed lists of the [day counts](tests/fixtures/engine/quantlib_grid.csv), the [schedules](tests/fixtures/engine/quantlib_schedules.csv), the [ACT/ACT ICMA fractions](tests/fixtures/engine/quantlib_icma.csv), the [business days](tests/fixtures/engine/quantlib_business_days.csv), the [rolls](tests/fixtures/engine/quantlib_rolls.csv) and the [adjusted schedules](tests/fixtures/engine/quantlib_adjusted_schedules.csv) that the pinned QuantLib gives, so it does not need the library. A weekly workflow runs the library itself on random dates, schedules and calendars. QuantLib is never the only evidence for a formula, and never evidence for a market fact.
 
 ## Known limitations
 
-- The only data is day counts, business-day conventions, frequencies and stubs. Market facts and fixings are not there yet.
+- The only data is day counts, business-day conventions, rolls, frequencies and stubs. Market facts and fixings are not there yet.
+- `FRN` rests on the terms of two bond programmes and on a reading of them. The ISDA text that defines it is licensed and was not read, and nothing independent confirms the record. [Source notes](docs/source-notes.md#frn) gives the reasons.
+- The rolls `IMMCAD`, `IMMAUD` and `TBILL` are missing, because their dates depend on holidays that no calendar here covers for certain.
 - `BUS/252` is data only. The engine counts business days, and does not compute this day count yet.
 - For some odd periods, ACT/ACT ICMA differs from the text of SIX's guide to accrued interest. [Source notes](docs/source-notes.md#which-anchor) says when, and what the registry infers from ICMA's text.
 - ACT/ACT ICMA covers periods of a month up to a year that divide the year evenly. Coupons less often than once a year are not covered.
-- The engine exists in Python only. Schedules are not adjusted to business days: a date of a schedule can fall on a weekend or a holiday.
-- There are no rolls yet, such as the end of the month or the third Wednesday, and no `FRN` convention.
+- The engine exists in Python only. It gives the dates on which periods start and end. Payment dates that come some days later, reset dates and fixing dates are not there.
+- A schedule in which two dates move to the same business day is refused.
 - Each calendar ends somewhere, and a date outside its range is refused. `TN-SGMT`, for one, covers 2026 and 2027 only. Some days inside a range are predictions, and the evidence of a result says so.
-- `NEAREST` goes by the weekday, as FpML defines it, and not by the distance. QuantLib does not confirm it.
+- `NEAREST` goes by the weekday, as FpML defines it, and not by the distance. QuantLib does not confirm it, and has no counterpart of `IMMNZD` either.
 - Some sources disagree or leave a question open. [Source notes](docs/source-notes.md) says where, and what the registry does about it.
 - Nothing is published as a package.
 - QuantLib has no counterpart for `ACT/365L` and `30E+/360`, so nothing independent confirms these two formulas.

@@ -83,7 +83,7 @@ For settlement-calendar, the steps are the same, with these differences:
 
 - The pin is `SETTLEMENT_CALENDAR`, below `SIBLINGS`. The built file and three files of questions and answers are copied whole, so their hashes in `tests/test_vendor_snapshots.py` change too.
 - `tools/check_siblings_current.py` fails when a newer release changes something that the engine reads, and only warns when it changes a text or adds a calendar. A file with another major `format_version` needs a new reader first: [calendars.py](fin_conventions/calendars.py).
-- Run the tests. A question that has another answer now, or a question of a new kind, fails there. So does a reference value in `tests/fixtures/engine/business_days.json`. Look for the reason in the changelog of settlement-calendar before changing one.
+- Run the tests. A question that has another answer now, or a question of a new kind, fails there. So does a reference value in `business_days.json`, `adjusted_schedules.json` or `chained_dates.json`, in `tests/fixtures/engine/`. Look for the reason in the changelog of settlement-calendar before changing one.
 - Write the comparison with QuantLib again: `tools/quantlib_oracle.py --write`, as above. It stops when a calendar has a special opening or a weekend that changes, because that comparison does not cover them yet.
 - Update the release that [source notes](docs/source-notes.md#calendars) names.
 

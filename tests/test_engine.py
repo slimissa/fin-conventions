@@ -556,7 +556,7 @@ README_EXAMPLES = re.findall(
 )
 
 
-@pytest.mark.parametrize("example", README_EXAMPLES, ids=["schedule", "business day"])
+@pytest.mark.parametrize("example", README_EXAMPLES, ids=["schedule", "business day", "adjusted schedule"])
 def test_the_examples_in_the_readme(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], example: str
 ) -> None:

@@ -631,10 +631,6 @@
       "contains": "# 2027-05-28 published"
     },
     {
-      "file": "README.md",
-      "contains": "no `FRN` convention"
-    },
-    {
       "file": "conventions.json",
       "contains": "\"id\": \"30\""
     },
@@ -713,6 +709,30 @@
     {
       "file": "conventions.json",
       "contains": "\"reference\": \"QuantLib 1.44.1, ASX\""
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "**That each date is counted from the one before it after its adjustment is a reading.**"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "**That text is licensed, and nobody on this project has read it.**"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "**Three codes have no record yet**"
+    },
+    {
+      "file": "README.md",
+      "contains": "`FRN` rests on the terms of two bond programmes and on a reading of them."
+    },
+    {
+      "file": "README.md",
+      "contains": "The rolls `IMMCAD`, `IMMAUD` and `TBILL` are missing"
+    },
+    {
+      "file": "docs/ROADMAP.md",
+      "contains": "The rolls `IMMCAD`, `IMMAUD` and `TBILL` moved to F5"
     }
   ]
 }

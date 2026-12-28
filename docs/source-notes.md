@@ -160,7 +160,7 @@ QuantLib confirms the arithmetic, and not the choice of the anchor. `tools/quant
 - **One record for two FpML codes.** `ACT/ACT.ICMA` is for the 2021 ISDA Definitions and `ACT/ACT.ISMA` for those of 2000 (CDE guidance, rows A006 and A015, pages 170-171 and 181-182). FpML sends both to Rule 251 of the same association, under its new name and its old one, so the formula is the same.
 - **"ICMA Ultimo" is not another formula.** The ISO 20022 and FIX columns of row A015 describe it as the same method with coupons on the last day of the month, and the ISO 20022 one equates it with `ACT/ACT.ISMA`. FpML's own text in that row has no such rule. In this registry, `end_of_month=True` in the schedule says it. For coupons at the end of the month, set it with either code.
 - **The number of regular periods in a year must be whole.** The formula multiplies by it, so the engine takes periods of 1, 2, 3, 4, 6 and 12 months and refuses any other. For those others, SIX (page 6) uses regular periods of one year, as in its figure 7 with a coupon every two years. The registry does not cover them.
-- **Use unadjusted dates.** ICMA's appendix (page A5-2) says that the fraction was not designed for periods that move with business days. The CDE guidance (pages 170-171) says that the 2021 ISDA Definitions leave the ends of the periods unadjusted for it. The engine makes unadjusted schedules only.
+- **Use unadjusted dates.** ICMA's appendix (page A5-2) says that the fraction was not designed for periods that move with business days. The CDE guidance (pages 170-171) says that the 2021 ISDA Definitions leave the ends of the periods unadjusted for it. Give the function the schedule as `schedule` returns it, also when the coupons are paid on [adjusted dates](#adjusted-schedules).
 - **SIX's figure 5** has a caption that says "short" and "semi-annual", while its drawing and its formula are long and quarterly. `tests/fixtures/engine/icma.json` follows the formula.
 
 ## An apparent error in the ISDA memo
@@ -184,14 +184,14 @@ The CDE guidance, pages 49-50, has two values that no record holds, because neit
 
 SIX states this rule in public, for accrued interest on bonds: *Guide to the Calculation of Accrued Interest on SWXess*, version 5.0.1 of 21 January 2025, section 3.1, page 6 ([PDF](https://www.six-group.com/dam/download/the-swiss-stock-exchange/trading/trading-provisions/clearing-and-settlement/guide-to-calculation-of-accrued-interest-on-swxess.pdf), read on 2026-12-26). It counts multiples of months from an anchor date, warns against counting from the previous date, and takes the last day of a month that is too short. For the regular periods behind an odd one, SIX names another anchor than this registry: see [ACT/ACT ICMA](#actact-icma).
 
-**The user of the engine always says whether dates stay at the end of the month.** The dates alone do not tell. A schedule that starts on 30 November 2023 with periods of 3 months can continue in two ways:
+**The user of the engine always says on which day of a month the dates fall**, either with `end_of_month` or with a [roll](#rolls). The dates alone do not tell. A schedule that starts on 30 November 2023 with periods of 3 months can continue in two ways:
 
 | Dates stay at the end of the month | Second date | Third date |
 | --- | --- | --- |
 | Yes | 29 February 2024 | 31 May 2024 |
 | No | 29 February 2024 | 30 May 2024 |
 
-The two agree on the second date, so nobody would notice a wrong guess before the third. `end_of_month` therefore has no default.
+The two agree on the second date, so nobody would notice a wrong guess before the third. Neither answer is therefore a default, and giving none is refused.
 
 **A schedule shorter than one regular period is one short period, whatever the stub.** The FpML 5.14 schema, type `StubPeriodTypeEnum`, describes a short stub as the irregular period that is left, and a long one as that period combined with the regular one next to it. It does not say what a long stub is when there is no regular period to combine with. The registry then keeps what is left as it is. QuantLib gives the same dates.
 
@@ -219,7 +219,7 @@ A result that rests on a `tentative`, `predicted` or `unconfirmed` day is marked
 
 ## Business days
 
-The six conventions come from the type `BusinessDayConventionEnum` of the FpML 5.14 schema, read on 2026-12-28 in the archive that ISDA distributes after a sign-in. They only concern a date that is not a business day:
+Six of the conventions come from the type `BusinessDayConventionEnum` of the FpML 5.14 schema, read on 2026-12-28 in the archive that ISDA distributes after a sign-in. They only concern a date that is not a business day:
 
 | Convention | Where the date goes |
 | --- | --- |
@@ -246,6 +246,106 @@ So the record names no QuantLib counterpart, and nothing independent confirms it
 
 When no day of the month is a business day, FpML's text sends the date to the first business day the other way, in the neighbouring month. The engine does the same.
 
-**Two codes have no record.** `NotApplicable` says that the convention is written somewhere else, so there is nothing to describe. `FRN` is a rule for a whole schedule and not for one date, as FpML's own text remarks. It comes with the adjusted schedules.
+**One code has no record.** `NotApplicable` says that the convention is written somewhere else, so there is nothing to describe. `FRN` is a rule for a whole schedule and not for one date, as FpML's own text remarks. It has [a section of its own](#frn).
 
 **What is compared with QuantLib.** `tools/quantlib_oracle.py` gives QuantLib the weekends and closing days of the vendored file, and compares the dates that both reach by `FOLLOWING`, `MODFOLLOWING`, `PRECEDING`, `MODPRECEDING` and by steps, on one calendar and on several. They are the same. This confirms neither the evidence, which QuantLib does not know, nor that the calendars are right, because both sides read the same file. settlement-calendar compares its dates with reference libraries itself, and [reports the result](https://github.com/slimissa/settlement-calendar/blob/v0.5.0/docs/DIVERGENCE.md).
+
+## Rolls
+
+A roll says on which day of a month, or on which day of the week, the periods of a schedule end. The codes come from the type `RollConventionEnum` of the FpML 5.14 schema, read on 2026-12-28 in the archive that ISDA distributes after a sign-in.
+
+| Code | What FpML states | In the registry |
+| --- | --- | --- |
+| `1` to `30` | That day of the month | The same. A shorter month gives its last day |
+| `EOM` | The end of the month, however long the month is | The same |
+| `IMM` | The third Wednesday | The same |
+| `SFE` | The second Friday | The same |
+| `IMMNZD` | The first Wednesday after the ninth day | The same, so from the 10th to the 16th |
+| `MON` to `SUN` | Every week on that day | The same |
+| `NONE` | No roll is needed, for example with daily periods | The same |
+| `FRN` | A reference to the ISDA Definitions of 2000 | See [FRN](#frn) |
+
+**A roll is a rule for every month, and not a date.** FpML says that a roll goes together with a frequency and the start of the regular periods. The engine applies the rule to each month that the schedule reaches, counted from the month of its anchor. So a schedule of 3 months that rolls on the 30th goes from 28 February 2027 to 30 May. The dates alone cannot say this: from 28 February, `end_of_month` leads to 28 May or to 31 May.
+
+**The anchor must lie on the roll, and the engine never moves it there.** When it does not, the schedule has an odd period, and `first_regular_start` or `last_regular_end` says where the regular ones begin or end.
+
+**FpML does not say what the 29th or the 30th become in February.** The registry takes the last day of the month. This is the rule that SIX states for schedules in section 3.1 of its guide: see [Schedules](#schedules). The records `29` and `30` say that it does not come from FpML.
+
+**The description of the code `5` looks like a misprint.** It says the 4th day of the month, word for word like that of the code `4`. Every other number has its own day, so the record `5` holds the 5th. No other text was compared.
+
+**`NONE` needs days, weeks or the whole term.** With months or years, it would leave open what a short month does, so the engine asks for `end_of_month` instead.
+
+**Three codes have no record yet**, because their dates depend on holidays. They are due in phase F5.
+
+| Code | What FpML states | What is missing |
+| --- | --- | --- |
+| `IMMCAD` | The second London banking day before the third Wednesday, or the bank business day before that when it is a holiday in Montreal or Toronto | Calendars of Montreal and Toronto |
+| `IMMAUD` | One Sydney business day before the second Friday | A calendar of Sydney |
+| `TBILL` | Each Monday, or the Tuesday when that is a holiday in the United States, with New York in brackets | A calendar that is known to be the one of these auctions. FpML names none |
+
+**What is compared with QuantLib.** Its functions for IMM dates and for the dates of the Australian exchange give the same days as `IMM` and `SFE`, for every month from 1902 to 2198. The committed file holds 2000 to 2099. QuantLib has no counterpart of `IMMNZD` that is known, so only the reference values confirm it.
+
+## FRN
+
+This is the convention of floating-rate notes. Bond terms also call it the Floating Rate Convention or the Eurodollar Convention. FpML has the code twice, as a business-day convention and as a roll. Both times it only refers to the ISDA Definitions of 2000, the business-day one to section 4.11. **That text is licensed, and nobody on this project has read it.** FpML does not reprint the rule.
+
+**The record rests on the public terms of two bond programmes**, filed with the US Securities and Exchange Commission. Both read on 2026-12-28:
+
+- [Terms and Conditions of the Notes, PACCAR Financial Europe B.V., Exhibit 4(h)](https://www.sec.gov/Archives/edgar/data/75362/000156459018019160/pcar-ex4h_438.htm), which the record cites
+- [Terms and Conditions of the Notes, Deere & Company and others, Exhibit 4.3](https://www.sec.gov/Archives/edgar/data/27673/000110465912084562/a12-24291_1ex4d3.htm), which confirms it
+
+In both, the rule is in Condition 2(a), paragraph (iv) of the definition of "Business Day Convention", and the two paragraphs say the same. In our own words:
+
+| Step | The next date |
+| --- | --- |
+| Main rule | Has the day number of the date before it, the agreed number of months later |
+| (A) That month has no such day | Is the last business day of that month |
+| (B) That day is not a business day | Is the next business day, or the one before it when the next is in another month |
+| (C) The date before was the last business day of its month | Is the last business day of its month, and so is every date after it |
+
+**That each date is counted from the one before it after its adjustment is a reading.** Paragraph (iv) speaks of the date before and does not say "adjusted". The reading rests on two places:
+
+- **The definition of "Interest Payment Date"**, also in Condition 2(a). Under this convention the dates follow each other at the agreed distance from "the previous Interest Payment Date (in any other case)", as the PACCAR terms put it. That is the date on which interest is paid, so it already is a business day. The first one is counted from the day on which interest starts.
+- **Step (C)**, which asks whether the date before was the last business day of its month. The question fits a date that is a business day itself.
+
+One thing could be held against it. For the other conventions, the same definition does use the word "adjusted", and for this one it does not. That can also mean what the registry reads: here there is no unadjusted date to start from. No word in either document says that the count goes back to an unadjusted date.
+
+A smaller reading is part of it: step (C) also looks at the day on which interest starts, although that is not a payment date. The first date is counted from it, so it takes the place of the date before.
+
+**The difference shows after the first date that moved.** On the calendar `EUTA`, with one month between dates, from Friday 15 January 2027:
+
+| Rule | Dates |
+| --- | --- |
+| `FRN` | 15 February, 15 March, 15 April, 17 May, 17 June, 19 July |
+| `MODFOLLOWING`, counted from the start | 15 February, 15 March, 15 April, 17 May, 15 June, 15 July |
+
+15 May is a Saturday, so the date moves to Monday the 17th. The next date of `FRN` is then the 17th of June.
+
+**Nothing independent confirms this record.** QuantLib has no counterpart that is known. A contract that means the other reading needs `MODFOLLOWING` on a schedule.
+
+The terms do not say what happens in a month without any business day. The engine refuses it.
+
+## Adjusted schedules
+
+**The unadjusted schedule comes first, and then each date is adjusted once, alone.** A date that moves never shifts the next one. `FRN` is the exception, and the engine has another function for it, `chained_dates`.
+
+**The caller names three conventions**: one for the first date, one for the last, and one for those in between. FpML keeps these apart too: the adjustments of the effective date, of the termination date and of the period dates are separate elements. None of the three has a default.
+
+**When two dates land on the same day, the engine refuses the schedule.** A short odd period can start on a Saturday and end on the Sunday after it, and `FOLLOWING` moves both to Monday. The period would have no days, and the engine neither returns such a period nor drops it without a word.
+
+**Which dates a day count takes** is not for the convention to decide:
+
+- `ACT/ACT.ICMA` takes the unadjusted schedule. See [what the record covers](#what-the-record-covers).
+- For the other day counts, the contract says whether interest runs between adjusted or unadjusted dates. Each adjusted period also holds its unadjusted one, and the caller chooses.
+
+**What is compared with QuantLib.** `tools/quantlib_oracle.py` compares schedules of 1, 3, 6 and 12 months on one calendar and on several, with the same convention for every date. The dates are the same. Where two of them land on one day, QuantLib drops one, and the engine refuses at exactly these places.
+
+**With another convention for the last date, QuantLib can drop a date that stays apart**, so this is not compared. A case, run with QuantLib 1.44.1 on 2026-12-28: `EUTA`, 30 December 2026 to 31 March 2030, monthly, with a short period at the end, `ModifiedFollowing`, and `Following` for the last date.
+
+| Unadjusted | Engine | QuantLib |
+| --- | --- | --- |
+| 28 February 2030 | 28 February 2030 | 28 February 2030 |
+| 30 March 2030, a Saturday | 29 March 2030 | Not in the list |
+| 31 March 2030, a Sunday | 1 April 2030 | 1 April 2030 |
+
+The last period of the engine runs from 29 March to 1 April. QuantLib's runs from 28 February to 1 April.
