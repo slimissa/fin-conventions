@@ -1,9 +1,9 @@
 {
   "counts": {
     "business_day": {
-      "records": 0,
+      "records": 7,
       "universe": 8,
-      "verdicts": 0
+      "verdicts": 1
     },
     "compounding": {
       "records": 0,
@@ -31,7 +31,7 @@
       "verdicts": 0
     },
     "roll": {
-      "records": 0,
+      "records": 43,
       "universe": 46,
       "verdicts": 0
     },
@@ -53,19 +53,19 @@
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
-      "bytes": 908,
+      "bytes": 1153,
       "path": "NOTICE",
-      "sha256": "1feacc34a29a15e457968aa892adbd2fade5eb541fed1ecf7103ede48eb6ffe7"
+      "sha256": "ef5af6f9b0637c25c84dda1493710f2a994c985b35f3804798e8dc1a4602b686"
     },
     {
       "bytes": 6,
       "path": "VERSION",
-      "sha256": "d915cc95d6ca8f47ae297713ed46d4e5c5d99ddd29fc3c61e263bdf305f2b5b0"
+      "sha256": "40b8eb4000a913a7791090535f291d3d369874162a89ef3c9e3d4e887a1b9e79"
     },
     {
-      "bytes": 34189,
+      "bytes": 78296,
       "path": "conventions.json",
-      "sha256": "d3ca3e1ccf43681f3f4b7dec2b5508679da9977d77d3dca83f984a617ce08632"
+      "sha256": "1d74c1b0186e301f1a02f7c00fd827036c27c23d1ddb3aed2c1d13b420cf184a"
     },
     {
       "bytes": 346,
@@ -73,39 +73,59 @@
       "sha256": "e2c60306dea64e9eec9b107aa88d24d416083a9c1777a977fbd16893942cacf4"
     },
     {
-      "bytes": 19920,
+      "bytes": 34406,
       "path": "docs/source-notes.md",
-      "sha256": "6298d92bc3b259ebad238ee1039c4cd25d3b6a35684c4f763b3c90245b5af6bc"
+      "sha256": "65ee9e88e124699a2c77f2341b44a1b3a4974c24e4712f1badcc0de3ca06a241"
     },
     {
-      "bytes": 679,
+      "bytes": 1507,
       "path": "fin_conventions/__init__.py",
-      "sha256": "8b935eb785b10dbcde2a3ef986a6662a30c85408dfc2c0532f1f91f88a7bfdf2"
+      "sha256": "e8e40ea23e1a65e3e84545a427d5c727554944ed7463293e20cb34adef98e1e7"
     },
     {
-      "bytes": 1289,
+      "bytes": 1761,
       "path": "fin_conventions/_shared.py",
-      "sha256": "d989833fe9165445d218bff487198cb3034aa4072ee7cf9c76acb49815a0e51e"
+      "sha256": "d2b45578bb171adc4ea6548857dca13e4f78d91abf84f339dd2e3ac3a3d10daf"
     },
     {
-      "bytes": 13005,
+      "bytes": 7964,
+      "path": "fin_conventions/adjusted.py",
+      "sha256": "c2ec5febfd467e54afc537b0f19ae7c8c1dbab26b28d46b5c000d60def70e9a0"
+    },
+    {
+      "bytes": 5121,
+      "path": "fin_conventions/business_day.py",
+      "sha256": "1f4a3f6c23d237c1543bf8acb33b979e7eeef52cb2c6893e9da9b5f21f236515"
+    },
+    {
+      "bytes": 13837,
+      "path": "fin_conventions/calendars.py",
+      "sha256": "bdbff6f0440011f63390b614c79e4a0255f7bc52148b82259f59883737b77b8b"
+    },
+    {
+      "bytes": 12447,
       "path": "fin_conventions/day_count.py",
-      "sha256": "ea949dfde7da8a37d96827ea530a11389a5da2b230bb6b2b905de3251abeacd3"
+      "sha256": "3ca09165f375d6833262c1a5fbe02a624ebee79d0f7da84fec4df4c435e04c04"
     },
     {
-      "bytes": 15212,
+      "bytes": 3883,
+      "path": "fin_conventions/roll.py",
+      "sha256": "a3b42d7e6d36bc07ae8f1c0856fac5462bd9c89af6aa111b6b5c677d5c0c3637"
+    },
+    {
+      "bytes": 19650,
       "path": "fin_conventions/schedule.py",
-      "sha256": "d08904d7435e9402c540cad1a047d399d491df8fcfdc318143cfa400794cdd6b"
+      "sha256": "9fe6972128658b8ff0d12b951a8864f129165bf3841e16b34aca76f7fdfd5503"
     },
     {
       "bytes": 281,
       "path": "fixings.json",
-      "sha256": "89fe00b5d468dff0c3747ea490392efe0b8e7cd509105653366f1229a42bc902"
+      "sha256": "4463b6f8521c5dd629d91b2d25ae58c138927aac6912e3282e6c8ca9a840d440"
     },
     {
       "bytes": 461,
       "path": "markets.json",
-      "sha256": "02847b2439065c31c179a00667f08d4274f765b7e83c6e63103e830288c2e77f"
+      "sha256": "b1d097df41a0825115cd3b2131872867cb18cb559b2482f1d4fe993c536af435"
     },
     {
       "bytes": 4825,
@@ -113,9 +133,24 @@
       "sha256": "9950fb445af95593c195b78e0a2b9b339bd6f899f80d68e87b3557e706757f77"
     },
     {
-      "bytes": 45396,
+      "bytes": 49688,
       "path": "schema.json",
-      "sha256": "6d29b2b2ad36455db24f6a66674e43ef9c84502682fe636e80d652b860a23252"
+      "sha256": "69ef0bcf2ea5ab2af414f8a634e5811078118b23160deaacf2fcd0f2510e7ebe"
+    },
+    {
+      "bytes": 2316,
+      "path": "tests/fixtures/engine/adjusted_schedules.json",
+      "sha256": "a1964481fa871cc1ecafeac74a122ec4caf61331f920a1c453649ef7c74ad4a7"
+    },
+    {
+      "bytes": 15175,
+      "path": "tests/fixtures/engine/business_days.json",
+      "sha256": "17199ec773eb8907914532714455f8f2b8fa16b8912cf0d5ff7a29f642c17f97"
+    },
+    {
+      "bytes": 3181,
+      "path": "tests/fixtures/engine/chained_dates.json",
+      "sha256": "b5ff14b7e377ffe4a123ae038ca131748531486cc32eeebe089eb01a232de03e"
     },
     {
       "bytes": 20591,
@@ -133,6 +168,16 @@
       "sha256": "282486e47f0f111acf1bc3762657e58342ef0218dcb99fc44d24f33c378349f0"
     },
     {
+      "bytes": 158985,
+      "path": "tests/fixtures/engine/quantlib_adjusted_schedules.csv",
+      "sha256": "fab01920d020144273fa84142466ebdc4999a2a77126b66c2fa5d9966838f156"
+    },
+    {
+      "bytes": 225041,
+      "path": "tests/fixtures/engine/quantlib_business_days.csv",
+      "sha256": "43f80f4765a9215e78d07850da12c0c73f94fcaec1d24c266b63a15d72a617ce"
+    },
+    {
       "bytes": 496790,
       "path": "tests/fixtures/engine/quantlib_grid.csv",
       "sha256": "a3bdc4e8bac8aba58fd32879dcbec76aa581ae1a44043f811bfbf0976877e125"
@@ -143,14 +188,44 @@
       "sha256": "23499752a8d23700746044f8f575bdb20be397e1cebcb30f5a4be276c72dae65"
     },
     {
+      "bytes": 36014,
+      "path": "tests/fixtures/engine/quantlib_rolls.csv",
+      "sha256": "c8ce7836f94342ebc7ca37689faf0a876221bba47390899b0940de11e070f25c"
+    },
+    {
       "bytes": 150914,
       "path": "tests/fixtures/engine/quantlib_schedules.csv",
       "sha256": "b5cf2cbb727361f0ab8b3220c246441002675bc08b0ce3e81168587d0156c139"
     },
     {
+      "bytes": 1030,
+      "path": "tests/fixtures/engine/roll_schedules.json",
+      "sha256": "f2102cef77a3ba8ca613d172986b26b0bc53b869af12a32a5848435b5d1fcc88"
+    },
+    {
+      "bytes": 3244,
+      "path": "tests/fixtures/engine/rolls.json",
+      "sha256": "4a6bf785d7cbceacbf73a68bb08fd14a3e621883797cf0dede405bbba0230fc0"
+    },
+    {
       "bytes": 6549,
       "path": "tests/fixtures/engine/schedule.json",
       "sha256": "a6446ae4386981381d2fb7c4cb980ae0231e3826e1843e1ef8d83532305bc6df"
+    },
+    {
+      "bytes": 67489,
+      "path": "tests/fixtures/settlement_calendar/cases.json",
+      "sha256": "7f5de5e7707d0480bf48c965f9ac197a65cd42c67c26bbf3d1638307448e19fb"
+    },
+    {
+      "bytes": 19900,
+      "path": "tests/fixtures/settlement_calendar/registry.json",
+      "sha256": "7ee2fb0980bd4b90d9a8f8f2ad6c7fecbdab553d7ca8e4234388adfde8b86f58"
+    },
+    {
+      "bytes": 13317,
+      "path": "tests/fixtures/settlement_calendar/steps.json",
+      "sha256": "e4b081d3118d2357d5f45c8e591c87f2dd9c7bb7c34ebaa9284bb315c73e5cdf"
     },
     {
       "bytes": 908,
@@ -160,7 +235,7 @@
     {
       "bytes": 545,
       "path": "tools/exchange_calendar_snapshot.meta.json",
-      "sha256": "ba83d1e85b77c71ac62ee09d88ef828000d94685cde7ff3f50e8bcf8e7e99954"
+      "sha256": "f7b969732bb99089ce61e5e091eb7318fb12cf334f174043cdd3d54b11b88602"
     },
     {
       "bytes": 153,
@@ -230,7 +305,7 @@
     {
       "bytes": 525,
       "path": "tools/iso10383_snapshot.meta.json",
-      "sha256": "25b22a1587d134652d6f3a93cbe7c968c5eaeea09694df06b6ef165f3e107c0d"
+      "sha256": "afeffb32ea1cdad53c16e6855d96fb56796cb4b615b8c7687cb9dbbe4291555b"
     },
     {
       "bytes": 20588,
@@ -240,7 +315,7 @@
     {
       "bytes": 526,
       "path": "tools/iso3166_snapshot.meta.json",
-      "sha256": "a25de06d7b56181b4cbf0828a7528872cd57bab163643f1ee6761222701e110c"
+      "sha256": "8ae2233a25224aa5eaf3cdabb340d069692387ca9b17ce88030e71eb9c5b3542"
     },
     {
       "bytes": 31186,
@@ -250,7 +325,7 @@
     {
       "bytes": 522,
       "path": "tools/iso4217_snapshot.meta.json",
-      "sha256": "50415d53548c8cef6eda31bb40a95291ddc1536d860e6152846e2a4acbba658c"
+      "sha256": "f55657120725c33929065beba31a0d6833405fb2cf26dfa3f8fc640462f27639"
     },
     {
       "bytes": 559,
@@ -260,22 +335,37 @@
     {
       "bytes": 362,
       "path": "tools/quantlib/day_counters.meta.json",
-      "sha256": "28464927d0094fdc40785da99cf61eec7536ac6bd442a9beb234780a7c9846dd"
+      "sha256": "d3e720bf56fb311625fd4aead97ab9c56fba89d62cefa79fb4b81d54daf4abf1"
+    },
+    {
+      "bytes": 362,
+      "path": "tools/quantlib/quantlib_adjusted_schedules.meta.json",
+      "sha256": "8bd9b354b19b7148682308f4c1622fade1dda5eba77833f2db34189041600a28"
+    },
+    {
+      "bytes": 362,
+      "path": "tools/quantlib/quantlib_business_days.meta.json",
+      "sha256": "e639c948a42706d0426ec6d9f1eea6afcb64a3ea4418cd0b1ea2f4ef274aecd3"
     },
     {
       "bytes": 362,
       "path": "tools/quantlib/quantlib_grid.meta.json",
-      "sha256": "cd954cefa0a1cb60933eda9c9bf86cf1df14bcf1a09d143178a1d1229bf2c5ea"
+      "sha256": "c9f3b0aa1a4539d9fa1548ad129c0b04d7791eb9c60ef5cdcedce367d0d044fc"
     },
     {
       "bytes": 362,
       "path": "tools/quantlib/quantlib_icma.meta.json",
-      "sha256": "4bbb34ec9f7bd420a727a342f40cbeb9ccafa0122e432692a934607d6543c42a"
+      "sha256": "5cd3cd7e27da11e8ca89f87eec6d89a6632e6f6753db4dfec00a4b8684db53d8"
+    },
+    {
+      "bytes": 362,
+      "path": "tools/quantlib/quantlib_rolls.meta.json",
+      "sha256": "960ea6994b2320eb5109f15294f88a718e0352263bf2d44032a6b3c022728aec"
     },
     {
       "bytes": 362,
       "path": "tools/quantlib/quantlib_schedules.meta.json",
-      "sha256": "189991a4be2bd56afc0f8ea8f8f79703e33fe2419a052fa719875343f877833a"
+      "sha256": "de8047725c123652a9097d3c6f33912a0d8f4b2f4796e6b35ee8aff39b7173a4"
     },
     {
       "bytes": 1639,
@@ -286,20 +376,61 @@
       "bytes": 577,
       "path": "tools/sentinel_gates.schema.meta.json",
       "sha256": "e9bec2affbd4261c9eafa13021642c911e3afec9e9325b5da00757931188b089"
+    },
+    {
+      "bytes": 567,
+      "path": "tools/settlement_calendar/cases.meta.json",
+      "sha256": "b6c2a0f90508f23e39c507875585902f919112df989c3fde442156ebff235f85"
+    },
+    {
+      "bytes": 570,
+      "path": "tools/settlement_calendar/registry.meta.json",
+      "sha256": "6da91d31f376f86e3b528e642a269ce5bae30226e74079127a05339a5e754812"
+    },
+    {
+      "bytes": 567,
+      "path": "tools/settlement_calendar/steps.meta.json",
+      "sha256": "f0800921fe1101adb54e4e8d29407f8ed038a759a6ec62dc63f2f8fea2de404d"
+    },
+    {
+      "bytes": 2264331,
+      "path": "tools/settlement_calendar_snapshot.json",
+      "sha256": "ba2394cd96c2d4d60593f7fc2642a469bce5d6278bf0c727ed4632c3d5278938"
+    },
+    {
+      "bytes": 589,
+      "path": "tools/settlement_calendar_snapshot.meta.json",
+      "sha256": "5a868984abadd1603f107052cdfe6cf627675da9587c8d57fc027a9f5ba0b31d"
     }
   ],
   "registry": "fin-conventions",
-  "released": "2026-12-27",
-  "schema_version": "1.1.1",
-  "tag": "v0.3.0",
+  "released": "2026-12-28",
+  "schema_version": "1.2.0",
+  "tag": "v0.4.0",
   "vendors": [
+    {
+      "file": "tests/fixtures/engine/quantlib_adjusted_schedules.csv",
+      "name": "QuantLib",
+      "review_by": "2027-03-01",
+      "sha256": "fab01920d020144273fa84142466ebdc4999a2a77126b66c2fa5d9966838f156",
+      "source_version": "1.44.1",
+      "vendored_at": "2026-12-28"
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_business_days.csv",
+      "name": "QuantLib",
+      "review_by": "2027-03-01",
+      "sha256": "43f80f4765a9215e78d07850da12c0c73f94fcaec1d24c266b63a15d72a617ce",
+      "source_version": "1.44.1",
+      "vendored_at": "2026-12-28"
+    },
     {
       "file": "tests/fixtures/engine/quantlib_grid.csv",
       "name": "QuantLib",
       "review_by": "2027-03-01",
       "sha256": "a3bdc4e8bac8aba58fd32879dcbec76aa581ae1a44043f811bfbf0976877e125",
       "source_version": "1.44.1",
-      "vendored_at": "2026-12-27"
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tests/fixtures/engine/quantlib_icma.csv",
@@ -307,7 +438,15 @@
       "review_by": "2027-03-01",
       "sha256": "23499752a8d23700746044f8f575bdb20be397e1cebcb30f5a4be276c72dae65",
       "source_version": "1.44.1",
-      "vendored_at": "2026-12-27"
+      "vendored_at": "2026-12-28"
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_rolls.csv",
+      "name": "QuantLib",
+      "review_by": "2027-03-01",
+      "sha256": "c8ce7836f94342ebc7ca37689faf0a876221bba47390899b0940de11e070f25c",
+      "source_version": "1.44.1",
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tests/fixtures/engine/quantlib_schedules.csv",
@@ -315,15 +454,39 @@
       "review_by": "2027-03-01",
       "sha256": "b5cf2cbb727361f0ab8b3220c246441002675bc08b0ce3e81168587d0156c139",
       "source_version": "1.44.1",
-      "vendored_at": "2026-12-27"
+      "vendored_at": "2026-12-28"
+    },
+    {
+      "file": "tests/fixtures/settlement_calendar/cases.json",
+      "name": "settlement-calendar",
+      "review_by": "2027-03-01",
+      "sha256": "7f5de5e7707d0480bf48c965f9ac197a65cd42c67c26bbf3d1638307448e19fb",
+      "source_version": "0.5.0",
+      "vendored_at": "2026-12-28"
+    },
+    {
+      "file": "tests/fixtures/settlement_calendar/registry.json",
+      "name": "settlement-calendar",
+      "review_by": "2027-03-01",
+      "sha256": "7ee2fb0980bd4b90d9a8f8f2ad6c7fecbdab553d7ca8e4234388adfde8b86f58",
+      "source_version": "0.5.0",
+      "vendored_at": "2026-12-28"
+    },
+    {
+      "file": "tests/fixtures/settlement_calendar/steps.json",
+      "name": "settlement-calendar",
+      "review_by": "2027-03-01",
+      "sha256": "e4b081d3118d2357d5f45c8e591c87f2dd9c7bb7c34ebaa9284bb315c73e5cdf",
+      "source_version": "0.5.0",
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tools/exchange_calendar_snapshot.json",
       "name": "exchange-calendar",
       "review_by": "2027-03-01",
       "sha256": "1e98ba990da742a4747bce645e41912c7ccc3b1968320361aa06624eee9a9adf",
-      "source_version": "2.44.0",
-      "vendored_at": "2026-12-27"
+      "source_version": "2.44.2",
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tools/fpml/business_day_convention.json",
@@ -379,7 +542,7 @@
       "review_by": "2027-03-01",
       "sha256": "3c4816cc8ceef5240daf778d0bb24d361cec7e9a215777bd6bfa5b57ae057747",
       "source_version": "1.2.0",
-      "vendored_at": "2026-12-27"
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tools/iso3166_snapshot.json",
@@ -387,15 +550,15 @@
       "review_by": "2027-03-01",
       "sha256": "501d01c78db68530808b8e25e52e3eaf5d51deed8d0dc9c2b2fbb9c31c7cf4e2",
       "source_version": "1.15.10",
-      "vendored_at": "2026-12-27"
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tools/iso4217_snapshot.json",
       "name": "iso4217",
       "review_by": "2027-03-01",
       "sha256": "3135526ea4afe8e0550ecf5ecb1edcc8fb43c9def1e342db18756f44234009e1",
-      "source_version": "2.0.0",
-      "vendored_at": "2026-12-27"
+      "source_version": "2.0.2",
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tools/quantlib/day_counters.json",
@@ -403,7 +566,7 @@
       "review_by": "2027-03-01",
       "sha256": "75cfdaced8728424f7acc87973f918fea3469df10b42d18ba521e3cc01a43dbd",
       "source_version": "1.44.1",
-      "vendored_at": "2026-12-27"
+      "vendored_at": "2026-12-28"
     },
     {
       "file": "tools/sentinel_gates.schema.json",
@@ -412,7 +575,15 @@
       "sha256": "4720fdbdf4982920d2a5cad82a8ecdc34077738561c88faf337ad8aac416e495",
       "source_version": "0.0.0",
       "vendored_at": "2026-12-23"
+    },
+    {
+      "file": "tools/settlement_calendar_snapshot.json",
+      "name": "settlement-calendar",
+      "review_by": "2027-03-01",
+      "sha256": "ba2394cd96c2d4d60593f7fc2642a469bce5d6278bf0c727ed4632c3d5278938",
+      "source_version": "0.5.0",
+      "vendored_at": "2026-12-28"
     }
   ],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

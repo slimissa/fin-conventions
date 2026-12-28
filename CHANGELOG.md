@@ -4,6 +4,8 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Added
 
 - The calendars of settlement-calendar v0.5.0, copied byte for byte: `tools/settlement_calendar_snapshot.json`. They say when payment systems, settlement systems and market associations are closed, and how well each date is known.
