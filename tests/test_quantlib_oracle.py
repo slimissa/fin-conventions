@@ -17,6 +17,7 @@ from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
+import quantlib_oracle
 from common import (
     QUANTLIB_ADJUSTED,
     QUANTLIB_BUSINESS_DAYS,
@@ -24,6 +25,7 @@ from common import (
     QUANTLIB_ICMA,
     QUANTLIB_ROLLS,
     QUANTLIB_SCHEDULES,
+    CannotRun,
     Report,
     meta_name,
     sha256,
@@ -56,6 +58,22 @@ from quantlib_oracle import (
     Plan,
     Schedules,
     adjusted_plans,
+    build_grid,
+    check_adjusted,
+    check_business_days,
+    check_day_counts,
+    check_evidence,
+    check_files,
+    check_icma,
+    check_rolls,
+    check_schedules,
+    compare_live_adjusted,
+    compare_live_business_days,
+    compare_live_day_counts,
+    compare_live_files,
+    compare_live_icma,
+    compare_live_rolls,
+    compare_live_schedules,
     engine_fraction,
     grid_moves,
     grid_pairs,
@@ -81,6 +99,8 @@ VENDORED_AT = read(ROOT / meta_name(UNIVERSE))["meta"]["vendored_at"]
 CLOSED = ClosedDays(ROOT)
 MOVES = grid_moves(CLOSED)
 PLANS = adjusted_plans(CLOSED)
+UNCHANGED = (ROOT / UNIVERSE).read_bytes()
+SEED = 5
 Edit = Callable[[Any], Any]
 
 
@@ -327,6 +347,53 @@ def run(tree: Path, *args: str) -> int:
     return main(["--root", str(tree), *(args or ("--check",))])
 
 
+# One comparison of --check or --check-live each, called as the tool calls it. No test that uses
+# MOVES or CLOSED here changes the calendars they come from.
+PARTS: dict[str, Callable[[Path, Report], Any]] = {
+    "files": check_files,
+    "day counts": check_day_counts,
+    "calendars": lambda tree, report: ClosedDays(tree),
+    "evidence": lambda tree, report: check_evidence(tree, MOVES, report),
+    "schedules": lambda tree, report: check_schedules(tree, Schedules(tree, report), report),
+    "icma": lambda tree, report: check_icma(tree, Schedules(tree, report), report),
+    "business days": lambda tree, report: check_business_days(tree, MOVES, report),
+    "rolls": check_rolls,
+    "adjusted schedules": lambda tree, report: check_adjusted(
+        tree, CLOSED, Schedules(tree, report), report
+    ),
+    "live grid": lambda tree, report: compare_live_files(
+        tree, {QUANTLIB_GRID: build_grid(Library(), tree, report)}, report
+    ),
+    "live day counts": lambda tree, report: compare_live_day_counts(
+        Library(), tree, 300, SEED, report
+    ),
+    "live schedules": lambda tree, report: compare_live_schedules(
+        Library(), Schedules(tree, report), 200, SEED, report
+    ),
+    "live icma": lambda tree, report: compare_live_icma(
+        Library(), tree, Schedules(tree, report), 250, SEED, report
+    ),
+    "live business days": lambda tree, report: compare_live_business_days(
+        Library(), tree, CLOSED, 150, SEED, report
+    ),
+    "live rolls": lambda tree, report: compare_live_rolls(Library(), tree, report),
+    "live adjusted schedules": lambda tree, report: compare_live_adjusted(
+        Library(), tree, CLOSED, Schedules(tree, report), 100, SEED, report
+    ),
+}
+
+
+def compare(tree: Path, *names: str) -> int:
+    """Run only these comparisons, and report and return the exit code as main does."""
+    report = Report("quantlib_oracle")
+    try:
+        for name in names:
+            PARTS[name](tree, report)
+    except CannotRun as error:
+        report.failed(error)
+    return report.finish("the same")
+
+
 def edit(tree: Path, name: str, change: Edit) -> None:
     data = read(tree / name)
     change(data)
@@ -362,6 +429,49 @@ def test_repository_passes(capsys: pytest.CaptureFixture[str]) -> None:
         f"day, 2400 rolls and {len(PLANS)} adjusted schedules from QuantLib {VERSION}, "
         "1 verdicts used)\n"
     )
+
+
+def test_every_comparison_goes_through_main(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """One wrong thing for each. The other tests call one comparison, and this one the tool."""
+
+    def swap(name: str, line: int, old: str, new: str) -> None:
+        def change(lines: list[str]) -> None:
+            assert old in lines[line], name
+            lines[line] = lines[line].replace(old, new, 1)
+
+        edit_grid(tree, change, name)
+
+    swap(QUANTLIB_GRID, 2, ",1903-01-31,1,,", ",1903-01-31,1,2,")
+    swap(QUANTLIB_SCHEDULES, 1, " 1903-02-28 ", " 1903-02-27 ")
+    edit_grid(tree, lambda x: x.__setitem__(4, x[4].rpartition(",")[0] + ",0.25"), QUANTLIB_ICMA)
+    swap(QUANTLIB_BUSINESS_DAYS, 2, ",2,-1,-1,", ",2,2,-1,")
+    swap(QUANTLIB_ROLLS, 1, "2000-01-14", "2000-01-21")
+    swap(QUANTLIB_ADJUSTED, 1, "2027-08-02", "2027-08-03")
+    edit(tree, meta_name(UNIVERSE), lambda d: d["meta"].update(source_version="1.0"))
+    edit(tree, TRIAGE, lambda d: d.append({**d[0], "convention": "30E/360"}))
+    edit(
+        tree,
+        CONVENTIONS,
+        lambda d: record(d, "IMM")["verification"]["coverage"][0].update(to="2198-12-31"),
+    )
+    assert run(tree) == 1
+    starts = [
+        f"{meta_name(UNIVERSE)}: $.meta.source_version: ",
+        f"{QUANTLIB_GRID}: line 3, ",
+        f"{TRIAGE}: $[1]: covers no difference",
+        f"{CONVENTIONS}: $.records.roll[31].verification.coverage: ",
+        f"{QUANTLIB_SCHEDULES}: line 2: ",
+        f"{QUANTLIB_ICMA}: line 5: ",
+        f"{QUANTLIB_BUSINESS_DAYS}: line 3: ",
+        f"{QUANTLIB_ROLLS}: line 2: ",
+        f"{QUANTLIB_ADJUSTED}: line 2: ",
+    ]
+    lines = errors(capsys)
+    wrong = [line for line in lines if not line.startswith(tuple(starts))]
+    missing = [start for start in starts if not any(line.startswith(start) for line in lines)]
+    assert (wrong, missing) == ([], [])
 
 
 def test_the_grid() -> None:
@@ -422,14 +532,14 @@ def test_only_this_tool_imports_quantlib_and_inside_a_function() -> None:
 @pytest.mark.parametrize("name", FILES)
 def test_wrong_hash(tree: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
     edit(tree, meta_name(name), lambda d: d["meta"].update(snapshot_sha256="0" * 64))
-    assert run(tree) == 1
+    assert compare(tree, "files") == 1
     [line] = errors(capsys)
     assert line.startswith(f"{name}: $: SHA-256 is ") and line.endswith(f", not {'0' * 64}")
 
 
 def test_wrong_version_in_a_meta_file(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     edit(tree, meta_name(UNIVERSE), lambda d: d["meta"].update(source_version="1.0"))
-    assert run(tree) == 1
+    assert compare(tree, "files") == 1
     assert errors(capsys) == [
         f"{meta_name(UNIVERSE)}: $.meta.source_version: is 1.0, not {VERSION}"
     ]
@@ -464,7 +574,7 @@ def test_changed_value(
         lines[2] = ",".join(cells)
 
     edit_grid(tree, change)
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     assert errors(capsys) == [
         f"{QUANTLIB_GRID}: line 3, {column}: QuantLib gives {quantlib} and the engine {engine}, "
         "for 1903-01-30 to 1903-01-31"
@@ -477,7 +587,7 @@ def test_a_difference_of_one_rounding_is_accepted(tree: Path) -> None:
         lines[2] = lines[2].replace("0.002739726027397249", "0.002739726031")
 
     edit_grid(tree, change)
-    assert run(tree) == 0
+    assert compare(tree, "day counts") == 0
 
 
 @pytest.mark.parametrize(
@@ -493,7 +603,7 @@ def test_grid_of_another_shape(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
 ) -> None:
     edit_grid(tree, change)
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     assert errors(capsys) == [
         f"{QUANTLIB_GRID}: $: does not have the columns and pairs of this tool"
     ]
@@ -501,13 +611,13 @@ def test_grid_of_another_shape(
 
 def test_line_with_a_missing_value(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     edit_grid(tree, lambda lines: lines.__setitem__(2, lines[2].rpartition(",")[0]))
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     assert errors(capsys) == [f"{QUANTLIB_GRID}: line 3: has 13 values"]
 
 
 def test_difference_without_a_verdict(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     edit(tree, TRIAGE, lambda d: d.clear())
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     lines = errors(capsys)
     assert lines and all("30E/360.ISDA (terminates on d2): QuantLib gives -" in x for x in lines)
     assert any(line.endswith("for 2000-02-29 to 2000-02-29") for line in lines)
@@ -515,7 +625,7 @@ def test_difference_without_a_verdict(tree: Path, capsys: pytest.CaptureFixture[
 
 def test_verdict_that_covers_nothing(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     edit(tree, TRIAGE, lambda d: d.append({**d[0], "convention": "30E/360"}))
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     assert errors(capsys) == [f"{TRIAGE}: $[1]: covers no difference: 30E/360 equal_dates"]
 
 
@@ -533,7 +643,7 @@ def test_bad_verdict(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Edit, message: str
 ) -> None:
     edit(tree, TRIAGE, change)
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     assert errors(capsys)[0].startswith(f"{TRIAGE}: {message}")
 
 
@@ -542,7 +652,7 @@ def test_changed_formula(tree: Path, capsys: pytest.CaptureFixture[str]) -> None
         record(data, "30E/360")["numerator"]["d2_rules"] = ["d2_31_to_30_if_d1_30_or_31"]
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     lines = errors(capsys)
     assert lines and all(", 30E/360: QuantLib gives " in line for line in lines)
 
@@ -553,7 +663,7 @@ def test_record_that_nobody_compares(tree: Path, capsys: pytest.CaptureFixture[s
         records.append({**record(data, "ACT/365L"), "id": "NEW"})
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "day counts") == 1
     assert errors(capsys) == [f"{CONVENTIONS}: NEW: is neither compared nor named in NOT_COMPARED"]
 
 
@@ -563,7 +673,7 @@ def test_name_without_a_record(tree: Path, capsys: pytest.CaptureFixture[str], n
         data["records"]["day_count"].remove(record(data, name))
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "day counts", "evidence", "icma") == 1
     message = f"{CONVENTIONS}: {name}: is named in quantlib_oracle.py, but has no record"
     assert errors(capsys) == [message]
 
@@ -664,7 +774,7 @@ def test_record_states_other_evidence(
     tree: Path, capsys: pytest.CaptureFixture[str], name: str, change: Edit, message: str
 ) -> None:
     edit(tree, CONVENTIONS, lambda d: change(record(d, name)))
-    assert run(tree) == 1
+    assert compare(tree, "evidence") == 1
     assert errors(capsys) == [f"{CONVENTIONS}: {message}"]
 
 
@@ -684,7 +794,7 @@ def test_unexpected_structure_cannot_run(tree: Path, name: str) -> None:
 
 LIVE = (
     *("--check-live", "--pairs", "300", "--schedules", "200", "--icma", "250"),
-    *("--business-days", "150", "--adjusted", "100", "--seed", "5"),
+    *("--business-days", "150", "--adjusted", "100", "--seed", str(SEED)),
 )
 WRITE = ("--write", "--date", VENDORED_AT)
 
@@ -727,15 +837,52 @@ def test_live(
     assert lines[-1].endswith(" 100 random adjusted schedules, 7128 rolls)")
 
 
+def test_every_live_comparison_goes_through_main(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stand-in that is wrong everywhere, and committed files that all differ."""
+    module = install(monkeypatch)
+    fraction, advance, is_imm = Counter.yearFraction, Holidays.advance, module.IMM.isIMMdate
+
+    class Late(Schedule):
+        def __iter__(self) -> Iterator[Day]:
+            return (Day(day + timedelta(days=1)) for day in self.days)
+
+    monkeypatch.setattr(module, "Schedule", Late)
+    monkeypatch.setattr(Counter, "yearFraction", lambda *given: fraction(*given) + 1)
+    monkeypatch.setattr(
+        Holidays, "advance", lambda *given: Day(advance(*given).value + timedelta(days=1))
+    )
+    monkeypatch.setattr(module.IMM, "isIMMdate", lambda day, main: not is_imm(day, main))
+    edit(tree, UNIVERSE, lambda d: d["codes"].pop())
+    assert run(tree, *LIVE) == 1
+    found = errors(capsys)
+    for name in FILES:
+        assert f"{name}: $: is not what QuantLib {VERSION} gives" in found
+    moves = [f"{','.join(m.values())}, {step} steps" for m, step in random_moves(CLOSED, 150, SEED)]
+    drawn = {
+        "schedules": [",".join(case.values()) for case in random_cases(200, SEED)],
+        "icma": [",".join(accrual.values()) for accrual in random_accruals(250, SEED)],
+        "business days": moves,
+        "adjusted": [",".join(plan.values()) for plan in random_plans(CLOSED, 100, SEED)],
+        "rolls": ["IMM, 2150-03"],
+        "day counts": [f"ACT/364, {d1} to {d2}" for d1, d2 in random_pairs(300, SEED)],
+    }
+    shown = {line.removeprefix("QuantLib: ").partition(": ")[0] for line in found}
+    assert [kind for kind, texts in drawn.items() if not shown & {*texts}] == []
+
+
 def test_live_draws_and_prints_a_seed(
     tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     install(monkeypatch)
+    # The files do not depend on the seed, and test_live compares them.
+    monkeypatch.setattr(quantlib_oracle, "rebuild", lambda library, *rest: {UNIVERSE: UNCHANGED})
     seeds = set()
     for _ in range(3):
         kinds = ("--pairs", "--schedules", "--icma", "--business-days", "--adjusted")
         assert run(tree, "--check-live", *(part for kind in kinds for part in (kind, "1"))) == 0
-        seeds.add(capsys.readouterr().out.splitlines()[7])
+        seeds.add(capsys.readouterr().out.splitlines()[1])
     assert len(seeds) == 3
 
 
@@ -744,7 +891,7 @@ def test_live_notices_a_file_that_quantlib_does_not_give(
 ) -> None:
     install(monkeypatch)
     edit_grid(tree, lambda lines: lines.pop())
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live grid") == 1
     assert errors(capsys) == [f"{QUANTLIB_GRID}: $: is not what QuantLib {VERSION} gives"]
 
 
@@ -761,7 +908,7 @@ def test_live_notices_a_difference_on_a_random_pair(
 
     set_of_pairs = set(grid_pairs())
     monkeypatch.setattr(module.Actual364, method, wrong, raising=False)
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live day counts") == 1
     lines = errors(capsys)
     assert len(lines) == 300 and all(line.startswith("QuantLib: ACT/364, ") for line in lines)
 
@@ -901,7 +1048,7 @@ def test_changed_schedule(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[str], str], message: str
 ) -> None:
     edit_grid(tree, lambda lines: lines.__setitem__(1, change(lines[1])), QUANTLIB_SCHEDULES)
-    assert run(tree) == 1
+    assert compare(tree, "schedules") == 1
     [line] = errors(capsys)
     assert line.startswith(f"{QUANTLIB_SCHEDULES}: line 2: QuantLib gives ") and message in line
 
@@ -920,7 +1067,7 @@ def test_schedules_of_another_shape(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
 ) -> None:
     edit_grid(tree, change, QUANTLIB_SCHEDULES)
-    assert run(tree) == 1
+    assert compare(tree, "schedules") == 1
     message = f"{QUANTLIB_SCHEDULES}: $: does not have the columns and rows of this tool"
     assert errors(capsys) == [message]
 
@@ -930,7 +1077,7 @@ def test_changed_stub_record(tree: Path, capsys: pytest.CaptureFixture[str]) -> 
         data["records"]["stub"][0]["stub_period"]["length"] = "long"
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "schedules", "adjusted schedules") == 1
     lines = errors(capsys)
     # The schedules that are adjusted start from the same ones.
     files = f"{QUANTLIB_SCHEDULES}: line ", f"{QUANTLIB_ADJUSTED}: line "
@@ -945,7 +1092,7 @@ def test_an_engine_that_refuses_is_a_difference(
         data["records"]["stub"][0]["stub_period"]["length"] = "odd"
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "schedules") == 1
     assert "and the engine an error (odd)" in errors(capsys)[0]
 
 
@@ -957,7 +1104,7 @@ def test_frequency_or_stub_without_a_record(
     tree: Path, capsys: pytest.CaptureFixture[str], concept: str, index: int, named: str
 ) -> None:
     edit(tree, CONVENTIONS, lambda d: d["records"][concept].pop(index))
-    assert run(tree) == 1
+    assert compare(tree, "schedules") == 1
     lines = errors(capsys)
     assert lines[0] == f"{CONVENTIONS}: {named}: is compared, but has no record"
 
@@ -968,7 +1115,7 @@ def test_stub_that_nobody_compares(tree: Path, capsys: pytest.CaptureFixture[str
         stubs.append({**stubs[0], "id": "NEW"})
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "schedules") == 1
     assert errors(capsys) == [f"{CONVENTIONS}: stub NEW: is not compared"]
 
 
@@ -985,7 +1132,7 @@ def test_live_notices_a_different_random_schedule(
                 self.days[0] = date(1901, 1, 1)
 
     module.Schedule = Wrong
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live schedules") == 1
     lines = errors(capsys)
     assert len(lines) == 200
     assert all(line.startswith("QuantLib: ") and " gives 1901-01-01 " in line for line in lines)
@@ -1048,7 +1195,7 @@ def test_changed_icma_fraction(tree: Path, capsys: pytest.CaptureFixture[str]) -
     lines = (ROOT / QUANTLIB_ICMA).read_text(encoding="utf-8").splitlines()
     start, _, value = lines[4].rpartition(",")
     edit_grid(tree, lambda found: found.__setitem__(4, f"{start},0.25"), QUANTLIB_ICMA)
-    assert run(tree) == 1
+    assert compare(tree, "icma") == 1
     [line] = errors(capsys)
     assert line.startswith(f"{QUANTLIB_ICMA}: line 5: QuantLib gives 0.25 and the engine ")
     assert float(value) != 0.25
@@ -1067,7 +1214,7 @@ def test_icma_rows_of_another_shape(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
 ) -> None:
     edit_grid(tree, change, QUANTLIB_ICMA)
-    assert run(tree) == 1
+    assert compare(tree, "icma") == 1
     assert errors(capsys) == [
         f"{QUANTLIB_ICMA}: $: does not have the columns and rows of this tool"
     ]
@@ -1080,7 +1227,7 @@ def test_an_icma_record_that_the_engine_refuses(
         record(data, ICMA.record)["numerator"]["kind"] = "unit"
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "icma") == 1
     lines = errors(capsys)
     assert len(lines) == len(icma_accruals())
     assert "and the engine an error (period_length_times_frequency with unit)" in lines[0]
@@ -1102,7 +1249,7 @@ def test_live_notices_a_different_icma_fraction(
         return original(self, d1, d2, *regular) + bool(regular and d1 == strange.start)
 
     monkeypatch.setattr(module.ActualActual, "yearFraction", wrong, raising=False)
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live icma") == 1
     [line] = errors(capsys)
     assert line.startswith(f"QuantLib: {','.join(strange.values())}: gives ")
     assert " and the engine " in line
@@ -1151,7 +1298,7 @@ def test_changed_business_day(tree: Path, capsys: pytest.CaptureFixture[str]) ->
         lines[2] = "EUTA,all,2026-01-31,2,2,-1,-1,-2,2,3,13"
 
     edit_grid(tree, change, QUANTLIB_BUSINESS_DAYS)
-    assert run(tree) == 1
+    assert compare(tree, "business days") == 1
     assert errors(capsys) == [
         f"{QUANTLIB_BUSINESS_DAYS}: line 3: QuantLib moves by 2, 2, -1, -1, -2, 2, 3, 13 and the "
         "engine by 2, -1, -1, -1, -2, 2, 3, 13"
@@ -1171,7 +1318,7 @@ def test_business_days_of_another_shape(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
 ) -> None:
     edit_grid(tree, change, QUANTLIB_BUSINESS_DAYS)
-    assert run(tree) == 1
+    assert compare(tree, "business days") == 1
     assert errors(capsys) == [
         f"{QUANTLIB_BUSINESS_DAYS}: $: does not have the columns and rows of this tool"
     ]
@@ -1184,7 +1331,7 @@ def test_every_business_day_record_is_compared_or_named(
         data["records"]["business_day"].append({**record(data, "NONE"), "id": "NEW"})
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "business days") == 1
     lines = errors(capsys)
     assert f"{CONVENTIONS}: business_day NEW: is not compared" in lines
     assert all(reason for _, reason in BUSINESS_DAYS_NOT_COMPARED.values())
@@ -1198,7 +1345,7 @@ def test_business_day_without_a_record(
         data["records"]["business_day"].remove(record(data, name))
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "evidence", "business days", "adjusted schedules") == 1
     message = f"{CONVENTIONS}: business_day {name}: is compared, but has no record"
     assert errors(capsys) == [message]
 
@@ -1216,7 +1363,7 @@ def test_what_quantlib_cannot_be_given_cannot_run(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Edit
 ) -> None:
     edit(tree, CALENDARS, lambda d: change(d["calendars"][0]))
-    assert run(tree) == 2
+    assert compare(tree, "calendars") == 2
     [line] = errors(capsys)
     assert line.startswith(f"{CALENDARS}: EUTA: has a special opening or a weekend that changes")
 
@@ -1239,7 +1386,7 @@ def test_live_notices_a_different_business_day(
 
     assert strange[1] not in STEPS or strange[0].day not in known
     monkeypatch.setattr(Holidays, "advance", wrong)
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live business days") == 1
     [line] = errors(capsys)
     shown = ",".join(strange[0].values())
     assert line.startswith(f"QuantLib: {shown}, {strange[1]} steps: moves by ")
@@ -1337,7 +1484,7 @@ def test_a_refused_schedule_needs_the_right_shorter_list(
         lines[at] = f"{head},{dates.replace(old, new)}"
 
     edit_grid(tree, change, QUANTLIB_ADJUSTED)
-    assert run(tree) == 1
+    assert compare(tree, "adjusted schedules") == 1
     [line] = errors(capsys)
     assert line.startswith(f"{QUANTLIB_ADJUSTED}: line {at + 1}: QuantLib gives 2027-05-10 ")
     assert line.endswith(
@@ -1351,7 +1498,7 @@ def test_changed_adjusted_schedule(tree: Path, capsys: pytest.CaptureFixture[str
         lines[1] = lines[1].replace("2027-08-02", "2027-08-03")
 
     edit_grid(tree, change, QUANTLIB_ADJUSTED)
-    assert run(tree) == 1
+    assert compare(tree, "adjusted schedules") == 1
     [line] = errors(capsys)
     assert line.startswith(f"{QUANTLIB_ADJUSTED}: line 2: QuantLib gives 2027-02-01 ")
 
@@ -1361,7 +1508,7 @@ def test_a_date_that_is_missing_without_a_refusal(
 ) -> None:
     """The engine finds all dates apart, so a shorter list is a difference."""
     edit_grid(tree, lambda x: x.__setitem__(1, x[1].replace("2027-08-02 ", "")), QUANTLIB_ADJUSTED)
-    assert run(tree) == 1
+    assert compare(tree, "adjusted schedules") == 1
     assert len(errors(capsys)) == 1
 
 
@@ -1369,7 +1516,7 @@ def test_changed_roll(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     edit_grid(
         tree, lambda x: x.__setitem__(1, x[1].replace("2000-01-14", "2000-01-21")), QUANTLIB_ROLLS
     )
-    assert run(tree) == 1
+    assert compare(tree, "rolls") == 1
     assert errors(capsys) == [
         f"{QUANTLIB_ROLLS}: line 2: QuantLib gives 2000-01-19, 2000-01-21 and the engine "
         "2000-01-19, 2000-01-14"
@@ -1390,7 +1537,8 @@ def test_the_new_files_in_another_shape(
     tree: Path, capsys: pytest.CaptureFixture[str], name: str, change: Callable[[list[str]], Any]
 ) -> None:
     edit_grid(tree, change, name)
-    assert run(tree) == 1
+    part = "rolls" if name == QUANTLIB_ROLLS else "adjusted schedules"
+    assert compare(tree, part) == 1
     assert errors(capsys) == [f"{name}: $: does not have the columns and rows of this tool"]
 
 
@@ -1402,7 +1550,7 @@ def test_every_roll_record_is_compared_or_named(
         rolls.append({**rolls[0], "id": "NEW"})
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "rolls") == 1
     assert errors(capsys) == [f"{CONVENTIONS}: roll NEW: is not compared"]
     assert all(ROLLS_NOT_COMPARED.values())
     assert not ROLLS.keys() & ROLLS_NOT_COMPARED.keys()
@@ -1413,7 +1561,7 @@ def test_a_roll_without_a_record(tree: Path, capsys: pytest.CaptureFixture[str])
         data["records"]["roll"].remove(record(data, "IMMNZD"))
 
     edit(tree, CONVENTIONS, change)
-    assert run(tree) == 1
+    assert compare(tree, "evidence", "rolls") == 1
     assert errors(capsys) == [f"{CONVENTIONS}: roll IMMNZD: is compared, but has no record"]
 
 
@@ -1427,7 +1575,7 @@ def test_live_notices_a_different_roll(
     monkeypatch.setattr(
         module.IMM, "isIMMdate", lambda day, main: day == strange or original(day, main)
     )
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live rolls") == 1
     assert errors(capsys) == [
         "QuantLib: IMM, 2150-03: gives 2150-03-17 2150-03-18 and the engine 2150-03-18"
     ]
@@ -1452,7 +1600,7 @@ def test_live_notices_a_different_adjusted_schedule(
                 self.days = self.days[1:] if lost else [*self.days, self.days[-1] + timedelta(1)]
 
     monkeypatch.setattr(module, "Schedule", Wrong)
-    assert run(tree, *LIVE) == 1
+    assert compare(tree, "live adjusted schedules") == 1
     [line] = errors(capsys)
     assert line.startswith(f"QuantLib: {','.join(strange.values())}: gives ")
 

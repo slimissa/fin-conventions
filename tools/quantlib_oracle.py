@@ -1619,39 +1619,38 @@ def compare_live_schedules(
             report.problem("QuantLib", shown, f"gives {expected} and the engine {actual}")
 
 
-def check_live(root: Path, counts: Counts, seed: int, report: Report) -> str:
-    library = Library()
-    pairs, schedules, icma = counts.pairs, counts.schedules, counts.icma
-    rebuilt = {UNIVERSE: library.universe(report)}
+def rebuild(library: Library, root: Path, closed: ClosedDays, report: Report) -> dict[str, bytes]:
+    """Every file as QuantLib gives it, or none when the table of day counters is wrong."""
+    universe = library.universe(report)
     if report.problems:
-        return ""
-    rebuilt[QUANTLIB_GRID] = build_grid(library, root, report)
-    rebuilt[QUANTLIB_SCHEDULES] = build_schedules(library)
-    rebuilt[QUANTLIB_ICMA] = build_icma(library)
-    closed = ClosedDays(root)
-    rebuilt[QUANTLIB_BUSINESS_DAYS] = build_business_days(library, closed)
-    rebuilt[QUANTLIB_ROLLS] = build_rolls(library)
-    rebuilt[QUANTLIB_ADJUSTED] = build_adjusted(library, closed)
+        return {}
+    return {
+        UNIVERSE: universe,
+        QUANTLIB_GRID: build_grid(library, root, report),
+        QUANTLIB_SCHEDULES: build_schedules(library),
+        QUANTLIB_ICMA: build_icma(library),
+        QUANTLIB_BUSINESS_DAYS: build_business_days(library, closed),
+        QUANTLIB_ROLLS: build_rolls(library),
+        QUANTLIB_ADJUSTED: build_adjusted(library, closed),
+    }
+
+
+def compare_live_files(root: Path, rebuilt: dict[str, bytes], report: Report) -> None:
     for name, content in rebuilt.items():
         if read_bytes(root / name, name) != content:
             report.problem(name, "$", f"is not what QuantLib {VERSION} gives")
         else:
             print(f"{name}: the same bytes from QuantLib {VERSION}")
-    print(
-        f"random pairs: {pairs}, random schedules: {schedules}, "
-        f"random ACT/ACT ICMA periods: {icma}, random business days: {counts.business_days}, "
-        f"random adjusted schedules: {counts.adjusted}, seed {seed}"
-    )
-    engine = Schedules(root, report)
-    compare_live_schedules(library, engine, schedules, seed, report)
-    compare_live_icma(library, root, engine, icma, seed, report)
-    compare_live_business_days(library, root, closed, counts.business_days, seed, report)
-    compare_live_adjusted(library, root, closed, engine, counts.adjusted, seed, report)
-    rolls = compare_live_rolls(library, root, report)
+
+
+def compare_live_day_counts(
+    library: Library, root: Path, count: int, seed: int, report: Report
+) -> tuple[int, int]:
+    """Returns how many values were compared, and how many differences have a verdict."""
     triage = Triage(root, report)
     usable = usable_comparisons(records_by_id(root), report)
     covered = compared = 0
-    for d1, d2 in random_pairs(pairs, seed):
+    for d1, d2 in random_pairs(count, seed):
         for comparison, record, fixed in usable:
             if d1.year < comparison.first_year or d2.year > comparison.last_year:
                 continue
@@ -1671,9 +1670,31 @@ def check_live(root: Path, counts: Counts, seed: int, report: Report) -> str:
                 f"{comparison.column}, {d1} to {d2}",
                 f"gives {fraction!r} and {days} days, and the engine {exact}",
             )
+    return compared, covered
+
+
+def check_live(root: Path, counts: Counts, seed: int, report: Report) -> str:
+    library, closed = Library(), ClosedDays(root)
+    rebuilt = rebuild(library, root, closed, report)
+    if not rebuilt:
+        return ""
+    compare_live_files(root, rebuilt, report)
+    print(
+        f"random pairs: {counts.pairs}, random schedules: {counts.schedules}, "
+        f"random ACT/ACT ICMA periods: {counts.icma}, "
+        f"random business days: {counts.business_days}, "
+        f"random adjusted schedules: {counts.adjusted}, seed {seed}"
+    )
+    engine = Schedules(root, report)
+    compare_live_schedules(library, engine, counts.schedules, seed, report)
+    compare_live_icma(library, root, engine, counts.icma, seed, report)
+    compare_live_business_days(library, root, closed, counts.business_days, seed, report)
+    compare_live_adjusted(library, root, closed, engine, counts.adjusted, seed, report)
+    rolls = compare_live_rolls(library, root, report)
+    compared, covered = compare_live_day_counts(library, root, counts.pairs, seed, report)
     return (
         f"{compared} comparisons on random pairs, {covered} differences with a verdict, "
-        f"{schedules} random schedules, {icma} random ACT/ACT ICMA periods, "
+        f"{counts.schedules} random schedules, {counts.icma} random ACT/ACT ICMA periods, "
         f"{counts.business_days} random business days, {counts.adjusted} random adjusted "
         f"schedules, {rolls} rolls"
     )
@@ -1681,15 +1702,7 @@ def check_live(root: Path, counts: Counts, seed: int, report: Report) -> str:
 
 def write(root: Path, day: str, report: Report) -> str:
     library = Library()
-    contents = {UNIVERSE: library.universe(report)}
-    if not report.problems:
-        contents[QUANTLIB_GRID] = build_grid(library, root, report)
-        contents[QUANTLIB_SCHEDULES] = build_schedules(library)
-        contents[QUANTLIB_ICMA] = build_icma(library)
-        closed = ClosedDays(root)
-        contents[QUANTLIB_BUSINESS_DAYS] = build_business_days(library, closed)
-        contents[QUANTLIB_ROLLS] = build_rolls(library)
-        contents[QUANTLIB_ADJUSTED] = build_adjusted(library, closed)
+    contents = rebuild(library, root, ClosedDays(root), report)
     if report.problems:
         return ""
     for name, content in contents.items():
@@ -1708,12 +1721,18 @@ def write(root: Path, day: str, report: Report) -> str:
     return f"wrote {', '.join(FILES)}"
 
 
-def check(root: Path, report: Report) -> str:
-    check_files(root, report)
+def check_day_counts(root: Path, report: Report) -> tuple[int, int]:
+    """Compare every value of the grid, and return how many values and used verdicts there are."""
     triage = Triage(root, report)
     values = check_grid(root, triage, report)
     if values:
         triage.report_unused(report)
+    return values, len(triage.used)
+
+
+def check(root: Path, report: Report) -> str:
+    check_files(root, report)
+    values, verdicts = check_day_counts(root, report)
     closed = ClosedDays(root)
     moves = grid_moves(closed)
     check_evidence(root, moves, report)
@@ -1727,7 +1746,7 @@ def check(root: Path, report: Report) -> str:
         f"{values} day counts, {schedules} schedules, {icma} ACT/ACT ICMA fractions, "
         f"{moved_days} moves to a business day, {rolls} rolls and {adjusted} adjusted schedules "
         f"from QuantLib {VERSION}, "
-        f"{len(triage.used)} verdicts used"
+        f"{verdicts} verdicts used"
     )
 
 
