@@ -540,6 +540,15 @@ def test_a_period_built_by_hand_is_enough() -> None:
     assert compute(REGULAR_PERIODS, D1, "2024-07-15", schedule=[period], frequency=2) == (165, 364)
 
 
+def test_the_record_and_the_page_say_that_the_anchor_is_an_inference() -> None:
+    text = (ROOT / "docs/source-notes.md").read_text(encoding="utf-8")
+    section = text.partition("\n### Which anchor\n")[2].partition("\n### ")[0]
+    for said in (REGULAR_PERIODS["note"], section):
+        assert "inference" in said
+        assert "7/45" in said and "56/369" in said
+        assert "SIX" in said and "ISDA memo" in said
+
+
 def test_the_example_in_the_readme(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

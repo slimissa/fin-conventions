@@ -6,6 +6,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ### Changed
 
+- The record `ACT/ACT.ICMA` and the source notes now say plainly that one rule is an inference: where the regular periods behind an odd one are counted from. ICMA's text does not state it, and other texts count from another day. No value changes.
 - The ISO 4217 list comes from iso4217 v2.0.1, and the list of markets from exchange-calendar v2.44.2. Their codes are the same.
 
 ## [0.3.0] - 2026-12-27

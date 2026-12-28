@@ -130,7 +130,7 @@ The regular periods behind an odd one are not in the schedule, so they have to b
 
 | Counted from | Who |
 | --- | --- |
-| The anchor of the schedule, like every other coupon date | This registry. ICMA's text and the CDE guidance name no anchor, and this is the reading that fits them |
+| The anchor of the schedule, like every other coupon date | This registry, by inference. No text states it. ICMA's text and the CDE guidance name no anchor |
 | The inner end of the odd period, where it meets the regular ones | SIX, page 6. The ISDA memo for long periods, pages 5 and 8. QuantLib 1.44.1, when its day counter is given a whole schedule that has a regular period |
 
 Take a bond from 3 January 2019 to 31 October 2019 that pays every 4 months, with the odd period at the start. Its coupon dates are 28 February, 30 June and 31 October. The odd period runs from 3 January to 28 February, which is 56 days:
@@ -140,7 +140,9 @@ Take a bond from 3 January 2019 to 31 October 2019 that pays every 4 months, wit
 | 31 October 2019, the anchor of the schedule | 31 October 2018 to 28 February 2019 | 56 / (3 × 120) = 7/45 |
 | 28 February 2019, the inner end | 28 October 2018 to 28 February 2019 | 56 / (3 × 123) = 56/369 |
 
-**The registry counts from the anchor of the schedule.** ICMA's periods run between the days on which interest is normally paid, and those are the same every year. For this bond they are the ends of February, June and October. 28 October is not one of them. ICMA's text decides, because the convention is ICMA's own.
+**The registry counts from the anchor of the schedule.** ICMA's periods run between the days on which interest is normally paid, and those are the same every year. For this bond they are the ends of February, June and October. 28 October is not one of them.
+
+**This is an inference, and not something that ICMA's text says.** The text does not state where to count from before the first payment. The registry infers it from the sentence about the days on which interest is normally paid, and starts from ICMA because the convention is ICMA's own. The ISDA memo, for long periods, and SIX's guide do state a rule, and theirs is the inner end. The CTO accepted the registry's reading on 2026-12-27, on the condition that this page and the record say what it is.
 
 **If you follow SIX's text, your accrued interest can differ from the registry's.** It does so only in one situation: a short month cut the inner end of the odd period short, and the schedule does not keep the end of the month. With `end_of_month=True` the two readings are the same. A measurement on 2026-12-27 shows how often they differ. It took random schedules that start between 1990 and 2039 and last 40 to 2,500 days, with periods of 1, 2, 3, 4, 6 or 12 months, each of the four stubs, and `end_of_month=False`. Each line has 40,000 odd periods:
 
@@ -149,7 +151,7 @@ Take a bond from 3 January 2019 to 31 October 2019 that pays every 4 months, wit
 | Any day | 0.92% | 0.0082 of a year |
 | The 28th to the 31st | 6.71% | 0.0082 of a year |
 
-No published amount decides between the readings. Both give all the amounts that the ISDA memo prints for this method, and all the fractions in SIX's figures 2 to 6. The memo's example 5 and SIX's figure 5 keep their dates at the end of the month.
+No published example found so far separates the readings. Both give all the amounts that the ISDA memo prints for this method, and all the fractions in SIX's figures 2 to 6. The memo's example 5 and SIX's figure 5 keep their dates at the end of the month.
 
 QuantLib confirms the arithmetic, and not the choice of the anchor. `tools/quantlib_oracle.py` gives it one regular period at a time, which QuantLib counts from the anchor that the tool names. When it is given a whole schedule instead, QuantLib returns 56/369 for the bond above, as SIX's text would. That is another reading and not an error. For a schedule shorter than one regular period, that form mostly follows neither reading, so the registry does not compare with it.
 

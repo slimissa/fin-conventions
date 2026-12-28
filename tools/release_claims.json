@@ -515,6 +515,14 @@
   ],
   "0.4.0": [
     {
+      "file": "conventions.json",
+      "contains": "That is an inference: ICMA's text does not state"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "**This is an inference, and not something that ICMA's text says.**"
+    },
+    {
       "file": "tools/iso4217_snapshot.meta.json",
       "contains": "\"2.0.1\""
     },
