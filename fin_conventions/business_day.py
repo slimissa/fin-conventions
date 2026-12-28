@@ -28,15 +28,6 @@ def load_business_days(path: str | Path) -> dict[str, dict[str, Any]]:
     return load_records(path, "business_day")
 
 
-def _nearest(adjustment: Mapping[str, Any], day: date) -> timedelta:
-    """Forward from the weekdays that the record lists, and back from the others."""
-    forward = adjustment["following_weekdays"]
-    for name in forward:
-        if name not in WEEKDAYS:
-            raise UnsupportedConvention(name)
-    return _FORWARD if WEEKDAYS[day.weekday()] in forward else _BACK
-
-
 def _look_until_open(
     calendar: BusinessCalendar, day: date, step: timedelta, *, stay_in_month: bool
 ) -> list[BusinessDay]:
@@ -53,6 +44,57 @@ def _look_until_open(
         if looked[-1].open:
             break
         there += step
+    return looked
+
+
+def check_calendar(calendar: object) -> None:
+    if calendar is None:
+        raise MissingInput("calendar")
+    if not isinstance(calendar, BusinessCalendar):
+        raise TypeError(f"calendar must be a BusinessCalendar, not {type(calendar).__name__}")
+
+
+def check_convention(record: Mapping[str, Any], calendar: object) -> None:
+    """Whether adjust can apply a record with a calendar, whatever the date is."""
+    adjustment = record["adjustment"]
+    direction = adjustment["direction"]
+    if "chained" in adjustment:
+        raise ValueError(
+            "the convention is chained: a date depends on the one before it, and chained_dates "
+            "gives them together"
+        )
+    if direction == "none":
+        return
+    if direction not in ("following", "preceding", "nearest"):
+        raise UnsupportedConvention(direction)
+    for name in adjustment.get("following_weekdays", ()):
+        if name not in WEEKDAYS:
+            raise UnsupportedConvention(name)
+    check_calendar(calendar)
+
+
+def _step(adjustment: Mapping[str, Any], day: date) -> timedelta:
+    """For nearest: forward from the weekdays that the record lists, and back from the others."""
+    direction = adjustment["direction"]
+    if direction == "nearest":
+        forward = WEEKDAYS[day.weekday()] in adjustment["following_weekdays"]
+    else:
+        forward = direction == "following"
+    return _FORWARD if forward else _BACK
+
+
+def days_looked_at(
+    calendar: BusinessCalendar, day: date, step: timedelta, *, stay_in_month: bool
+) -> list[BusinessDay]:
+    """The date, and the days up to the first open one. The last of them is the result.
+
+    With stay_in_month, a date that finds no open day in its month turns back.
+    """
+    looked = [calendar.look(day)]
+    if not looked[-1].open:
+        looked += _look_until_open(calendar, day, step, stay_in_month=stay_in_month)
+    if not looked[-1].open:
+        looked += _look_until_open(calendar, day, -step, stay_in_month=False)
     return looked
 
 
@@ -73,28 +115,14 @@ def adjust(
       OutOfRange             a day that must be looked at is outside the range of a calendar
       Unpublished            nothing is published about such a day
       UnsupportedConvention  the record uses a direction or a weekday that is not implemented
+      ValueError             the convention is for a whole schedule and not for one date
     """
     check_date("day", day)
+    check_convention(record, calendar)
     adjustment = record["adjustment"]
-    direction = adjustment["direction"]
-    if direction == "none":
+    if calendar is None or adjustment["direction"] == "none":
         return ReachedDay(day, None)
-    if direction == "following":
-        step = _FORWARD
-    elif direction == "preceding":
-        step = _BACK
-    elif direction == "nearest":
-        step = _nearest(adjustment, day)
-    else:
-        raise UnsupportedConvention(direction)
-    if calendar is None:
-        raise MissingInput("calendar")
-    if not isinstance(calendar, BusinessCalendar):
-        raise TypeError(f"calendar must be a BusinessCalendar, not {type(calendar).__name__}")
-
-    looked = [calendar.look(day)]
-    if not looked[-1].open:
-        looked += _look_until_open(calendar, day, step, stay_in_month=adjustment["stay_in_month"])
-    if not looked[-1].open:
-        looked += _look_until_open(calendar, day, -step, stay_in_month=False)
+    stay_in_month = adjustment["stay_in_month"]
+    step = _step(adjustment, day)
+    looked = days_looked_at(calendar, day, step, stay_in_month=stay_in_month)
     return ReachedDay(looked[-1].date, weakest(answer.evidence for answer in looked))

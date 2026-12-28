@@ -24,7 +24,7 @@ from fin_conventions._shared import (
     check_date,
     load_records,
 )
-from fin_conventions.schedule import Period
+from fin_conventions.schedule import Period, check_periods
 
 
 @dataclass(frozen=True)
@@ -240,16 +240,7 @@ def _check_later_date(name: str, value: Any, d1: date, d2: date) -> None:
 
 
 def _check_schedule(name: str, value: Any, d1: date, d2: date) -> None:
-    if not isinstance(value, Sequence) or not all(isinstance(item, Period) for item in value):
-        raise TypeError(f"{name} must be a sequence of Period, as the function {name} returns it")
-    if not value:
-        raise ValueError(f"{name} is empty")
-    for before, after in zip(value, value[1:], strict=False):
-        if before.end != after.start:
-            raise ValueError(
-                f"{name} has a gap or is not in order: a period ends on {before.end}, "
-                f"and the next one starts on {after.start}"
-            )
+    check_periods(name, value)
     for label, day in (("d1", d1), ("d2", d2)):
         if not value[0].start <= day <= value[-1].end:
             raise ValueError(

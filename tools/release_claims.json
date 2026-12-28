@@ -681,6 +681,14 @@
     {
       "file": "tests/fixtures/engine/roll_schedules.json",
       "contains": "\"2027-05-30\""
+    },
+    {
+      "file": "fin_conventions/adjusted.py",
+      "contains": "def adjust_schedule("
+    },
+    {
+      "file": "fin_conventions/adjusted.py",
+      "contains": "no day is left between"
     }
   ]
 }

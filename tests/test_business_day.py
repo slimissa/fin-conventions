@@ -104,6 +104,14 @@ def test_unknown_values_are_named(change: dict[str, Any], message: str) -> None:
         adjust(record, on("2026-04-03"))
 
 
+def test_a_chained_convention_is_not_for_one_date() -> None:
+    record = {"adjustment": {"direction": "following", "stay_in_month": True, "chained": True}}
+    for joint in (None, CALENDARS.joint("EUTA")):
+        with pytest.raises(ValueError, match="chained_dates") as caught:
+            adjust(record, on("2026-04-03"), joint)
+        assert type(caught.value) is ValueError
+
+
 def test_date_outside_the_calendar(tmp_path: Path) -> None:
     for name in MOVING:
         with pytest.raises(OutOfRange, match="^2051-01-01 is outside the range of ZZ-TEST"):

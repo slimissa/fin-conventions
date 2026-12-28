@@ -18,7 +18,7 @@ the end of October and June, the one in February is on the 28th.
 from __future__ import annotations
 
 from calendar import monthrange
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -70,6 +70,20 @@ class Period:
             raise ValueError(f"the regular periods do not cover {self.start} to {self.end}")
         if any(end <= self.start or start >= self.end for start, end in self.notional):
             raise ValueError(f"a regular period lies outside {self.start} to {self.end}")
+
+
+def check_periods(name: str, value: object) -> None:
+    """Whether a value is what the function schedule returns: periods in order, without a gap."""
+    if not isinstance(value, Sequence) or not all(isinstance(item, Period) for item in value):
+        raise TypeError(f"{name} must be a sequence of Period, as the function schedule returns it")
+    if not value:
+        raise ValueError(f"{name} is empty")
+    for before, after in zip(value, value[1:], strict=False):
+        if before.end != after.start:
+            raise ValueError(
+                f"{name} has a gap or is not in order: a period ends on {before.end}, "
+                f"and the next one starts on {after.start}"
+            )
 
 
 def _is_end_of_month(day: date) -> bool:

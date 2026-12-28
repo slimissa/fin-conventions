@@ -20,6 +20,7 @@ from fin_conventions import (
     Period,
     ReachedDay,
     adjust,
+    adjust_schedule,
     load_business_days,
     load_calendars,
     load_day_counts,
@@ -558,6 +559,42 @@ def test_a_modified_convention_stays_in_the_month_when_it_can(data: st.DataObjec
         forward = record["adjustment"]["direction"] == "following"
         expected = (after or before[-1:])[0] if forward else (before or after[:1])[-1]
         assert adjust(record, day, calendar).date == expected
+
+
+MOVING = sorted(name for name, r in CONVENTIONS.items() if "chained" not in r["adjustment"])
+
+
+@given(st.data())
+def test_each_date_of_a_schedule_is_adjusted_alone(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars())
+    start = data.draw(month_ends(first, last))
+    end = start + timedelta(days=data.draw(st.integers(1, 700)))
+    unit, multiplier = data.draw(st.sampled_from([("D", 5), ("W", 2), ("M", 1), ("M", 3)]))
+    periods = schedule(
+        FREQUENCIES[unit],
+        start,
+        min(end, last + ONE_DAY),
+        multiplier=multiplier,
+        end_of_month=False,
+        stub=STUBS[data.draw(st.sampled_from(["LongInitial", "ShortInitial", "ShortFinal"]))],
+    )
+    names = data.draw(st.tuples(*[st.sampled_from(MOVING)] * 3))
+    records = [CONVENTIONS[name] for name in names]
+    alone = [
+        adjust(records[0], periods[0].start, calendar),
+        *(adjust(records[1], period.end, calendar) for period in periods[:-1]),
+        adjust(records[2], periods[-1].end, calendar),
+    ]
+    conventions = dict(zip(("effective", "convention", "termination"), records, strict=True))
+    if any(b.date <= a.date for a, b in zip(alone, alone[1:], strict=False)):
+        with pytest.raises(ValueError, match="^no day is left between "):
+            adjust_schedule(periods, calendar, **conventions)
+        return
+    result = adjust_schedule(periods, calendar, **conventions)
+    assert [part.period for part in result] == [*periods]
+    # They touch, because both sides are the same dates.
+    assert [part.start for part in result] == alone[:-1]
+    assert [part.end for part in result] == alone[1:]
 
 
 @pytest.mark.parametrize(

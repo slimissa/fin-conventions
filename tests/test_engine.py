@@ -586,8 +586,8 @@ def test_the_engine_names_no_convention() -> None:
     names |= {entry["calendar_id"] for entry in calendars}
     assert names_in('if record["id"] == "ACT/360": pass', names) == {"ACT/360"}
     assert names_in('calendars.joint("EUTA")', names) == {"EUTA"}
-    expected = {"business_day.py", "calendars.py", "day_count.py", "roll.py", "schedule.py"}
-    assert {path.name for path in SOURCES} >= expected
+    modules = "adjusted", "business_day", "calendars", "day_count", "roll", "schedule"
+    assert {path.stem for path in SOURCES} >= {*modules}
     for path in SOURCES:
         assert names_in(path.read_text(encoding="utf-8"), names) == set(), path.name
 

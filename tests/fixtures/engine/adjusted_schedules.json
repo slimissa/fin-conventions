@@ -1,0 +1,108 @@
+[
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "months": 1,
+    "end_of_month": true,
+    "dates": [
+      {
+        "unadjusted": "2027-01-31",
+        "convention": "NONE",
+        "adjusted": "2027-01-31",
+        "evidence": null
+      },
+      {
+        "unadjusted": "2027-02-28",
+        "convention": "MODFOLLOWING",
+        "adjusted": "2027-02-26",
+        "evidence": "published"
+      },
+      {
+        "unadjusted": "2027-03-31",
+        "convention": "MODFOLLOWING",
+        "adjusted": "2027-03-31",
+        "evidence": "published"
+      },
+      {
+        "unadjusted": "2027-04-30",
+        "convention": "MODFOLLOWING",
+        "adjusted": "2027-04-30",
+        "evidence": "published"
+      },
+      {
+        "unadjusted": "2027-05-31",
+        "convention": "MODFOLLOWING",
+        "adjusted": "2027-05-31",
+        "evidence": "published"
+      }
+    ]
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "NYFD"
+    ],
+    "months": 3,
+    "roll": "30",
+    "dates": [
+      {
+        "unadjusted": "2027-02-28",
+        "convention": "NONE",
+        "adjusted": "2027-02-28",
+        "evidence": null
+      },
+      {
+        "unadjusted": "2027-05-30",
+        "convention": "MODFOLLOWING",
+        "adjusted": "2027-05-28",
+        "evidence": "published"
+      },
+      {
+        "unadjusted": "2027-08-30",
+        "convention": "MODFOLLOWING",
+        "adjusted": "2027-08-30",
+        "evidence": "published"
+      },
+      {
+        "unadjusted": "2027-11-30",
+        "convention": "FOLLOWING",
+        "adjusted": "2027-11-30",
+        "evidence": "published"
+      }
+    ]
+  },
+  {
+    "calendars": [
+      "GBLO"
+    ],
+    "months": 12,
+    "end_of_month": false,
+    "dates": [
+      {
+        "unadjusted": "2028-06-17",
+        "convention": "NONE",
+        "adjusted": "2028-06-17",
+        "evidence": null
+      },
+      {
+        "unadjusted": "2029-06-17",
+        "convention": "FOLLOWING",
+        "adjusted": "2029-06-18",
+        "evidence": "published"
+      },
+      {
+        "unadjusted": "2030-06-17",
+        "convention": "FOLLOWING",
+        "adjusted": "2030-06-17",
+        "evidence": "predicted"
+      },
+      {
+        "unadjusted": "2031-06-17",
+        "convention": "NONE",
+        "adjusted": "2031-06-17",
+        "evidence": null
+      }
+    ]
+  }
+]

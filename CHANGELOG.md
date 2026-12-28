@@ -12,6 +12,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - Roll conventions in `conventions.json`: the days `1` to `30`, `EOM`, `IMM`, `SFE`, `IMMNZD`, the weekdays `MON` to `SUN`, and `NONE`, from the FpML 5.14 schema. A roll says on which day of a month a schedule falls. The days 29 and 30 give the last day of a shorter month. `IMMCAD`, `IMMAUD` and `TBILL` are not there yet, because they depend on holidays. `roll_date` gives the day for one month.
 - `schedule` and `shift` take a `roll`. A schedule on the 30th goes from 28 February to 30 May, which its dates alone do not say. The user gives either `end_of_month` or `roll`, and never both. A schedule whose first day is not on the roll is refused and not moved.
 - The engine adjusts a date. `adjust` applies a business-day convention with one calendar or several. A modified convention never looks into the next month, so it still has an answer at the end of a calendar.
+- `adjust_schedule` moves the dates of a schedule to business days. It takes one convention for the first date, one for the last and one for those in between. Each date moves alone, so one that moves never shifts the next. When two dates land on the same day, the schedule is refused, and no period is dropped without a word. Each period keeps its unadjusted dates.
 - The dates that the engine reaches, by a convention or by steps, are compared with QuantLib 1.44.1 on the vendored calendars. `NEAREST` is left out: QuantLib has another rule under that name.
 
 ### Changed
