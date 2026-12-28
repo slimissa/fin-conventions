@@ -7,6 +7,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 ### Added
 
 - The calendars of settlement-calendar v0.4.0, copied byte for byte: `tools/settlement_calendar_snapshot.json`. They say when payment systems, settlement systems and market associations are closed, and how well each date is known.
+- The engine counts business days. `load_calendars` reads the file, and `joint` puts one or several calendars together. The result says whether a date is a business day, steps to the next, the previous or the n-th one, and counts them. Every answer carries the weakest evidence of the days it looked at. A date outside the range of a calendar is refused.
 
 ### Changed
 

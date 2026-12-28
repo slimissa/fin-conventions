@@ -95,10 +95,10 @@ QuantLib is an oracle for formulas. The gate compares the engine with committed 
 ## Known limitations
 
 - The only data is day counts, frequencies and stubs. Market facts and fixings are not there yet.
-- `BUS/252` is data only. The engine refuses it, because it cannot count business days.
+- `BUS/252` is data only. The engine counts business days, and does not compute this day count yet.
 - For some odd periods, ACT/ACT ICMA differs from the text of SIX's guide to accrued interest. [Source notes](docs/source-notes.md#which-anchor) says when, and what the registry infers from ICMA's text.
 - ACT/ACT ICMA covers periods of a month up to a year that divide the year evenly. Coupons less often than once a year are not covered.
-- The engine exists in Python only. It knows no business days: a date of a schedule can fall on a weekend or a holiday.
+- The engine exists in Python only. Schedules are not adjusted to business days: a date of a schedule can fall on a weekend or a holiday.
 - Some sources disagree or leave a question open. [Source notes](docs/source-notes.md) says where, and what the registry does about it.
 - Nothing is published as a package.
 - QuantLib has no counterpart for `ACT/365L` and `30E+/360`, so nothing independent confirms these two formulas.

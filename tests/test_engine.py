@@ -61,7 +61,7 @@ def thirty(d1_rules: list[str], d2_rules: list[str], *needs: str) -> Any:
 
 
 ALL_RECORDS = load_day_counts(CONVENTIONS)
-# The records whose formula the engine cannot compute yet, because it cannot count business days.
+# The records whose formula the engine does not compute yet: a number of business days.
 # The tests that go over every record leave them out: there is nothing to compute.
 WAITING = ["BUS/252"]
 RECORDS = {name: record for name, record in ALL_RECORDS.items() if name not in WAITING}
@@ -575,8 +575,11 @@ def test_the_engine_names_no_convention() -> None:
     assert conventions["frequency"] and conventions["stub"]
     for record in (record for records in conventions.values() for record in records):
         names |= {record["id"], *(name for group in record["aliases"].values() for name in group)}
+    calendars = read(ROOT / "tools/settlement_calendar_snapshot.json")["calendars"]
+    names |= {entry["calendar_id"] for entry in calendars}
     assert names_in('if record["id"] == "ACT/360": pass', names) == {"ACT/360"}
-    assert {path.name for path in SOURCES} >= {"day_count.py", "schedule.py"}
+    assert names_in('calendars.joint("EUTA")', names) == {"EUTA"}
+    assert {path.name for path in SOURCES} >= {"calendars.py", "day_count.py", "schedule.py"}
     for path in SOURCES:
         assert names_in(path.read_text(encoding="utf-8"), names) == set(), path.name
 

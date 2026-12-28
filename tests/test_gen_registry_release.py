@@ -67,6 +67,7 @@ def test_manifest_content(tree: Path) -> None:
         "docs/divergence_triage.json",
         "fin_conventions/__init__.py",
         "fin_conventions/_shared.py",
+        "fin_conventions/calendars.py",
         "fin_conventions/day_count.py",
         "fin_conventions/schedule.py",
         "tests/fixtures/engine/day_count.json",

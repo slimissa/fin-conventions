@@ -12,20 +12,24 @@ class UnsupportedConvention(ValueError):
     """The record uses a kind or a rule that this engine does not implement."""
 
 
+class MissingInput(ValueError):
+    """The convention needs an input that was not given. The message is its name."""
+
+
 def check_date(name: str, value: object) -> None:
     """A datetime is a date to Python, but its time of day would be lost without a word."""
     if not isinstance(value, date) or isinstance(value, datetime):
         raise TypeError(f"{name} must be a datetime.date, not {type(value).__name__}")
 
 
-def _refuse_float(text: str) -> NoReturn:
+def refuse_float(text: str) -> NoReturn:
     raise ValueError(f"the number {text} is not an integer")
 
 
 def load_records(path: str | Path, concept: str) -> dict[str, dict[str, Any]]:
     """The records of one concept in a conventions.json file, by id."""
     text = Path(path).read_text(encoding="utf-8")
-    data = json.loads(text, parse_float=_refuse_float, parse_constant=_refuse_float)
+    data = json.loads(text, parse_float=refuse_float, parse_constant=refuse_float)
     records: dict[str, dict[str, Any]] = {}
     for record in data["records"][concept]:
         if record["id"] in records:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -14,7 +15,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from fin_conventions import (
+    BusinessCalendar,
+    BusinessDayCount,
     Period,
+    ReachedDay,
+    load_calendars,
     load_day_counts,
     load_frequencies,
     load_stubs,
@@ -31,7 +36,7 @@ STUBS = load_stubs(ROOT / "conventions.json")
 
 # These need a schedule that holds the dates, so they have properties of their own at the end.
 WITH_SCHEDULE = ("ACT/ACT.ICMA",)
-# The engine cannot count business days yet, so there is no fraction to check.
+# The engine does not divide business days yet, so there is no fraction to check.
 NOT_COMPUTED = ("BUS/252",)
 WITH_DATES = {
     name: record for name, record in RECORDS.items() if name not in (*WITH_SCHEDULE, *NOT_COMPUTED)
@@ -383,6 +388,70 @@ def test_a_fraction_of_a_schedule_never_shrinks_when_a_day_is_added(data: st.Dat
         assert of_plan(plan, periods, a, b + ONE_DAY) >= now
     if a > plan.effective:
         assert of_plan(plan, periods, a - ONE_DAY, b) >= now
+
+
+# --- business days
+
+CALENDARS = load_calendars(ROOT / "tools/settlement_calendar_snapshot.json")
+RANGES = {
+    entry["calendar_id"]: tuple(map(date.fromisoformat, entry["generation_range"]))
+    for entry in json.loads(
+        (ROOT / "tools/settlement_calendar_snapshot.json").read_text(encoding="utf-8")
+    )["calendars"]
+}
+STRENGTH = ("published", "rule_derived", "tentative", "predicted", "unconfirmed")
+# No calendar has 30 business days in more than this, joined with others or not.
+ROOM = timedelta(days=90)
+
+
+@st.composite
+def business_calendars(
+    draw: st.DrawFn, modes: tuple[str, ...] = ("all", "any")
+) -> tuple[BusinessCalendar, date, date]:
+    """One to four vendored calendars together, and the days that leave room on each side."""
+    ids = draw(st.lists(st.sampled_from(CALENDARS.ids), min_size=1, max_size=4, unique=True))
+    first = max(RANGES[name][0] for name in ids) + ROOM
+    last = min(RANGES[name][1] for name in ids) - ROOM
+    return CALENDARS.joint(ids, mode=draw(st.sampled_from(modes))), first, last
+
+
+def rank(answer: ReachedDay | BusinessDayCount) -> int:
+    return -1 if answer.evidence is None else STRENGTH.index(answer.evidence)
+
+
+@given(st.data())
+def test_stepping_back_undoes_stepping_forward(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars())
+    day = data.draw(st.dates(first, last))
+    steps = data.draw(st.integers(1, 30))
+    opened = calendar.next(day).date
+    assert calendar.look(opened).open
+    assert calendar.next(calendar.previous(opened).date).date == opened
+    assert calendar.previous(calendar.next(opened).date).date == opened
+    assert calendar.add(calendar.add(opened, steps).date, -steps).date == opened
+    assert calendar.add(calendar.add(opened, -steps).date, steps).date == opened
+    # Counting agrees with stepping.
+    assert calendar.count(opened, calendar.add(opened, steps).date).days == steps
+
+
+@given(st.data())
+def test_business_days_of_two_parts_add_up(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars())
+    a = data.draw(st.dates(first, last))
+    b = a + timedelta(days=data.draw(st.integers(0, 45)))
+    c = b + timedelta(days=data.draw(st.integers(0, 45)))
+    parts, whole = (calendar.count(a, b), calendar.count(b, c)), calendar.count(a, c)
+    assert sum(part.days for part in parts) == whole.days
+    assert max(map(rank, parts)) == rank(whole)
+
+
+@given(st.data())
+def test_evidence_never_gets_stronger_on_a_longer_way(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars())
+    day = data.draw(st.dates(first, last))
+    for sign in (1, -1):
+        ways = [rank(calendar.add(day, sign * count)) for count in range(1, 8)]
+        assert ways == sorted(ways)
 
 
 @pytest.mark.parametrize(

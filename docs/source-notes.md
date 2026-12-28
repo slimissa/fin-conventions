@@ -16,7 +16,7 @@ The sources cite different paragraphs of section 4.6.1 for the same convention.
 | CDE guidance, row A018, page 182 | (x) |
 | [ISDA's response to the consultation on the guidance](https://www.isda.org/a/HAxgE/ISDA-Response-to-ROC-CDEv3-Consultation-103122.pdf), 31 October 2022, read on 2026-12-24 | (x) |
 
-Two sources agree, and one of them is ISDA itself. **The record `BUS/252` cites (x).** It holds the formula, and the contract says which calendar to count with. The engine cannot count business days yet, so it refuses this record. It will compute it in phase F5.
+Two sources agree, and one of them is ISDA itself. **The record `BUS/252` cites (x).** It holds the formula, and the contract says which calendar to count with. The engine counts business days, but does not use them in a day count yet, so it refuses this record. It will compute it in phase F5.
 
 ## ACT/365L
 

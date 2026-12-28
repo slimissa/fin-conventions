@@ -541,6 +541,26 @@
     {
       "file": "NOTICE",
       "contains": "https://github.com/slimissa/settlement-calendar"
+    },
+    {
+      "file": "fin_conventions/calendars.py",
+      "contains": "def load_calendars("
+    },
+    {
+      "file": "fin_conventions/calendars.py",
+      "contains": "def joint("
+    },
+    {
+      "file": "fin_conventions/calendars.py",
+      "contains": "def look("
+    },
+    {
+      "file": "fin_conventions/calendars.py",
+      "contains": "def previous("
+    },
+    {
+      "file": "fin_conventions/calendars.py",
+      "contains": "class OutOfRange(ValueError)"
     }
   ]
 }

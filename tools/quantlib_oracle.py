@@ -189,7 +189,7 @@ COMPARISONS = (
 ICMA = simple("ACT/ACT.ICMA", "Actual/Actual (ISMA)", "ActualActual", "ISMA")
 NOT_COMPARED = {
     "ACT/365L": "QuantLib has no counterpart",
-    "BUS/252": "the engine cannot count business days yet",
+    "BUS/252": "the engine does not compute it yet",
     "30E+/360": "QuantLib has no counterpart",
 }
 

@@ -18,12 +18,13 @@ from math import gcd
 from pathlib import Path
 from typing import Any
 
-from fin_conventions._shared import UnsupportedConvention, check_date, load_records
+from fin_conventions._shared import (
+    MissingInput,
+    UnsupportedConvention,
+    check_date,
+    load_records,
+)
 from fin_conventions.schedule import Period
-
-
-class MissingInput(ValueError):
-    """The record needs an input that was not given."""
 
 
 @dataclass(frozen=True)
