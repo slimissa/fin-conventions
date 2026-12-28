@@ -7,16 +7,29 @@ import json
 import subprocess
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 import vendor_snapshots
-from check_siblings_current import LIMIT, differences, listed_versions, main
+from check_siblings_current import (
+    ADOPT_WITHIN_DAYS,
+    LIMIT,
+    Upstream,
+    day_of_tag,
+    differences,
+    listed_versions,
+    main,
+)
 from common import CannotRun
+from repo_tree import git
 from vendor_snapshots import SETTLEMENT_CALENDAR, SOURCES, Release
 
 NEW = "99.0.0"
+# The day of a release of the tests, a day on which a change can still wait, and one on which it
+# has waited for too long.
+RELEASED, IN_TIME, LATE = "2027-01-10", "2027-01-20", "2027-03-01"
 BY_NAME: dict[str, Release] = {source.name: source for source in SOURCES}
 
 
@@ -43,15 +56,21 @@ def upstream() -> dict[str, Any]:
 
 
 def calendar(name: str) -> dict[str, Any]:
-    def day(text: str, status: str) -> dict[str, Any]:
-        return {"date": text, "status": status, "evidence": "published", "name": "Invented"}
+    """2 May 2050 is a Monday. The two closures after it are on a Sunday and on a Monday."""
+
+    def day(text: str, status: str, evidence: str = "published") -> dict[str, Any]:
+        return {"date": text, "status": status, "evidence": evidence, "name": "Invented"}
 
     return {
         "calendar_id": name,
         "note": "Invented.",
         "generation_range": ["2050-01-01", "2050-12-31"],
         "weekend": [{"effective_from": "2050-01-01", "weekend_days": [5, 6], "source": "s1"}],
-        "closures": [day("2050-05-02", "closed")],
+        "closures": [
+            day("2050-05-02", "closed"),
+            day("2050-05-15", "closed", "unconfirmed"),
+            day("2050-05-16", "closed", "tentative"),
+        ],
         "ad_hoc_closures": [day("2050-05-03", "early_close")],
         "special_openings": [day("2050-05-07", "open")],
         "early_closes": [day("2050-05-04", "early_close")],
@@ -72,29 +91,47 @@ def content(name: str, version: str, data: Any) -> bytes:
 
 
 class Remote:
-    """Invented registries. released holds the content of the newer release of each."""
+    """Invented registries. released holds the newer releases of each, by version."""
 
     def __init__(self) -> None:
-        self.released: dict[str, Any] = {}
+        self.released: dict[str, dict[str, Any]] = {}
+        self.days: dict[str, str] = {}
         self.fetched: list[str] = []
+        self.dated: list[str] = []
 
     def tags(self, sibling: Release) -> str:
         names = ["v0.0.1", f"v{sibling.version}", "wrappers/go/v100.0.0", "v100.0.0-rc1"]
-        if sibling.name in self.released:
-            names += [f"v{NEW}", f"v{NEW}^{{}}"]
+        for version in self.released.get(sibling.name, {}):
+            names += [f"v{version}", f"v{version}^{{}}"]
         return "".join(f"{'0' * 40}\trefs/tags/{name}\n" for name in names)
 
     def fetch(self, url: str) -> bytes:
         self.fetched.append(url)
-        for name, data in self.released.items():
-            if url == replace(BY_NAME[name], version=NEW).url:
-                return content(name, NEW, data)
+        for name, releases in self.released.items():
+            for version, data in releases.items():
+                if url == replace(BY_NAME[name], version=version).url and data is not None:
+                    return content(name, version, data)
         raise CannotRun(f"{url}: $: cannot fetch the file")
 
-    def release(self, name: str, change: Callable[[Any], Any] = lambda data: None) -> None:
+    def tag_day(self, release: Release) -> date:
+        self.dated.append(f"{release.repository} v{release.version}")
+        return date.fromisoformat(self.days[release.version])
+
+    def release(
+        self,
+        name: str,
+        change: Callable[[Any], Any] = lambda data: None,
+        version: str = NEW,
+        day: str = RELEASED,
+    ) -> None:
         data = upstream()[name]
         change(data)
-        self.released[name] = data
+        self.released.setdefault(name, {})[version] = data
+        self.days[version] = day
+
+    @property
+    def upstream(self) -> Upstream:
+        return Upstream(self.tags, self.fetch, self.tag_day)
 
 
 @pytest.fixture
@@ -113,16 +150,16 @@ def tree(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def run(tree: Path, remote: Remote) -> int:
+def run(tree: Path, remote: Remote, today: str = LATE, *args: str) -> int:
     before = {p: p.read_bytes() for p in tree.rglob("*") if p.is_file()}
-    code = main(["--root", str(tree)], list_tags=remote.tags, fetch=remote.fetch)
+    code = main(["--root", str(tree), "--today", today, *args], remote.upstream)
     assert {p: p.read_bytes() for p in tree.rglob("*") if p.is_file()} == before
     return code
 
 
 def test_current_pins_pass_without_a_download(tree: Path, remote: Remote) -> None:
     assert run(tree, remote) == 0
-    assert remote.fetched == []
+    assert remote.fetched == remote.dated == []
 
 
 def test_new_release_with_the_same_codes_warns(
@@ -168,12 +205,17 @@ CHANGES: dict[str, tuple[str, Callable[[Any], Any], str]] = {
 def test_different_codes_exit_1(
     tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
+    """After 30 days. Before that, the same line is on stdout."""
     registry, change, expected = CHANGES[name]
     remote.release(registry, change)
     capsys.readouterr()
+    line = f"tools/{registry}_snapshot.json: $.codes: v{NEW} {expected}"
+    assert run(tree, remote, IN_TIME) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines()[0] == line and err == ""
     assert run(tree, remote) == 1
     out, err = capsys.readouterr()
-    assert err == f"tools/{registry}_snapshot.json: $.codes: v{NEW} {expected}\n"
+    assert err == f"{line}\n"
     assert "has 1 differences from the pinned" in out and "change the pin" in out
 
 
@@ -201,7 +243,7 @@ def test_every_registry_is_checked(
 
 def test_missing_pinned_tag_exits_1(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     listing = f"{'0' * 40}\trefs/tags/v0.0.1\n"
-    assert main(["--root", str(tree)], list_tags=lambda sibling: listing) == 1
+    assert main(["--root", str(tree)], Upstream(lambda sibling: listing)) == 1
     assert capsys.readouterr().err.count("is gone") == len(SOURCES)
 
 
@@ -217,7 +259,7 @@ def test_failed_download_cannot_run(tree: Path, remote: Remote) -> None:
 
 
 def test_registry_without_release_cannot_run(tree: Path) -> None:
-    assert main(["--root", str(tree)], list_tags=lambda sibling: "") == 2
+    assert main(["--root", str(tree)], Upstream(lambda sibling: "")) == 2
 
 
 def test_unreachable_registry_cannot_run(
@@ -247,7 +289,7 @@ def test_versions_are_compared_as_numbers() -> None:
     assert max(listed_versions(listing)) == (1, 10, 0)
 
 
-# --- settlement-calendar: only what the engine reads counts
+# --- settlement-calendar: only what the engine answers counts
 
 CALENDARS = SETTLEMENT_CALENDAR.name
 
@@ -259,21 +301,25 @@ def other_texts(data: Any) -> None:
         entry["weekend"][0]["source"] = "s2"
         entry["closures"][0]["name"] = "Another name"
         entry["early_closes"].clear()
+        # Days that are closed anyway, as weekend days, and an early close more.
+        entry["closures"].append({**entry["closures"][0], "date": "2050-05-08"})
+        entry["closures"][1]["evidence"] = "published"
+        entry["ad_hoc_closures"].append({**entry["ad_hoc_closures"][0], "date": "2050-05-04"})
     data["calendars"].reverse()
 
 
 @pytest.mark.parametrize(
     ("change", "verdict"),
     [
-        (other_texts, "says the same as"),
+        (other_texts, "gives the same answers as"),
         (
             lambda d: d["calendars"].extend([calendar("ZZ-NEW"), calendar("AA-NEW")]),
-            "adds AA-NEW, ZZ-NEW, and says the same as",
+            "adds AA-NEW, ZZ-NEW, and gives the same answers as",
         ),
     ],
     ids=["texts", "calendars"],
 )
-def test_release_that_changes_nothing_we_read_warns(
+def test_release_that_changes_no_answer_warns(
     tree: Path,
     remote: Remote,
     capsys: pytest.CaptureFixture[str],
@@ -295,64 +341,120 @@ def one(data: Any) -> Any:
     return data["calendars"][0]
 
 
-READ: dict[str, tuple[Callable[[Any], Any], list[str]]] = {
-    "range": (
-        lambda d: one(d).update(generation_range=["2050-01-01", "2051-12-31"]),
-        ["changed generation_range from 2050-01-01 to 2050-12-31 to 2050-01-01 to 2051-12-31"],
-    ),
-    "weekend_days": (
-        lambda d: one(d)["weekend"][0].update(weekend_days=[]),
-        ["changed weekend from 2050-01-01 from 5, 6 to none"],
-    ),
-    "weekend_date": (
-        lambda d: one(d)["weekend"].append({"effective_from": "2050-06-01", "weekend_days": [4]}),
-        ["added weekend from 2050-06-01 (4)"],
-    ),
-    "coverage_evidence": (
-        lambda d: one(d)["verification"]["coverage"]["sources"][0].update(evidence="predicted"),
-        ["changed coverage 2050-01-01 to 2050-12-31 from published to predicted"],
-    ),
-    "coverage_span": (
-        lambda d: one(d)["verification"]["coverage"]["sources"][0].update(to="2050-06-30"),
+def until(calendar: Any, last: str) -> None:
+    calendar["generation_range"][1] = last
+    calendar["verification"]["coverage"]["sources"][0]["to"] = last
+
+
+def longer(data: Any) -> None:
+    """Without a weekend in the new year, so that all its days have the same change."""
+    until(one(data), "2051-12-31")
+    one(data)["weekend"].append({"effective_from": "2051-01-01", "weekend_days": []})
+
+
+def split(first: str, last: str, evidence: str) -> Callable[[Any], None]:
+    """Another evidence for a stretch of days, from first to last, in the middle of the range."""
+
+    def change(data: Any) -> None:
+        before = date.fromordinal(date.fromisoformat(first).toordinal() - 1).isoformat()
+        after = date.fromordinal(date.fromisoformat(last).toordinal() + 1).isoformat()
+        one(data)["verification"]["coverage"]["sources"] = [
+            {"from": "2050-01-01", "to": before, "evidence": "published"},
+            {"from": first, "to": last, "evidence": evidence},
+            {"from": after, "to": "2050-12-31", "evidence": "published"},
+        ]
+
+    return change
+
+
+ANSWERS: dict[str, tuple[Callable[[Any], Any], list[str]]] = {
+    "longer_range": (longer, ["2051-01-01 to 2051-12-31 was refused, is open (published)"]),
+    "shorter_range": (
+        lambda d: until(one(d), "2050-12-28"),
         [
-            "added coverage 2050-01-01 to 2050-06-30 (published)",
-            "removed coverage 2050-01-01 to 2050-12-31 (published)",
+            "2050-12-29 to 2050-12-30 was open (published), is refused",
+            "2050-12-31 was closed (published), is refused",
         ],
     ),
-    "closure_date": (
-        lambda d: one(d)["closures"][0].update(date="2050-05-09"),
+    "nothing_is_published": (
+        split("2050-06-06", "2050-06-07", "unpublished"),
+        ["2050-06-06 to 2050-06-07 was open (published), is refused"],
+    ),
+    "weekend": (
+        lambda d: one(d)["weekend"].append(
+            {"effective_from": "2050-12-19", "weekend_days": [4, 5]}
+        ),
         [
-            "removed closures 2050-05-02 (closed, published)",
-            "added closures 2050-05-09 (closed, published)",
+            "2050-12-23 was open (published), is closed (published)",
+            "2050-12-25 was closed (published), is open (published)",
+            "2050-12-30 was open (published), is closed (published)",
         ],
     ),
-    "closure_evidence": (
+    "weaker_evidence_of_open_days": (
+        split("2050-06-07", "2050-06-08", "predicted"),
+        ["2050-06-07 to 2050-06-08 was open (published), is open (predicted)"],
+    ),
+    "weaker_evidence_of_a_weekend_day_only": (
+        split("2050-06-11", "2050-06-11", "rule_derived"),
+        ["2050-06-11 was closed (published), is closed (rule_derived)"],
+    ),
+    "closure_that_is_gone": (
+        lambda d: one(d)["closures"].pop(0),
+        ["2050-05-02 was closed (published), is open (published)"],
+    ),
+    "new_closure": (
+        lambda d: one(d)["closures"].append({**one(d)["closures"][0], "date": "2050-06-07"}),
+        ["2050-06-07 was open (published), is closed (published)"],
+    ),
+    "stronger_evidence": (
+        lambda d: one(d)["closures"][2].update(evidence="published"),
+        ["2050-05-16 was closed (tentative), is closed (published)"],
+    ),
+    "weaker_evidence": (
         lambda d: one(d)["closures"][0].update(evidence="tentative"),
-        ["changed closures 2050-05-02 from closed, published to closed, tentative"],
+        ["2050-05-02 was closed (published), is closed (tentative)"],
     ),
-    "ad_hoc_status": (
+    "early_close_that_closes": (
         lambda d: one(d)["ad_hoc_closures"][0].update(status="closed"),
-        ["changed ad_hoc_closures 2050-05-03 from early_close, published to closed, published"],
+        ["2050-05-03 was open (published), is closed (published)"],
     ),
     "special_opening": (
         lambda d: one(d)["special_openings"].clear(),
-        ["removed special_openings 2050-05-07 (open, published)"],
+        ["2050-05-07 was open (published), is closed (published)"],
     ),
 }
 
 
-@pytest.mark.parametrize("name", READ)
-def test_release_that_changes_what_we_read_exits_1(
+@pytest.mark.parametrize("name", ANSWERS)
+def test_release_that_changes_an_answer(
     tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
-    change, expected = READ[name]
+    change, expected = ANSWERS[name]
     remote.release(CALENDARS, change)
     capsys.readouterr()
+    where = f"{SETTLEMENT_CALENDAR.snapshot}: $.calendars: v{NEW} ZZ-ONE: "
+    lines = [where + line for line in expected]
+    assert run(tree, remote, IN_TIME) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines()[: len(lines)] == lines and err == ""
+    assert f"TO ADOPT: settlement-calendar v{NEW} has {len(lines)} differences" in out
     assert run(tree, remote) == 1
     out, err = capsys.readouterr()
-    where = f"{SETTLEMENT_CALENDAR.snapshot}: $.calendars: v{NEW} ZZ-ONE: "
-    assert err.splitlines() == [where + line for line in expected]
+    assert err.splitlines() == lines
     assert "change the pin" in out and "WARNING" not in out
+
+
+def test_two_ways_to_refuse_a_day_are_one_answer(tree: Path, remote: Remote) -> None:
+    """Outside the range, and inside it without anything published."""
+
+    def change(data: Any) -> None:
+        one(data)["generation_range"][1] = "2051-12-31"
+        spans = one(data)["verification"]["coverage"]["sources"]
+        spans.append({"from": "2051-01-01", "to": "2051-12-31", "evidence": "unpublished"})
+
+    remote.release(CALENDARS, change)
+    assert run(tree, remote) == 0
+    assert remote.dated == []
 
 
 def test_calendar_that_is_gone_exits_1(
@@ -369,9 +471,15 @@ def test_calendar_that_is_gone_exits_1(
 def test_long_lists_of_calendar_differences_are_cut(
     tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    # Every second Tuesday is a run of its own.
+    first = date(2050, 1, 4).toordinal()
     new = [
-        {"date": f"2050-06-{day:02}", "status": "closed", "evidence": "published"}
-        for day in range(1, LIMIT + 4)
+        {
+            "date": date.fromordinal(first + 14 * index).isoformat(),
+            "status": "closed",
+            "evidence": "published",
+        }
+        for index in range(LIMIT + 3)
     ]
     remote.release(CALENDARS, lambda d: one(d)["closures"].extend(new))
     capsys.readouterr()
@@ -379,6 +487,19 @@ def test_long_lists_of_calendar_differences_are_cut(
     lines = capsys.readouterr().err.splitlines()
     assert len(lines) == LIMIT + 1
     assert lines[-1].endswith(f"v{NEW} has 3 more differences")
+
+
+@pytest.mark.parametrize("today", [RELEASED, LATE])
+def test_what_cannot_be_used_fails_on_the_first_day(
+    tree: Path, remote: Remote, today: str
+) -> None:
+    remote.release(CALENDARS, lambda d: one(d).update(calendar_id="ZZ-NEW"))
+    assert run(tree, remote, today) == 1
+    remote.release(CALENDARS, lambda d: d.update(format_version="3.0.0"))
+    assert run(tree, remote, today) == 1
+    remote.release(CALENDARS)
+    assert run(tree, remote, today) == 0
+    assert remote.dated == []
 
 
 def test_release_in_another_format_exits_1(
@@ -402,3 +523,145 @@ def test_calendar_without_what_we_read_cannot_run(tree: Path, remote: Remote) ->
 def test_equal_lists_have_no_differences() -> None:
     codes = [{"mic": "XAAA", "status": "ACTIVE"}, {"mic": "XBBB", "status": "EXPIRED"}]
     assert differences(codes, list(reversed(copy.deepcopy(codes)))) == []
+
+
+# --- how long a change can wait
+
+
+def new_texts(data: Any) -> None:
+    one(data)["note"] = "Another text."
+
+
+def reopened(number: int) -> Callable[[Any], None]:
+    """One of the closures is gone."""
+    return lambda data: one(data)["closures"].pop(number)
+
+
+V1, V2 = "98.0.0", "99.0.0"
+
+
+@pytest.mark.parametrize(
+    ("releases", "last_day_that_passes"),
+    [
+        ([(V1, reopened(0), "2027-01-10")], "2027-02-09"),
+        ([(V1, new_texts, "2027-01-10"), (V2, reopened(0), "2027-02-20")], "2027-03-22"),
+        ([(V1, reopened(0), "2027-01-10"), (V2, new_texts, "2027-02-05")], None),
+        ([(V1, reopened(0), "2027-01-10"), (V2, reopened(2), "2027-02-05")], "2027-02-09"),
+        ([(V1, None, "2027-01-10"), (V2, reopened(0), "2027-02-05")], "2027-02-09"),
+        (
+            [
+                (V1, lambda d: d["calendars"].pop(0), "2027-01-10"),
+                (V2, reopened(0), "2027-02-05"),
+            ],
+            "2027-02-09",
+        ),
+    ],
+    ids=[
+        "one change",
+        "texts first",
+        "taken back",
+        "two changes",
+        "unreadable on the way",
+        "unusable on the way",
+    ],
+)
+def test_the_first_release_with_a_change_starts_the_clock(
+    tree: Path,
+    remote: Remote,
+    capsys: pytest.CaptureFixture[str],
+    releases: list[tuple[str, Callable[[Any], Any] | None, str]],
+    last_day_that_passes: str | None,
+) -> None:
+    for version, change, day in releases:
+        remote.release(CALENDARS, change or new_texts, version, day)
+        if change is None:
+            remote.released[CALENDARS][version] = None
+    capsys.readouterr()
+    if last_day_that_passes is None:
+        assert run(tree, remote, "2199-12-31") == 0
+        assert capsys.readouterr().out.startswith("WARNING: settlement-calendar v99.0.0 ")
+        assert remote.dated == []
+        return
+    first_that_fails = date.fromordinal(date.fromisoformat(last_day_that_passes).toordinal() + 1)
+    assert run(tree, remote, last_day_that_passes) == 0
+    out, err = capsys.readouterr()
+    assert f"so this check fails from {first_that_fails}; " in out and err == ""
+    assert run(tree, remote, str(first_that_fails)) == 1
+    out, err = capsys.readouterr()
+    assert f"so this check fails since {first_that_fails}; " in out and err
+    # Only one tag is asked for its day.
+    assert len(set(remote.dated)) == 1
+    assert ADOPT_WITHIN_DAYS == 30
+
+
+def test_a_newest_release_that_cannot_be_read_cannot_run(tree: Path, remote: Remote) -> None:
+    remote.release(CALENDARS, reopened(0), V1)
+    remote.release(CALENDARS, version=V2)
+    remote.released[CALENDARS][V2] = None
+    assert run(tree, remote, IN_TIME) == 2
+
+
+def test_a_tag_without_a_day_cannot_run(tree: Path, remote: Remote) -> None:
+    def fail(release: Release) -> date:
+        raise CannotRun("no route")
+
+    remote.release(CALENDARS, reopened(0))
+    remote.tag_day = fail  # type: ignore[method-assign]
+    assert run(tree, remote, IN_TIME) == 2
+
+
+def test_each_registry_has_its_own_clock(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registry, change, expected = CHANGES["added"]
+    remote.release(registry, change, V1, "2027-01-10")
+    remote.release(CALENDARS, reopened(0), V2, "2027-02-05")
+    capsys.readouterr()
+    assert run(tree, remote, "2027-02-10") == 1
+    out, err = capsys.readouterr()
+    assert err == f"tools/{registry}_snapshot.json: $.codes: v{V1} {expected}\n"
+    assert "this check fails since 2027-02-10" in out
+    assert "this check fails from 2027-03-08" in out
+
+
+@pytest.mark.parametrize(
+    ("moment", "expected"),
+    [
+        ("2026-12-26T01:14:40+01:00", date(2026, 12, 26)),
+        ("2026-12-26T00:07:49+01:00", date(2026, 12, 25)),
+        ("2026-12-28T01:21:50+01:00", date(2026, 12, 28)),
+        ("2026-12-28T23:30:00-05:00", date(2026, 12, 29)),
+    ],
+)
+@pytest.mark.parametrize("annotated", [True, False])
+def test_the_day_of_a_tag_is_in_utc(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    moment: str,
+    expected: date,
+    annotated: bool,
+) -> None:
+    """An annotated tag has a day of its own, and another one that of its commit."""
+    git(tmp_path, "init", "--quiet")
+    git(tmp_path, "config", "user.name", "Test")
+    git(tmp_path, "config", "user.email", "test@example.org")
+    git(tmp_path, "config", "commit.gpgsign", "false")
+    git(tmp_path, "config", "tag.gpgsign", "false")
+    if annotated:
+        monkeypatch.setenv("GIT_COMMITTER_DATE", "2020-01-01T12:00:00+00:00")
+    else:
+        monkeypatch.setenv("GIT_COMMITTER_DATE", moment)
+    git(tmp_path, "commit", "--quiet", "--allow-empty", "--message", "Release")
+    monkeypatch.setenv("GIT_COMMITTER_DATE", moment)
+    git(tmp_path, "tag", *(["--annotate", "--message", "One"] if annotated else []), "v1.2.3")
+    before = git(tmp_path, "for-each-ref")
+    assert day_of_tag(tmp_path.as_uri(), "v1.2.3") == expected
+    assert git(tmp_path, "for-each-ref") == before
+    with pytest.raises(CannotRun):
+        day_of_tag(tmp_path.as_uri(), "v9.9.9")
+
+
+def test_bad_day_exits_2(tree: Path) -> None:
+    with pytest.raises(SystemExit) as caught:
+        main(["--root", str(tree), "--today", "tomorrow"])
+    assert caught.value.code == 2

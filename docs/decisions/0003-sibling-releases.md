@@ -1,0 +1,59 @@
+# ADR 0003: a sibling release has 30 days
+
+- Status: Accepted, 2026-12-28. Control confirmed the rules on 2026-12-28
+
+## Context
+
+This registry copies codes and calendars from sibling registries, each at a pinned release. A daily
+check compares the newest release of each with the copy. Until now it failed on the day a sibling
+released a change, and the same check stopped a release of this registry. Both happened twice in one
+week. Most of these changes made nothing wrong here.
+
+## Decision
+
+**P1. A calendar has changed when the engine answers differently for at least one day.** The check
+asks the engine about every day of both ranges. The answer is open, closed or refused, with its
+evidence.
+
+**Why:** that is what a user sees. A closure that is added on a Sunday changes nothing, and a
+comparison of the entries cannot tell.
+
+**P2. A change to adopt opens an issue, or updates it. The daily run fails from the 31st day after
+the first release that holds a change.** A release on the way whose file cannot be read counts as a
+change. When the newest release takes every change back, nothing is left to adopt.
+
+**Why:** one weekend must not turn the run red, and no change may be forgotten.
+
+**P3. What cannot be used fails at once:** a vendored calendar that is gone, a file with another
+major `format_version`, or a pinned tag that is gone.
+
+**Why:** waiting does not help. The next refresh would fail.
+
+**P4. A release of this registry stops when upstream has changed or withdrawn an answer that it
+ships.** That is a day that is no longer open or closed as shipped, a shorter range, or weaker
+evidence, in any vendored calendar. A code that a record names and that is gone or no longer in use
+stops it too.
+
+**Why:** a release copies all the calendars, and a user can load each one, so it does not matter
+whether a record names it. Weaker evidence withdraws a certainty that the release would state.
+
+**P5. Everything else is deferred:** stronger evidence, a longer range, and codes that no record
+names. The release goes on, and its verification report lists what was not adopted.
+
+**Why:** the release is right without it, and the report keeps a record.
+
+**P6. A change that has waited for too long does not stop a release by itself.**
+
+**Why:** the daily run is red already. P4 alone decides about a release.
+
+## Consequences
+
+- `tools/check_siblings_current.py` holds the rules. The daily workflow runs it alone, and the
+  release gates run it with `--release`.
+- Two copies can differ in their texts and still count as the same. A user who reads the texts of a
+  calendar, and not only the answers, finds those of the pinned release.
+- The day of a release is the UTC date of its tag, because every sibling has one and it does not
+  depend on GitHub.
+- A release can ship calendars that are older than the newest ones. Its report says so.
+- The order of the evidence is that of the engine: `published`, `rule_derived`, `tentative`,
+  `predicted`, `unconfirmed`.
