@@ -63,7 +63,7 @@
     },
     {
       "name": "exchange-calendar",
-      "version": "2.44.0"
+      "version": "2.44.2"
     },
     {
       "name": "iso10383",
@@ -75,7 +75,7 @@
     },
     {
       "name": "iso4217",
-      "version": "2.0.0"
+      "version": "2.0.1"
     },
     {
       "name": "qlf-sentinel",

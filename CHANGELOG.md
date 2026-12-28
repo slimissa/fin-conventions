@@ -4,6 +4,10 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- The ISO 4217 list comes from iso4217 v2.0.1, and the list of markets from exchange-calendar v2.44.2. Their codes are the same.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

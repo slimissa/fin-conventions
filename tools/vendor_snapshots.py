@@ -110,8 +110,8 @@ SIBLINGS = (
     Sibling(
         "iso4217",
         "iso4217",
-        "2.0.0",
-        "3b2135bc51ba6516013f408a0a02bf4746c48430",
+        "2.0.1",
+        "3b3f97ccd22d66869f300543421b92bc69f61afb",
         "iso4217.json",
         iso4217_codes,
     ),
@@ -134,8 +134,8 @@ SIBLINGS = (
     Sibling(
         "exchange_calendar",
         "exchange-calendar",
-        "2.44.0",
-        "02e61200f6485b927b60643e498449a625d9a0f0",
+        "2.44.2",
+        "4f88e3c6e21eef54885dec86d9434466e4461fea",
         "calendar.json",
         exchange_calendar_codes,
     ),

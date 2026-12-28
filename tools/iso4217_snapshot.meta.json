@@ -4,10 +4,10 @@
     "review_by": "2027-03-01",
     "snapshot_sha256": "3135526ea4afe8e0550ecf5ecb1edcc8fb43c9def1e342db18756f44234009e1",
     "source": "iso4217",
-    "source_commit": "3b2135bc51ba6516013f408a0a02bf4746c48430",
-    "source_sha256": "434303a6cf6eec1384ff2535f7aa8521735318e201e1097dac5808575d1b977c",
-    "source_url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v2.0.0/iso4217.json",
-    "source_version": "2.0.0",
+    "source_commit": "3b3f97ccd22d66869f300543421b92bc69f61afb",
+    "source_sha256": "3cca5414d137bb301e9968d939ef9321c76dfeca625aebb808df7d332cad8844",
+    "source_url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v2.0.1/iso4217.json",
+    "source_version": "2.0.1",
     "vendored_at": "2026-12-27"
   }
 }

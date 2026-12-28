@@ -512,5 +512,15 @@
       "file": "tools/iso10383_snapshot.meta.json",
       "contains": "\"1.2.0\""
     }
+  ],
+  "0.4.0": [
+    {
+      "file": "tools/iso4217_snapshot.meta.json",
+      "contains": "\"2.0.1\""
+    },
+    {
+      "file": "tools/exchange_calendar_snapshot.meta.json",
+      "contains": "\"2.44.2\""
+    }
   ]
 }
