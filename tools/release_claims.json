@@ -524,7 +524,7 @@
     },
     {
       "file": "tools/iso4217_snapshot.meta.json",
-      "contains": "\"2.0.1\""
+      "contains": "\"2.0.2\""
     },
     {
       "file": "tools/exchange_calendar_snapshot.meta.json",

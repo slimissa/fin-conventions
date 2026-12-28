@@ -30,8 +30,8 @@
     {
       "id": "iso4217",
       "publisher": "QuantOS",
-      "url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v2.0.1/iso4217.json",
-      "version": "2.0.1",
+      "url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v2.0.2/iso4217.json",
+      "version": "2.0.2",
       "used_for": "The currencies Layer B may name, and the coverage universe for currency conventions.",
       "licence": "Apache-2.0",
       "access": "public"

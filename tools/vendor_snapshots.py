@@ -143,8 +143,8 @@ SIBLINGS = (
     Sibling(
         "iso4217",
         "iso4217",
-        "2.0.1",
-        "3b3f97ccd22d66869f300543421b92bc69f61afb",
+        "2.0.2",
+        "5811e70f437bec8bd491d843c6ffab0e538cd19e",
         "iso4217.json",
         iso4217_codes,
     ),
