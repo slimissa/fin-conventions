@@ -549,12 +549,18 @@ def test_the_record_and_the_page_say_that_the_anchor_is_an_inference() -> None:
         assert "SIX" in said and "ISDA memo" in said
 
 
-def test_the_example_in_the_readme(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+README_EXAMPLES = re.findall(
+    r"^```python\n(.*?)^```$",
+    (ROOT / "README.md").read_text(encoding="utf-8"),
+    flags=re.MULTILINE | re.DOTALL,
+)
+
+
+@pytest.mark.parametrize("example", README_EXAMPLES, ids=["schedule", "business day"])
+def test_the_examples_in_the_readme(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], example: str
 ) -> None:
-    """It runs from the root of the repository and prints what its comment says."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    [example] = re.findall(r"^```python\n(.*?)^```$", text, flags=re.MULTILINE | re.DOTALL)
+    """They run from the root of the repository and print what their comments say."""
     promised = example.rstrip().rpartition("  # ")[2]
     monkeypatch.chdir(ROOT)
     exec(compile(example, "README.md", "exec"), {})

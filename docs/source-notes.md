@@ -196,3 +196,56 @@ The two agree on the second date, so nobody would notice a wrong guess before th
 **A schedule shorter than one regular period is one short period, whatever the stub.** The FpML 5.14 schema, type `StubPeriodTypeEnum`, describes a short stub as the irregular period that is left, and a long one as that period combined with the regular one next to it. It does not say what a long stub is when there is no regular period to combine with. The registry then keeps what is left as it is. QuantLib gives the same dates.
 
 FpML does not say what to do when a schedule does not divide evenly and no stub is given either. The engine refuses it, because any answer would be a guess.
+
+## Calendars
+
+The engine knows no holiday itself. It reads the calendars of [settlement-calendar](https://github.com/slimissa/settlement-calendar), release v0.4.0, whose built file is copied here byte for byte as `tools/settlement_calendar_snapshot.json`. That registry names the authority behind each date. Its page [Query semantics](https://github.com/slimissa/settlement-calendar/blob/v0.4.0/docs/query_semantics.md) says what each question means, and the engine was written from that page and not from its code. The questions and answers that settlement-calendar publishes for its own programs are copied here too, and the engine gives the same ones. The questions about cut-off times are left out, because the engine does not answer them.
+
+**What the engine reads** in a calendar: its range, its weekends, how well each stretch of days is known, and the date, status and evidence of its closures, ad hoc closures and special openings. A day on which a system opens late or closes early is a business day.
+
+**How evidence travels.** Each date is `published`, `rule_derived`, `tentative`, `predicted` or `unconfirmed`, from the strongest to the weakest.
+
+| Answer | Its evidence |
+| --- | --- |
+| A closed day | The strongest reason to close it, because one is enough |
+| An open day | That of the stretch of days around it. An open day in a predicted stretch is a prediction too: a holiday can still be created |
+| Several calendars, all of which must be open | The weakest of all for an open day, and the strongest of the closed ones for a closed day |
+| Several calendars, one of which must be open | The strongest of the open ones for an open day, and the weakest of all for a closed day |
+| A step, a count or an adjusted date | The weakest of the days that were looked at |
+
+A result that rests on a `tentative`, `predicted` or `unconfirmed` day is marked as doubtful.
+
+**A date outside the range of a calendar fails**, and so does a step that would leave it. With several calendars, the range is the one they share. Nothing is extrapolated. A day about which the authority has published nothing fails too.
+
+## Business days
+
+The six conventions come from the type `BusinessDayConventionEnum` of the FpML 5.14 schema, read on 2026-12-28 in the archive that ISDA distributes after a sign-in. They only concern a date that is not a business day:
+
+| Convention | Where the date goes |
+| --- | --- |
+| `FOLLOWING` | To the first business day after it |
+| `PRECEDING` | To the first business day before it |
+| `MODFOLLOWING` | As `FOLLOWING`, but when that lands in the next month, to the first business day before it |
+| `MODPRECEDING` | As `PRECEDING`, but when that lands in the previous month, to the first business day after it |
+| `NEAREST` | From a Sunday or a Monday as `FOLLOWING`, from any other day as `PRECEDING` |
+| `NONE` | Nowhere |
+
+**`NEAREST` is not the closest business day.** FpML's text opens with the word nearest, and then gives a rule that goes by the weekday. The registry follows the rule, and holds its two weekdays as data. QuantLib 1.44.1 has a convention named `Nearest` that goes by the distance. They differ on the calendar `EUTA` for Saturday 27 December 2025, where the 25th and the 26th are closed too:
+
+| Rule | Result | Distance |
+| --- | --- | --- |
+| This registry, from FpML's text | Wednesday 24 December 2025 | 3 days |
+| QuantLib's `Nearest` | Monday 29 December 2025 | 2 days |
+
+So the record names no QuantLib counterpart, and nothing independent confirms it beyond the reference values.
+
+**A modified convention stops looking at the end of the month.** Once the last day of the month is closed, the date turns back, whatever the next month holds. The engine therefore does not look there. This decides two things:
+
+- **Evidence:** a doubtful day in the next month does not make the result doubtful.
+- **Range:** the calendar `US-SIFMA-SETTLEMENT` ends on 31 December 2028, a Sunday. `MODFOLLOWING` gives 29 December. `FOLLOWING` fails, because the next business day is not known.
+
+When no day of the month is a business day, FpML's text sends the date to the first business day the other way, in the neighbouring month. The engine does the same.
+
+**Two codes have no record.** `NotApplicable` says that the convention is written somewhere else, so there is nothing to describe. `FRN` is a rule for a whole schedule and not for one date, as FpML's own text remarks. It comes with the adjusted schedules.
+
+**What is compared with QuantLib.** `tools/quantlib_oracle.py` gives QuantLib the weekends and closing days of the vendored file, and compares the dates that both reach by `FOLLOWING`, `MODFOLLOWING`, `PRECEDING`, `MODPRECEDING` and by steps, on one calendar and on several. They are the same. This confirms neither the evidence, which QuantLib does not know, nor that the calendars are right, because both sides read the same file.

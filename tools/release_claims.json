@@ -613,6 +613,26 @@
     {
       "file": "tools/quantlib_oracle.py",
       "contains": "\"NEAREST\": ([], "
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## Calendars"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "## Business days"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "**`NEAREST` is not the closest business day.**"
+    },
+    {
+      "file": "README.md",
+      "contains": "# 2027-05-28 published"
+    },
+    {
+      "file": "README.md",
+      "contains": "no `FRN` convention"
     }
   ]
 }

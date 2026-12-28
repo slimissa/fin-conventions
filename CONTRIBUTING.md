@@ -50,14 +50,14 @@ python3 -m venv .venv-quantlib
 .venv-quantlib/bin/python tools/quantlib_oracle.py --check-live
 ```
 
-It builds the committed files again, compares them byte for byte, then tries random pairs of dates and random schedules. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
+It builds the committed files again, compares them byte for byte, then tries random pairs of dates, random schedules and random dates on the vendored calendars. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
 
 **When the engine and QuantLib differ, change neither one to make the check pass.** Look for the answer in the document that the record cites.
 
 - **The engine is wrong:** fix the engine or the record, and add a reference value that shows it.
 - **The document agrees with the engine, or leaves the case open:** add an entry to `docs/divergence_triage.json`, and explain it in [source notes](docs/source-notes.md). An entry that covers no difference fails the check.
 
-These entries are for day counts only. The schedules have no known difference, so a new one is a mistake to find.
+These entries are for day counts only. The schedules and the business days have no known difference, so a new one is a mistake to find. A new business-day convention goes into `BUSINESS_DAYS`, or into `BUSINESS_DAYS_NOT_COMPARED` with a reason.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -78,6 +78,14 @@ For a sibling registry:
 2. Run `python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD` with the date of the day.
 3. Update the version and the URL in `tools/sentinel_sources.json`.
 4. Run `python3 tools/gen_facts.py --write`, then `make gate`.
+
+For settlement-calendar, the steps are the same, with these differences:
+
+- The pin is `SETTLEMENT_CALENDAR`, below `SIBLINGS`. The built file and three files of questions and answers are copied whole, so their hashes in `tests/test_vendor_snapshots.py` change too.
+- `tools/check_siblings_current.py` fails when a newer release changes something that the engine reads, and only warns when it changes a text or adds a calendar. A file with another major `format_version` needs a new reader first: [calendars.py](fin_conventions/calendars.py).
+- Run the tests. A question that has another answer now, or a question of a new kind, fails there. So does a reference value in `tests/fixtures/engine/business_days.json`. Look for the reason in the changelog of settlement-calendar before changing one.
+- Write the comparison with QuantLib again: `tools/quantlib_oracle.py --write`, as above. It stops when a calendar has a special opening or a weekend that changes, because that comparison does not cover them yet.
+- Update the release that [source notes](docs/source-notes.md#calendars) names.
 
 For the FpML lists, download the archives first: the coding schemes are public, and the schemas need an ISDA sign-in. Update the hashes, versions and dates in `tools/vendor_fpml.py`, then run it with `--write`. When a list has changed, the tool prints its new hash and stops. Check the change, put the hash in the table, and run it again.
 
