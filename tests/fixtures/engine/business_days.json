@@ -1,0 +1,845 @@
+[
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-02",
+    "convention": "FOLLOWING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-02",
+    "convention": "MODFOLLOWING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-02",
+    "convention": "PRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-02",
+    "convention": "MODPRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-02",
+    "convention": "NEAREST",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-03",
+    "convention": "FOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-03",
+    "convention": "MODFOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-03",
+    "convention": "PRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-03",
+    "convention": "MODPRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-03",
+    "convention": "NEAREST",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-04",
+    "convention": "FOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-04",
+    "convention": "MODFOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-04",
+    "convention": "PRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-04",
+    "convention": "MODPRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-04",
+    "convention": "NEAREST",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-05",
+    "convention": "FOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-05",
+    "convention": "MODFOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-05",
+    "convention": "NEAREST",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-05",
+    "convention": "PRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-05",
+    "convention": "MODPRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-06",
+    "convention": "FOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-06",
+    "convention": "MODFOLLOWING",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-06",
+    "convention": "NEAREST",
+    "result": "2026-04-07",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-06",
+    "convention": "PRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2026-04-06",
+    "convention": "MODPRECEDING",
+    "result": "2026-04-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "NYFD"
+    ],
+    "date": "2027-07-31",
+    "convention": "FOLLOWING",
+    "result": "2027-08-02",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "NYFD"
+    ],
+    "date": "2027-07-31",
+    "convention": "MODFOLLOWING",
+    "result": "2027-07-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "NYFD"
+    ],
+    "date": "2027-07-31",
+    "convention": "PRECEDING",
+    "result": "2027-07-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "NYFD"
+    ],
+    "date": "2027-07-31",
+    "convention": "MODPRECEDING",
+    "result": "2027-07-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "NYFD"
+    ],
+    "date": "2027-07-31",
+    "convention": "NEAREST",
+    "result": "2027-07-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2027-05-01",
+    "convention": "FOLLOWING",
+    "result": "2027-05-03",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2027-05-01",
+    "convention": "MODFOLLOWING",
+    "result": "2027-05-03",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2027-05-01",
+    "convention": "MODPRECEDING",
+    "result": "2027-05-03",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2027-05-01",
+    "convention": "PRECEDING",
+    "result": "2027-04-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2027-05-01",
+    "convention": "NEAREST",
+    "result": "2027-04-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "JPTO"
+    ],
+    "date": "2027-05-01",
+    "convention": "FOLLOWING",
+    "result": "2027-05-06",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "JPTO"
+    ],
+    "date": "2027-05-01",
+    "convention": "MODFOLLOWING",
+    "result": "2027-05-06",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "JPTO"
+    ],
+    "date": "2027-05-01",
+    "convention": "MODPRECEDING",
+    "result": "2027-05-06",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "JPTO"
+    ],
+    "date": "2027-05-01",
+    "convention": "PRECEDING",
+    "result": "2027-04-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "JPTO"
+    ],
+    "date": "2027-05-01",
+    "convention": "NEAREST",
+    "result": "2027-04-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2035-12-26",
+    "convention": "FOLLOWING",
+    "result": "2035-12-27",
+    "evidence": "rule_derived"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2035-12-26",
+    "convention": "MODFOLLOWING",
+    "result": "2035-12-27",
+    "evidence": "rule_derived"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2035-12-26",
+    "convention": "PRECEDING",
+    "result": "2035-12-24",
+    "evidence": "rule_derived"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2035-12-26",
+    "convention": "MODPRECEDING",
+    "result": "2035-12-24",
+    "evidence": "rule_derived"
+  },
+  {
+    "calendars": [
+      "EUTA"
+    ],
+    "date": "2035-12-26",
+    "convention": "NEAREST",
+    "result": "2035-12-24",
+    "evidence": "rule_derived"
+  },
+  {
+    "calendars": [
+      "GBLO"
+    ],
+    "date": "2050-01-01",
+    "convention": "FOLLOWING",
+    "result": "2050-01-04",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "GBLO"
+    ],
+    "date": "2050-01-01",
+    "convention": "MODFOLLOWING",
+    "result": "2050-01-04",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "GBLO"
+    ],
+    "date": "2050-01-01",
+    "convention": "MODPRECEDING",
+    "result": "2050-01-04",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "GBLO"
+    ],
+    "date": "2050-01-01",
+    "convention": "PRECEDING",
+    "result": "2049-12-31",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "GBLO"
+    ],
+    "date": "2050-01-01",
+    "convention": "NEAREST",
+    "result": "2049-12-31",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "NYFD"
+    ],
+    "date": "2027-05-31",
+    "convention": "FOLLOWING",
+    "result": "2027-06-01",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "NYFD"
+    ],
+    "date": "2027-05-31",
+    "convention": "NEAREST",
+    "result": "2027-06-01",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "NYFD"
+    ],
+    "date": "2027-05-31",
+    "convention": "MODFOLLOWING",
+    "result": "2027-05-28",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "NYFD"
+    ],
+    "date": "2027-05-31",
+    "convention": "PRECEDING",
+    "result": "2027-05-28",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "NYFD"
+    ],
+    "date": "2027-05-31",
+    "convention": "MODPRECEDING",
+    "result": "2027-05-28",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-05-01",
+    "convention": "FOLLOWING",
+    "result": "2027-05-06",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-05-01",
+    "convention": "MODFOLLOWING",
+    "result": "2027-05-06",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-05-01",
+    "convention": "MODPRECEDING",
+    "result": "2027-05-06",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-05-01",
+    "convention": "PRECEDING",
+    "result": "2027-04-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-05-01",
+    "convention": "NEAREST",
+    "result": "2027-04-30",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-10-31",
+    "convention": "FOLLOWING",
+    "result": "2027-11-01",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-10-31",
+    "convention": "NEAREST",
+    "result": "2027-11-01",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-10-31",
+    "convention": "MODFOLLOWING",
+    "result": "2027-10-29",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-10-31",
+    "convention": "PRECEDING",
+    "result": "2027-10-29",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "EUTA",
+      "GBLO",
+      "JPTO",
+      "NYFD"
+    ],
+    "date": "2027-10-31",
+    "convention": "MODPRECEDING",
+    "result": "2027-10-29",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "US-SIFMA-SETTLEMENT"
+    ],
+    "date": "2028-12-31",
+    "convention": "FOLLOWING",
+    "error": "out_of_range"
+  },
+  {
+    "calendars": [
+      "US-SIFMA-SETTLEMENT"
+    ],
+    "date": "2028-12-31",
+    "convention": "NEAREST",
+    "error": "out_of_range"
+  },
+  {
+    "calendars": [
+      "US-SIFMA-SETTLEMENT"
+    ],
+    "date": "2028-12-31",
+    "convention": "MODFOLLOWING",
+    "result": "2028-12-29",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "US-SIFMA-SETTLEMENT"
+    ],
+    "date": "2028-12-31",
+    "convention": "PRECEDING",
+    "result": "2028-12-29",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "US-SIFMA-SETTLEMENT"
+    ],
+    "date": "2028-12-31",
+    "convention": "MODPRECEDING",
+    "result": "2028-12-29",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-09",
+    "convention": "FOLLOWING",
+    "result": "2027-03-15",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-09",
+    "convention": "MODFOLLOWING",
+    "result": "2027-03-15",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-09",
+    "convention": "PRECEDING",
+    "result": "2027-03-08",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-09",
+    "convention": "MODPRECEDING",
+    "result": "2027-03-08",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-09",
+    "convention": "NEAREST",
+    "result": "2027-03-08",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-10",
+    "convention": "FOLLOWING",
+    "result": "2027-03-15",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-10",
+    "convention": "MODFOLLOWING",
+    "result": "2027-03-15",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-10",
+    "convention": "PRECEDING",
+    "result": "2027-03-08",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-10",
+    "convention": "MODPRECEDING",
+    "result": "2027-03-08",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-03-10",
+    "convention": "NEAREST",
+    "result": "2027-03-08",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-05-16",
+    "convention": "FOLLOWING",
+    "result": "2027-05-19",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-05-16",
+    "convention": "MODFOLLOWING",
+    "result": "2027-05-19",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-05-16",
+    "convention": "NEAREST",
+    "result": "2027-05-19",
+    "evidence": "unconfirmed"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-05-16",
+    "convention": "PRECEDING",
+    "result": "2027-05-14",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-05-16",
+    "convention": "MODPRECEDING",
+    "result": "2027-05-14",
+    "evidence": "published"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-06-06",
+    "convention": "FOLLOWING",
+    "result": "2027-06-07",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-06-06",
+    "convention": "MODFOLLOWING",
+    "result": "2027-06-07",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-06-06",
+    "convention": "NEAREST",
+    "result": "2027-06-07",
+    "evidence": "predicted"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-06-06",
+    "convention": "PRECEDING",
+    "result": "2027-06-04",
+    "evidence": "tentative"
+  },
+  {
+    "calendars": [
+      "TN-SGMT"
+    ],
+    "date": "2027-06-06",
+    "convention": "MODPRECEDING",
+    "result": "2027-06-04",
+    "evidence": "tentative"
+  }
+]

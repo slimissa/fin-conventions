@@ -1,9 +1,9 @@
 {
   "concepts": {
     "business_day": {
-      "records": 0,
+      "records": 6,
       "universe": 8,
-      "verdicts": 0
+      "verdicts": 1
     },
     "compounding": {
       "records": 0,
@@ -47,7 +47,7 @@
     }
   },
   "gates": 14,
-  "schema_version": "1.1.1",
+  "schema_version": "1.2.0",
   "sources": [
     {
       "name": "FpML",

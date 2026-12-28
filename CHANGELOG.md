@@ -7,10 +7,13 @@ All notable changes to this registry are listed here. The format follows [Keep a
 ### Added
 
 - The calendars of settlement-calendar v0.4.0, copied byte for byte: `tools/settlement_calendar_snapshot.json`. They say when payment systems, settlement systems and market associations are closed, and how well each date is known.
+- Business-day conventions in `conventions.json`: `FOLLOWING`, `MODFOLLOWING`, `PRECEDING`, `MODPRECEDING`, `NEAREST` and `NONE`, from the FpML 5.14 schema. `NEAREST` is not the closest business day: it moves forward from a Sunday or a Monday, and back from any other day. `FRN` is not there yet.
+- The engine adjusts a date. `adjust` applies a business-day convention with one calendar or several. A modified convention never looks into the next month, so it still has an answer at the end of a calendar.
 - The engine counts business days. `load_calendars` reads the file, and `joint` puts one or several calendars together. The result says whether a date is a business day, steps to the next, the previous or the n-th one, and counts them. Every answer carries the weakest evidence of the days it looked at. A date outside the range of a calendar is refused.
 
 ### Changed
 
+- Schema version 1.2.0. A business-day adjustment whose `direction` is `nearest` must now have `following_weekdays`, the weekdays from which a date moves forward. No released file has used that direction, so every released file stays valid.
 - The record `ACT/ACT.ICMA` and the source notes now say plainly that one rule is an inference: where the regular periods behind an odd one are counted from. ICMA's text does not state it, and other texts count from another day. No value changes.
 - The ISO 4217 list comes from iso4217 v2.0.1, and the list of markets from exchange-calendar v2.44.2. Their codes are the same.
 

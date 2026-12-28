@@ -35,6 +35,16 @@
     "error": {"path": "$.records.day_count[1].denominator.days", "message": "365 should not be valid under {}"}
   },
   {
+    "name": "empty_following_weekdays",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment"], "value": {"direction": "nearest", "stay_in_month": false, "following_weekdays": []}},
+    "error": {"path": "$.records.business_day[0].adjustment.following_weekdays", "message": "[] should be non-empty"}
+  },
+  {
+    "name": "following_weekdays_without_nearest",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment", "following_weekdays"], "value": ["sunday"]},
+    "error": {"path": "$.records.business_day[0].adjustment.following_weekdays", "message": "['sunday'] should not be valid under {}"}
+  },
+  {
     "name": "missing_adjustment_in_business_day_record",
     "change": {"op": "remove", "path": ["records", "business_day", 0, "adjustment"]},
     "error": {"path": "$.records.business_day[0]", "message": "'adjustment' is a required property"}
@@ -173,6 +183,11 @@
     "name": "missing_family_in_stub_record",
     "change": {"op": "remove", "path": ["records", "stub", 0, "family"]},
     "error": {"path": "$.records.stub[0]", "message": "'family' is a required property"}
+  },
+  {
+    "name": "missing_following_weekdays_in_business_day_adjustment_when_nearest",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment", "direction"], "value": "nearest"},
+    "error": {"path": "$.records.business_day[0].adjustment", "message": "'following_weekdays' is a required property"}
   },
   {
     "name": "missing_fpml_in_aliases",
@@ -558,6 +573,11 @@
     "name": "null_version_in_licensed_source",
     "change": {"op": "set", "path": ["records", "day_count", 0, "source", "version"], "value": null},
     "error": {"path": "$.records.day_count[0].source.version", "message": "None is not of type 'string'"}
+  },
+  {
+    "name": "repeated_following_weekdays",
+    "change": {"op": "set", "path": ["records", "business_day", 0, "adjustment"], "value": {"direction": "nearest", "stay_in_month": false, "following_weekdays": ["sunday", "sunday"]}},
+    "error": {"path": "$.records.business_day[0].adjustment.following_weekdays", "message": "['sunday', 'sunday'] has non-unique elements"}
   },
   {
     "name": "stay_in_month_without_direction",

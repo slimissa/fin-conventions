@@ -44,11 +44,31 @@ def without_texts(node: Any) -> Any:
     return [without_texts(child) for child in node] if isinstance(node, list) else node
 
 
-def test_the_rules_are_those_of_version_1_1_0() -> None:
-    """Schema 1.1.1 changes descriptions only. The fixture is the schema of release 0.2.0."""
+def when_direction(kinds: list[str], then: dict[str, Any]) -> dict[str, Any]:
+    condition = {"required": ["direction"], "properties": {"direction": {"enum": kinds}}}
+    return {"if": condition, "then": then}
+
+
+def test_what_changed_since_version_1_1_0() -> None:
+    """Beside the descriptions, schema 1.2.0 adds one field. The fixture is that of release 0.2.0."""
+    expected = load(FIXTURES / "schema_v0.2.0.json")
+    adjustment = expected["definitions"]["business_day_adjustment"]
+    adjustment["properties"]["following_weekdays"] = {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": True,
+        "items": {"$ref": "#/definitions/weekday"},
+    }
+    adjustment["allOf"] += [
+        when_direction(["nearest"], {"required": ["following_weekdays"]}),
+        when_direction(
+            ["none", "following", "preceding"],
+            {"properties": {"following_weekdays": {"not": {}}}},
+        ),
+    ]
     rules_now = without_texts({key: value for key, value in SCHEMA.items() if key != "$id"})
-    assert SCHEMA["$id"] == f"{SCHEMA_ID}1.1.1"
-    assert rules_now == load(FIXTURES / "schema_v0.2.0.json")
+    assert SCHEMA["$id"] == f"{SCHEMA_ID}1.2.0"
+    assert rules_now == expected
     assert "description" in rules_now["definitions"]["meta"]["properties"]
 
 

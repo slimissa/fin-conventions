@@ -19,6 +19,8 @@ from fin_conventions import (
     BusinessDayCount,
     Period,
     ReachedDay,
+    adjust,
+    load_business_days,
     load_calendars,
     load_day_counts,
     load_frequencies,
@@ -392,6 +394,7 @@ def test_a_fraction_of_a_schedule_never_shrinks_when_a_day_is_added(data: st.Dat
 
 # --- business days
 
+CONVENTIONS = load_business_days(ROOT / "conventions.json")
 CALENDARS = load_calendars(ROOT / "tools/settlement_calendar_snapshot.json")
 RANGES = {
     entry["calendar_id"]: tuple(map(date.fromisoformat, entry["generation_range"]))
@@ -452,6 +455,53 @@ def test_evidence_never_gets_stronger_on_a_longer_way(data: st.DataObject) -> No
     for sign in (1, -1):
         ways = [rank(calendar.add(day, sign * count)) for count in range(1, 8)]
         assert ways == sorted(ways)
+
+
+@st.composite
+def month_ends(draw: st.DrawFn, first: date, last: date) -> date:
+    """Any day, or one near a month end, where a convention can turn back."""
+    day = draw(st.dates(first, last))
+    if draw(st.booleans()):
+        return day
+    near = day.replace(day=1) + timedelta(days=draw(st.integers(-4, 3)))
+    return min(max(near, first), last)
+
+
+@given(st.data())
+def test_an_adjusted_date_is_open_and_stays_there(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars())
+    day = data.draw(month_ends(first, last))
+    here = calendar.look(day)
+    for name, record in CONVENTIONS.items():
+        result = adjust(record, day, calendar)
+        if record["adjustment"]["direction"] == "none":
+            assert (result.date, result.evidence) == (day, None), name
+            continue
+        there = calendar.look(result.date)
+        assert there.open, name
+        assert adjust(record, result.date, calendar).date == result.date, name
+        assert rank(result) >= max(STRENGTH.index(here.evidence), STRENGTH.index(there.evidence))
+        if here.open:
+            assert (result.date, result.evidence) == (day, here.evidence), name
+
+
+@given(st.data())
+def test_a_modified_convention_stays_in_the_month_when_it_can(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars())
+    day = data.draw(month_ends(first, last))
+    start = day.replace(day=1)
+    days = (start + timedelta(days=count) for count in range(31))
+    open_days = [there for there in days if there.month == day.month and calendar.look(there).open]
+    # Every month of the vendored calendars has an open day.
+    assert open_days
+    after = [there for there in open_days if there >= day]
+    before = [there for there in open_days if there <= day]
+    for record in CONVENTIONS.values():
+        if not record["adjustment"]["stay_in_month"]:
+            continue
+        forward = record["adjustment"]["direction"] == "following"
+        expected = (after or before[-1:])[0] if forward else (before or after[:1])[-1]
+        assert adjust(record, day, calendar).date == expected
 
 
 @pytest.mark.parametrize(

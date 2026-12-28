@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/slimissa/fin-conventions/schema/1.1.1",
+  "$id": "https://github.com/slimissa/fin-conventions/schema/1.2.0",
   "title": "fin-conventions data schema",
-  "description": "Schema 1.1.1 for the three data files. Each file has its own definition: conventions_file (Layer A), markets_file (Layer B) and fixings_file (Layer C). validate.py checks each file against its own definition, so that an error names the exact field; the oneOf at the root serves editors and other tools. The rules a schema cannot express, such as unique ids and increasing dates, are in tools/validate.py.",
+  "description": "Schema 1.2.0 for the three data files. Each file has its own definition: conventions_file (Layer A), markets_file (Layer B) and fixings_file (Layer C). validate.py checks each file against its own definition, so that an error names the exact field; the oneOf at the root serves editors and other tools. The rules a schema cannot express, such as unique ids and increasing dates, are in tools/validate.py.",
   "oneOf": [
     {
       "$ref": "#/definitions/conventions_file"
@@ -519,7 +519,7 @@
       ],
       "properties": {
         "direction": {
-          "description": "Where the date moves.",
+          "description": "Where the date moves, when it is not a business day. following: to the first business day after it. preceding: to the first one before it. nearest: forward from the days in following_weekdays and back from any other day; it is not the smallest distance. none: it does not move.",
           "type": "string",
           "enum": [
             "none",
@@ -530,6 +530,15 @@
         },
         "stay_in_month": {
           "type": "boolean"
+        },
+        "following_weekdays": {
+          "description": "For nearest, the weekdays from which the date moves forward.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/weekday"
+          }
         }
       },
       "allOf": [
@@ -550,6 +559,48 @@
             "properties": {
               "stay_in_month": {
                 "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "direction"
+            ],
+            "properties": {
+              "direction": {
+                "enum": [
+                  "nearest"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "following_weekdays"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "direction"
+            ],
+            "properties": {
+              "direction": {
+                "enum": [
+                  "none",
+                  "following",
+                  "preceding"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "following_weekdays": {
+                "not": {}
               }
             }
           }

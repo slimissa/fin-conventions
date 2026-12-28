@@ -561,6 +561,50 @@
     {
       "file": "fin_conventions/calendars.py",
       "contains": "class OutOfRange(ValueError)"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"FOLLOWING\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"MODFOLLOWING\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"PRECEDING\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"MODPRECEDING\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"NEAREST\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"NONE\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"value\": \"NotApplicable\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"$id\": \"https://github.com/slimissa/fin-conventions/schema/1.2.0\""
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"following_weekdays\""
+    },
+    {
+      "file": "fin_conventions/business_day.py",
+      "contains": "def adjust("
+    },
+    {
+      "file": "tests/fixtures/engine/business_days.json",
+      "contains": "\"MODFOLLOWING\""
     }
   ]
 }

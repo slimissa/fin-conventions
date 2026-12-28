@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "0.3.0",
-    "schema_version": "1.1.1",
+    "schema_version": "1.2.0",
     "updated": "2026-12-27",
     "description": "Layer A: day-count, business-day, roll, frequency, stub and compounding conventions, with formulas as parameters.",
     "project": "https://github.com/slimissa/fin-conventions",
@@ -784,7 +784,202 @@
         "note": "The contract says which calendar decides what a business day is. The reference engine does not compute this convention yet. The guidance and ISDA cite 2021 ISDA Definitions, section 4.6.1, paragraph (x); the FpML scheme cites paragraph (v). See docs/source-notes.md."
       }
     ],
-    "business_day": [],
+    "business_day": [
+      {
+        "id": "FOLLOWING",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [
+            "Following"
+          ],
+          "fpml": [
+            "FOLLOWING"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "following",
+          "stay_in_month": false
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "BusinessDayConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The date moves to the first business day after it, even in the next month."
+      },
+      {
+        "id": "MODFOLLOWING",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [
+            "Modified Following"
+          ],
+          "fpml": [
+            "MODFOLLOWING"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "following",
+          "stay_in_month": true
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "BusinessDayConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The date moves to the first business day after it. When that day is in the next month, it moves to the first business day before it instead. When no day of the month is a business day, the result is in the month before."
+      },
+      {
+        "id": "PRECEDING",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [
+            "Preceding"
+          ],
+          "fpml": [
+            "PRECEDING"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "preceding",
+          "stay_in_month": false
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "BusinessDayConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The date moves to the first business day before it, even in the previous month."
+      },
+      {
+        "id": "MODPRECEDING",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [
+            "Modified Preceding"
+          ],
+          "fpml": [
+            "MODPRECEDING"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "preceding",
+          "stay_in_month": true
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "BusinessDayConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The date moves to the first business day before it. When that day is in the previous month, it moves to the first business day after it instead. When no day of the month is a business day, the result is in the month after."
+      },
+      {
+        "id": "NEAREST",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "NEAREST"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "nearest",
+          "stay_in_month": false,
+          "following_weekdays": [
+            "sunday",
+            "monday"
+          ]
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "BusinessDayConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "From a Sunday or a Monday the date moves forward, and from any other day back. It is not the closest business day: on the calendar EUTA, Saturday 2025-12-27 moves back three days to 2025-12-24, although 2025-12-29 is two days away. QuantLib's Nearest counts the distance, so it is not an alias. See docs/source-notes.md."
+      },
+      {
+        "id": "NONE",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [
+            "Unadjusted"
+          ],
+          "fpml": [
+            "NONE"
+          ],
+          "document": []
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "none",
+          "stay_in_month": false
+        },
+        "source": {
+          "document": "FpML 5.14 Recommendation, build 5, fpml-main-5-14.xsd",
+          "version": "5.14.5",
+          "section": "BusinessDayConventionEnum",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "last_checked": "2026-12-28"
+        },
+        "note": "The date stays where it is, on a business day or not. No calendar is needed."
+      }
+    ],
     "roll": [],
     "frequency": [
       {
@@ -1093,6 +1288,13 @@
       "value": "Simple",
       "verdict": "out_of_scope",
       "reason": "Not a market convention: QuantLib describes it as a device for reproducing theoretical calculations, in which whole months are simple fractions of a year. See https://github.com/lballabio/QuantLib/blob/v1.44.1/ql/time/daycounters/simpledaycounter.hpp."
+    },
+    {
+      "concept": "business_day",
+      "universe": "fpml",
+      "value": "NotApplicable",
+      "verdict": "out_of_scope",
+      "reason": "It names no convention. It says that the convention is given somewhere else, so there is nothing to describe or compute."
     }
   ]
 }

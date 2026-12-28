@@ -156,8 +156,7 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
     "unknown_day_count_in_fixing": (
         "fixings.json",
         lambda d: d["fixings"][0].update(day_count="TEST/NONE"),
-        "fixings.json: $.fixings[0].day_count: TEST/NONE is not a day_count id in "
-        "conventions.json",
+        "fixings.json: $.fixings[0].day_count: TEST/NONE is not a day_count id in conventions.json",
     ),
     "unknown_day_count_in_money_market_basis": (
         "markets.json",
@@ -207,8 +206,7 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
     "in_scheme_without_fpml_value": (
         "conventions.json",
         lambda d: d["records"]["stub"][0]["aliases"].update(fpml=[]),
-        "conventions.json: $.records.stub[0].fpml_status: in_scheme needs a value in "
-        "aliases.fpml",
+        "conventions.json: $.records.stub[0].fpml_status: in_scheme needs a value in aliases.fpml",
     ),
     "not_in_scheme_with_fpml_value": (
         "conventions.json",
@@ -289,25 +287,18 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
     ),
     "missing_need_business_calendar": (
         "conventions.json",
-        lambda d: use_formula(
-            d, "numerator", "business_days", []
-        ),
-        "conventions.json: $.records.day_count[1].needs: "
-        "business_days needs business_calendar",
+        lambda d: use_formula(d, "numerator", "business_days", []),
+        "conventions.json: $.records.day_count[1].needs: business_days needs business_calendar",
     ),
     "missing_need_schedule": (
         "conventions.json",
-        lambda d: use_formula(
-            d, "denominator", "period_length_times_frequency", ["frequency"]
-        ),
+        lambda d: use_formula(d, "denominator", "period_length_times_frequency", ["frequency"]),
         "conventions.json: $.records.day_count[1].needs: "
         "period_length_times_frequency needs schedule",
     ),
     "missing_need_frequency": (
         "conventions.json",
-        lambda d: use_formula(
-            d, "denominator", "period_length_times_frequency", ["schedule"]
-        ),
+        lambda d: use_formula(d, "denominator", "period_length_times_frequency", ["schedule"]),
         "conventions.json: $.records.day_count[1].needs: "
         "period_length_times_frequency needs frequency",
     ),
@@ -387,9 +378,7 @@ BROKEN: dict[str, tuple[str, Edit, str]] = {
 
 
 @pytest.mark.parametrize("name", BROKEN)
-def test_broken_rule_is_reported(
-    tree: Path, capsys: pytest.CaptureFixture[str], name: str
-) -> None:
+def test_broken_rule_is_reported(tree: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
     file, change, expected = BROKEN[name]
     edit(tree, file, change)
     assert run(tree) == 1
@@ -419,6 +408,16 @@ ALLOWED: dict[str, tuple[str, Edit]] = {
         "conventions.json",
         lambda d: d["records"]["business_day"][0].update(
             adjustment={"direction": "none", "stay_in_month": False}
+        ),
+    ),
+    "nearest_with_its_weekdays": (
+        "conventions.json",
+        lambda d: d["records"]["business_day"][0].update(
+            adjustment={
+                "direction": "nearest",
+                "stay_in_month": True,
+                "following_weekdays": ["sunday"],
+            }
         ),
     ),
     "no_roll": (
@@ -462,8 +461,13 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str, list[str], str | None]] = [
         ["issuer_document", "quantlib_oracle"],
         "basis[1]: quantlib_oracle is not evidence for a market fact",
     ),
-    ("quantlib_supports_a_formula", ("A",), "source_verified",
-     ["issuer_document", "quantlib_oracle"], None),
+    (
+        "quantlib_supports_a_formula",
+        ("A",),
+        "source_verified",
+        ["issuer_document", "quantlib_oracle"],
+        None,
+    ),
     (
         "defining_document_is_no_market_evidence",
         MARKET,
@@ -479,8 +483,13 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str, list[str], str | None]] = [
         ["published_example", "quantlib_oracle"],
         "basis: source_verified needs defining_document or issuer_document",
     ),
-    ("formula_source_verified_by_definition", ("A",), "source_verified",
-     ["defining_document"], None),
+    (
+        "formula_source_verified_by_definition",
+        ("A",),
+        "source_verified",
+        ["defining_document"],
+        None,
+    ),
     ("formula_source_verified_by_issuer", ("A",), "source_verified", ["issuer_document"], None),
     (
         "market_source_verified_without_issuer",
@@ -505,8 +514,13 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str, list[str], str | None]] = [
         ["defining_document"],
         "basis: reference_compared needs quantlib_oracle",
     ),
-    ("reference_compared_with_quantlib", ("A",), "reference_compared",
-     ["defining_document", "quantlib_oracle"], None),
+    (
+        "reference_compared_with_quantlib",
+        ("A",),
+        "reference_compared",
+        ["defining_document", "quantlib_oracle"],
+        None,
+    ),
     *(
         (
             f"quantlib_alone_{label}",
@@ -576,7 +590,9 @@ def test_schema_version_must_agree(tree: Path, capsys: pytest.CaptureFixture[str
     assert all("$.meta.schema_version: differs" in line for line in lines)
 
 
-@pytest.mark.parametrize("change", [lambda d: d[0].pop("reason"), lambda d: d[0].update(reason=" ")])
+@pytest.mark.parametrize(
+    "change", [lambda d: d[0].pop("reason"), lambda d: d[0].update(reason=" ")]
+)
 def test_incomplete_alias_entry(
     tree: Path, capsys: pytest.CaptureFixture[str], change: Edit
 ) -> None:
@@ -626,9 +642,7 @@ def test_float_is_refused(tree: Path, capsys: pytest.CaptureFixture[str]) -> Non
         *(f"tools/fpml/{name}.json" for name in repo_tree.FPML),
     ],
 )
-def test_absent_file_cannot_run(
-    tree: Path, capsys: pytest.CaptureFixture[str], name: str
-) -> None:
+def test_absent_file_cannot_run(tree: Path, capsys: pytest.CaptureFixture[str], name: str) -> None:
     (tree / name).unlink()
     assert run(tree) == 2
     assert f"{name}: $: cannot read the file" in capsys.readouterr().err
@@ -637,7 +651,9 @@ def test_absent_file_cannot_run(
 def test_absent_quantlib_names_cannot_run_when_a_record_has_one(tree: Path) -> None:
     (tree / "tools/quantlib/day_counters.json").unlink()
     assert run(tree) == 0
-    edit(tree, "conventions.json", lambda d: day_counts(d)[1]["aliases"].update(quantlib=["Other()"]))
+    edit(
+        tree, "conventions.json", lambda d: day_counts(d)[1]["aliases"].update(quantlib=["Other()"])
+    )
     assert run(tree) == 2
 
 
