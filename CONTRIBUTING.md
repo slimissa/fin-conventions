@@ -74,7 +74,7 @@ To move to another version of QuantLib, change it in `constraints-divergence.txt
 
 For a sibling registry:
 
-1. Change the version and the commit in `SIBLINGS`, in `tools/vendor_snapshots.py`. `tools/check_siblings_current.py` shows what a newer release would change.
+1. Change the version and the commit in `SIBLINGS`, in `tools/vendor_snapshots.py`. `tools/check_siblings_current.py` shows what a newer release would change: see [below](#when-a-sibling-registry-releases).
 2. Run `python3 tools/vendor_snapshots.py --write --date YYYY-MM-DD` with the date of the day.
 3. Update the version and the URL in `tools/sentinel_sources.json`.
 4. Run `python3 tools/gen_facts.py --write`, then `make gate`.
@@ -82,7 +82,7 @@ For a sibling registry:
 For settlement-calendar, the steps are the same, with these differences:
 
 - The pin is `SETTLEMENT_CALENDAR`, below `SIBLINGS`. The built file and three files of questions and answers are copied whole, so their hashes in `tests/test_vendor_snapshots.py` change too.
-- `tools/check_siblings_current.py` fails when a newer release changes something that the engine reads, and only warns when it changes a text or adds a calendar. A file with another major `format_version` needs a new reader first: [calendars.py](fin_conventions/calendars.py).
+- `tools/check_siblings_current.py` compares the answers of the engine for every day, and not the entries of the file. A calendar that is only in the newer release is not compared. A file with another major `format_version` needs a new reader first: [calendars.py](fin_conventions/calendars.py).
 - Run the tests. A question that has another answer now, or a question of a new kind, fails there. So does a reference value in `business_days.json`, `adjusted_schedules.json` or `chained_dates.json`, in `tests/fixtures/engine/`. Look for the reason in the changelog of settlement-calendar before changing one.
 - Write the comparison with QuantLib again: `tools/quantlib_oracle.py --write`, as above. It stops when a calendar has a special opening or a weekend that changes, because that comparison does not cover them yet.
 - Update the release that [source notes](docs/source-notes.md#calendars) names.
@@ -92,6 +92,28 @@ For the FpML lists, download the archives first: the coding schemes are public, 
 `tools/sentinel_gates.schema.json` has no tool. Copy the file from qlf-sentinel at the new commit, then update its `.meta.json` and the hash in `tests/test_sentinel.py`.
 
 A review date that has passed fails CI even when nothing else changed. Refresh the list, or run the same command again to confirm it.
+
+## When a sibling registry releases
+
+Every day, `tools/check_siblings_current.py` compares the newest release of each sibling registry with the copy here. [ADR 0003](docs/decisions/0003-sibling-releases.md) gives the reasons for these rules.
+
+| What the check says | Daily run | What to do |
+| --- | --- | --- |
+| Has the same codes, or the same calendars | Passes, with a warning | Nothing. The pin can wait for the next refresh |
+| Changes something | Passes, and an issue lists the release and the day from which the run fails | Refresh the list before that day, as above |
+| Changes something, and the first release with a change is more than 30 days old | Fails | Refresh the list now |
+| Cannot be used: a calendar is gone, the format has another major version, or the pinned tag is gone | Fails at once | Find out why in the sibling registry. A refresh would fail too |
+| A registry cannot be read | Fails with exit code 2, and the issue stays as it is | Run the workflow again. If it fails again, look at the message |
+
+The workflow opens, updates and closes the issue "A sibling registry has a release to adopt" by itself. It writes a comment only when the list changes.
+
+A release of this registry runs the same check with `--release`. It stops when a sibling has changed or withdrawn something that the release would ship:
+
+- a day that is no longer open or closed as here, a shorter range or weaker evidence, in any vendored calendar;
+- a code that a record names, and that is gone or no longer in use;
+- a newest release that cannot be used.
+
+Everything else is deferred, however old it is: the release goes on, and its verification report lists it under "Not adopted yet". To see what a release would say, run `python3 tools/check_siblings_current.py --release`.
 
 ## Release
 
