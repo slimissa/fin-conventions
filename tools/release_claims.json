@@ -701,6 +701,18 @@
     {
       "file": "fin_conventions/adjusted.py",
       "contains": "def chained_dates("
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_rolls.csv",
+      "contains": "month,IMM,SFE"
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_adjusted_schedules.csv",
+      "contains": "EUTA+NYFD,all,MODFOLLOWING"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"reference\": \"QuantLib 1.44.1, ASX\""
     }
   ]
 }

@@ -15,6 +15,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 - `adjust_schedule` moves the dates of a schedule to business days. It takes one convention for the first date, one for the last and one for those in between. Each date moves alone, so one that moves never shifts the next. When two dates land on the same day, the schedule is refused, and no period is dropped without a word. Each period keeps its unadjusted dates.
 - `FRN`, the convention of floating-rate notes, also called the Eurodollar convention, as a business-day convention and as a roll. It rests on the public terms of two bond programmes, because the ISDA text that FpML points to is licensed. Each date is counted from the one before it, after that one was adjusted. This is a reading of the terms, and nothing independent confirms it: see `docs/source-notes.md`. `chained_dates` computes the dates.
 - The dates that the engine reaches, by a convention or by steps, are compared with QuantLib 1.44.1 on the vendored calendars. `NEAREST` is left out: QuantLib has another rule under that name.
+- The rolls `IMM` and `SFE` and the dates of adjusted schedules are compared with QuantLib 1.44.1 too. `IMM` and `SFE` name their QuantLib counterparts, `IMM` and `ASX`. `FRN` and `IMMNZD` have none that is known.
 
 ### Changed
 

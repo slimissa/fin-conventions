@@ -36,6 +36,8 @@ QUANTLIB_GRID = "tests/fixtures/engine/quantlib_grid.csv"
 QUANTLIB_SCHEDULES = "tests/fixtures/engine/quantlib_schedules.csv"
 QUANTLIB_ICMA = "tests/fixtures/engine/quantlib_icma.csv"
 QUANTLIB_BUSINESS_DAYS = "tests/fixtures/engine/quantlib_business_days.csv"
+QUANTLIB_ROLLS = "tests/fixtures/engine/quantlib_rolls.csv"
+QUANTLIB_ADJUSTED = "tests/fixtures/engine/quantlib_adjusted_schedules.csv"
 # settlement-calendar's own questions and answers, which the engine must reproduce.
 SETTLEMENT_ROWS = "tests/fixtures/settlement_calendar"
 VENDORED_ELSEWHERE = {
@@ -43,6 +45,8 @@ VENDORED_ELSEWHERE = {
     QUANTLIB_SCHEDULES: "tools/quantlib/quantlib_schedules.meta.json",
     QUANTLIB_ICMA: "tools/quantlib/quantlib_icma.meta.json",
     QUANTLIB_BUSINESS_DAYS: "tools/quantlib/quantlib_business_days.meta.json",
+    QUANTLIB_ROLLS: "tools/quantlib/quantlib_rolls.meta.json",
+    QUANTLIB_ADJUSTED: "tools/quantlib/quantlib_adjusted_schedules.meta.json",
     **{
         f"{SETTLEMENT_ROWS}/{name}.json": f"tools/settlement_calendar/{name}.meta.json"
         for name in ("registry", "cases", "steps")

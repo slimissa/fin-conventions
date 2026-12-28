@@ -1986,7 +1986,9 @@
         "id": "IMM",
         "family": "roll",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "IMM"
+          ],
           "fpml": [
             "IMM"
           ],
@@ -2007,9 +2009,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-28"
+          "reference": "QuantLib 1.44.1, IMM",
+          "last_checked": "2026-12-28",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2099-12-31",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The third Wednesday of the month. The result can be a holiday: the rule uses no calendar."
       },
@@ -2017,7 +2028,9 @@
         "id": "SFE",
         "family": "roll",
         "aliases": {
-          "quantlib": [],
+          "quantlib": [
+            "ASX"
+          ],
           "fpml": [
             "SFE"
           ],
@@ -2038,9 +2051,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-28"
+          "reference": "QuantLib 1.44.1, ASX",
+          "last_checked": "2026-12-28",
+          "coverage": [
+            {
+              "from": "2000-01-01",
+              "to": "2099-12-31",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The second Friday of the month. FpML names the rule after the Sydney Futures Exchange."
       },

@@ -50,14 +50,14 @@ python3 -m venv .venv-quantlib
 .venv-quantlib/bin/python tools/quantlib_oracle.py --check-live
 ```
 
-It builds the committed files again, compares them byte for byte, then tries random pairs of dates, random schedules and random dates on the vendored calendars. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
+It builds the committed files again, compares them byte for byte, then tries random pairs of dates, random schedules, random dates on the vendored calendars and random schedules adjusted on them. It prints the seed, and `--seed` repeats a run. A new day count is either added to `COMPARISONS` in `tools/quantlib_oracle.py`, or named in `NOT_COMPARED` with a reason.
 
 **When the engine and QuantLib differ, change neither one to make the check pass.** Look for the answer in the document that the record cites.
 
 - **The engine is wrong:** fix the engine or the record, and add a reference value that shows it.
 - **The document agrees with the engine, or leaves the case open:** add an entry to `docs/divergence_triage.json`, and explain it in [source notes](docs/source-notes.md). An entry that covers no difference fails the check.
 
-These entries are for day counts only. The schedules and the business days have no known difference, so a new one is a mistake to find. A new business-day convention goes into `BUSINESS_DAYS`, or into `BUSINESS_DAYS_NOT_COMPARED` with a reason.
+These entries are for day counts only. The schedules, the business days, the rolls and the adjusted schedules have no known difference, so a new one is a mistake to find. A new business-day convention goes into `BUSINESS_DAYS`, or into `BUSINESS_DAYS_NOT_COMPARED` with a reason. A new roll goes into `ROLLS` or `ROLLS_NOT_COMPARED` in the same way.
 
 | Verdict | Meaning |
 | --- | --- |
