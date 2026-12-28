@@ -14,11 +14,14 @@ from repo_tree import read, write
 from fin_conventions import (
     Period,
     UnsupportedConvention,
+    load_day_counts,
     load_frequencies,
+    load_rolls,
     load_stubs,
     periods_per_year,
     schedule,
     shift,
+    year_fraction,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -519,7 +522,7 @@ GOOD: dict[str, Any] = {
             for wrong in (datetime(2024, 5, 15), "2024-05-15", 20240515)
         ),
         *(("multiplier", wrong) for wrong in (True, 3.0, "3", None)),
-        *(("end_of_month", wrong) for wrong in (1, 0, None, "no")),
+        *(("end_of_month", wrong) for wrong in (1, 0, "no")),
     ],
 )
 def test_wrong_type(name: str, wrong: Any) -> None:
@@ -555,10 +558,230 @@ def test_shift_refuses(
 
 
 def test_nothing_has_a_default_that_changes_the_dates() -> None:
-    with pytest.raises(TypeError, match="end_of_month"):
-        schedule(FREQUENCIES["M"], date(2024, 1, 1), date(2024, 2, 1), multiplier=1)
+    given = FREQUENCIES["M"], date(2024, 1, 1), date(2024, 2, 1)
+    with pytest.raises(ValueError, match="^either end_of_month or roll must be given$"):
+        schedule(*given, multiplier=1)
+    with pytest.raises(ValueError, match="^either end_of_month or roll must be given$"):
+        shift(given[1], 1, given[0], multiplier=1)
     with pytest.raises(TypeError, match="multiplier"):
         schedule(FREQUENCIES["M"], date(2024, 1, 1), date(2024, 2, 1), end_of_month=False)
+
+
+# --- schedules on a roll
+
+ROLLS = load_rolls(CONVENTIONS)
+ON_A_ROLL = load_json(ROOT, "tests/fixtures/engine/roll_schedules.json")
+ROLL_ROWS = pytest.mark.parametrize(
+    "row", ON_A_ROLL, ids=lambda row: f"{row['from']} {row['roll']}"
+)
+
+
+def rolling(
+    effective: str, termination: str, multiplier: int, unit: str, roll: str, **options: Any
+) -> tuple[Period, ...]:
+    return schedule(
+        FREQUENCIES[unit],
+        day(effective),
+        day(termination),
+        multiplier=multiplier,
+        roll=ROLLS[roll],
+        **options,
+    )
+
+
+@ROLL_ROWS
+def test_reference_schedule_on_a_roll(row: dict[str, Any]) -> None:
+    periods = rolling(row["from"], row["dates"][-1], row["months"], "M", row["roll"])
+    assert dates(periods) == [row["from"], *row["dates"]]
+    assert kinds(periods) == ["regular"] * 4
+    assert [notional(p) for p in periods] == [[[str(p.start), str(p.end)]] for p in periods]
+
+
+@ROLL_ROWS
+def test_reference_dates_by_shift(row: dict[str, Any]) -> None:
+    options = {"multiplier": row["months"], "roll": ROLLS[row["roll"]]}
+    moved = [str(shift(day(row["from"]), n, FREQUENCIES["M"], **options)) for n in range(5)]
+    assert moved == [row["from"], *row["dates"]]
+    end = day(row["dates"][-1])
+    back = [str(shift(end, -n, FREQUENCIES["M"], **options)) for n in range(5)]
+    assert back == moved[::-1]
+
+
+def test_an_odd_period_at_each_end_of_a_roll() -> None:
+    inner = {"first_regular_start": day("2027-03-17"), "last_regular_end": day("2027-12-15")}
+    periods = rolling("2027-02-01", "2028-01-20", 3, "M", "IMM", **inner)
+    assert dates(periods) == [
+        "2027-02-01",
+        "2027-03-17",
+        "2027-06-16",
+        "2027-09-15",
+        "2027-12-15",
+        "2028-01-20",
+    ]
+    assert kinds(periods) == ["short", *["regular"] * 3, "short"]
+    # The third Wednesdays around them, and not a date three months from the inner end.
+    assert notional(periods[0]) == [["2026-12-16", "2027-03-17"]]
+    assert notional(periods[-1]) == [["2027-12-15", "2028-03-15"]]
+    record = load_day_counts(CONVENTIONS)["ACT/ACT.ICMA"]
+    first = periods[0]
+    interest = year_fraction(record, first.start, first.end, schedule=periods, frequency=4)
+    assert (interest.numerator, interest.denominator) == (11, 91)  # 44 days of 4 times 91
+
+
+@pytest.mark.parametrize(
+    ("stub", "effective", "termination", "expected", "around"),
+    [
+        (
+            "ShortInitial",
+            "2027-02-01",
+            "2027-09-15",
+            ["2027-03-17", "2027-06-16"],
+            [["2026-12-16", "2027-03-17"]],
+        ),
+        (
+            "LongInitial",
+            "2027-02-01",
+            "2027-09-15",
+            ["2027-06-16"],
+            [["2026-12-16", "2027-03-17"], ["2027-03-17", "2027-06-16"]],
+        ),
+        (
+            "ShortFinal",
+            "2027-03-17",
+            "2027-11-01",
+            ["2027-06-16", "2027-09-15"],
+            [["2027-09-15", "2027-12-15"]],
+        ),
+        (
+            "LongFinal",
+            "2027-03-17",
+            "2027-11-01",
+            ["2027-06-16"],
+            [["2027-06-16", "2027-09-15"], ["2027-09-15", "2027-12-15"]],
+        ),
+    ],
+)
+def test_stubs_on_a_roll(
+    stub: str, effective: str, termination: str, expected: list[str], around: list[list[str]]
+) -> None:
+    periods = rolling(effective, termination, 3, "M", "IMM", stub=STUBS[stub])
+    assert dates(periods) == [effective, *expected, termination]
+    assert notional(periods[0 if stub.endswith("Initial") else -1]) == around
+
+
+def test_a_year_on_a_roll() -> None:
+    periods = rolling("2026-12-16", "2028-12-20", 1, "Y", "IMM")
+    assert dates(periods) == ["2026-12-16", "2027-12-15", "2028-12-20"]
+
+
+def test_a_weekday_roll_changes_nothing_but_checks_the_anchor() -> None:
+    assert rolling("2027-03-15", "2027-04-26", 2, "W", "MON") == build(
+        "2027-03-15", "2027-04-26", 2, "W"
+    )
+    # The other end of a stub can be any day.
+    periods = rolling("2027-03-15", "2027-04-01", 1, "W", "MON", stub=STUBS["ShortFinal"])
+    assert dates(periods) == ["2027-03-15", "2027-03-22", "2027-03-29", "2027-04-01"]
+
+
+@pytest.mark.parametrize(("unit", "multiplier"), [("D", 9), ("W", 2), ("T", 1)])
+def test_no_roll(unit: str, multiplier: int) -> None:
+    given = "2027-03-15", "2027-09-11" if unit == "D" else "2027-04-26", multiplier, unit
+    assert rolling(*given, "NONE") == build(*given)
+
+
+ANY_MONTH = "the roll gives a day for each month, but the unit is "
+ROLL_REFUSED: dict[str, tuple[Any, str]] = {
+    "both": (
+        lambda: rolling("2027-02-28", "2027-05-30", 3, "M", "30", end_of_month=False),
+        "^end_of_month and roll answer the same question",
+    ),
+    "by_month_with_days": (lambda: rolling("2027-02-28", "2027-05-30", 1, "D", "30"), "day"),
+    "by_month_with_weeks": (lambda: rolling("2027-03-17", "2027-05-30", 1, "W", "IMM"), "week"),
+    "by_month_with_a_term": (lambda: rolling("2027-02-28", "2027-05-30", 1, "T", "EOM"), "term"),
+    "weekday_with_days": (
+        lambda: rolling("2027-03-15", "2027-03-22", 7, "D", "MON"),
+        "^the roll is a weekday, but the unit is day$",
+    ),
+    "weekday_with_months": (
+        lambda: rolling("2027-03-15", "2027-04-15", 1, "M", "MON"),
+        "^the roll is a weekday, but the unit is month$",
+    ),
+    "weekday_with_a_term": (
+        lambda: rolling("2027-03-15", "2027-04-15", 1, "T", "MON"),
+        "^the roll is a weekday, but the unit is term$",
+    ),
+    "none_with_months": (
+        lambda: rolling("2027-03-15", "2027-04-15", 1, "M", "NONE"),
+        "with the unit month, give end_of_month instead$",
+    ),
+    "none_with_years": (
+        lambda: rolling("2027-03-15", "2028-03-15", 1, "Y", "NONE"),
+        "with the unit year, give end_of_month instead$",
+    ),
+    "start_off_the_roll": (
+        lambda: rolling("2027-03-16", "2027-06-16", 3, "M", "IMM"),
+        r"^the start of the regular periods \(2027-03-16\) is not on the roll, "
+        "which gives 2027-03-17 in its month$",
+    ),
+    "end_off_the_roll": (
+        lambda: rolling("2027-02-28", "2027-05-28", 3, "M", "30"),
+        r"^the end of the regular periods \(2027-05-28\) is not on the roll, "
+        "which gives 2027-05-30 in its month$",
+    ),
+    "stub_counted_from_off_the_roll": (
+        lambda: rolling("2027-01-01", "2027-05-31", 3, "M", "30", stub=STUBS["ShortInitial"]),
+        r"^termination \(2027-05-31\) is not on the roll, which gives 2027-05-30 in its month$",
+    ),
+    "weekday_off_the_roll": (
+        lambda: rolling("2027-03-16", "2027-03-30", 1, "W", "MON"),
+        r"\(2027-03-16\) is not on the roll: it is a tuesday, and not a monday$",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", ROLL_REFUSED)
+def test_refused_on_a_roll(name: str) -> None:
+    call, message = ROLL_REFUSED[name]
+    expected = f"^{ANY_MONTH}{message}$" if name.startswith("by_month") else message
+    with pytest.raises(ValueError, match=expected) as caught:
+        call()
+    assert type(caught.value) is ValueError
+
+
+def test_a_chained_roll_is_refused_for_every_unit() -> None:
+    chained = {"rule": {"kind": "chained"}}
+    for unit in FREQUENCIES.values():
+        with pytest.raises(ValueError, match="chained_dates"):
+            schedule(unit, day("2027-01-01"), day("2027-02-01"), multiplier=1, roll=chained)
+
+
+@pytest.mark.parametrize(
+    ("rule", "named"),
+    [
+        ({"kind": "lunar"}, "lunar"),
+        ({"kind": "weekday", "weekday": "holiday"}, "holiday"),
+        ({"kind": "end_of_month", "months": [3]}, "months"),
+        ({"kind": "end_of_month", "business_day_offset": 1}, "business_day_offset"),
+    ],
+)
+def test_a_roll_that_is_not_implemented(rule: dict[str, Any], named: str) -> None:
+    unit = "W" if rule["kind"] == "weekday" else "M"
+    with pytest.raises(UnsupportedConvention, match=f"^{named}$"):
+        shift(day("2027-03-31"), 1, FREQUENCIES[unit], multiplier=1, roll={"rule": rule})
+
+
+def test_a_month_without_the_weekday_of_the_roll_is_refused() -> None:
+    fifth = {"rule": {"kind": "nth_weekday_of_month", "weekday": "wednesday", "nth": 5}}
+    with pytest.raises(ValueError, match="^2027-04 is too short for the roll"):
+        shift(day("2027-03-31"), 1, FREQUENCIES["M"], multiplier=1, roll=fifth)
+
+
+def test_a_roll_reaches_the_end_of_the_calendar() -> None:
+    given = {"multiplier": 1, "roll": ROLLS["EOM"]}
+    with pytest.raises(ValueError, match="is outside the calendar"):
+        shift(date.max, 1, FREQUENCIES["M"], **given)
+    periods = rolling("9999-10-31", "9999-12-31", 1, "M", "EOM")
+    assert dates(periods) == ["9999-10-31", "9999-11-30", "9999-12-31"]
 
 
 def test_a_record_that_is_not_implemented() -> None:

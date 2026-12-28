@@ -673,6 +673,14 @@
     {
       "file": "schema.json",
       "contains": "\"chained\""
+    },
+    {
+      "file": "fin_conventions/schedule.py",
+      "contains": "roll: Mapping[str, Any] | None = None"
+    },
+    {
+      "file": "tests/fixtures/engine/roll_schedules.json",
+      "contains": "\"2027-05-30\""
     }
   ]
 }

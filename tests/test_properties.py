@@ -404,6 +404,28 @@ BY_MONTH = sorted(
 months = st.tuples(st.integers(1, 9999), st.integers(1, 12))
 
 
+@given(plans("MY"))
+def test_a_roll_on_the_day_of_the_anchor_changes_nothing(plan: Plan) -> None:
+    """Notional periods included. The other end can be a shorter month, so the later day counts."""
+    if plan.stub is None:
+        ends = plan.first or plan.effective, plan.last or plan.termination
+        number = max(day.day for day in ends)
+    else:
+        number = (plan.termination if plan.stub.endswith("Initial") else plan.effective).day
+    same_day = {"rule": {"kind": "day_of_month", "day": number}}
+    periods = schedule(
+        FREQUENCIES[plan.unit],
+        plan.effective,
+        plan.termination,
+        multiplier=plan.multiplier,
+        roll=ROLLS["EOM"] if plan.end_of_month else ROLLS.get(str(number), same_day),
+        stub=None if plan.stub is None else STUBS[plan.stub],
+        first_regular_start=plan.first,
+        last_regular_end=plan.last,
+    )
+    assert periods == plan.periods()
+
+
 @given(months, st.sampled_from(BY_MONTH))
 def test_a_roll_lies_in_its_month(month: tuple[int, int], name: str) -> None:
     result = roll_date(ROLLS[name], *month)

@@ -5,8 +5,9 @@ is 30 September, and two months after it is 31 October. Counting on from 30 Sept
 30 October instead, and the end of the month would be lost for good.
 
 The dates are unadjusted: weekends and holidays play no part. Nothing here guesses. When the
-regular periods do not fill the schedule, the caller says where the odd one goes, and the caller
-always says whether the dates stay at the end of the month.
+regular periods do not fill the schedule, the caller says where the odd one goes. The caller also
+always says on which day of a month the dates fall: either whether they stay at the end of the
+month, or by a roll, a record that gives one day for each month.
 
 An odd period also carries the regular periods that it lies in, because some day counts divide by
 their length. They are counted from the anchor of the schedule, like every other date, and not
@@ -24,13 +25,16 @@ from pathlib import Path
 from typing import Any
 
 from fin_conventions._shared import (
+    WEEKDAYS,
     UnsupportedConvention,
     check_date,
     is_integer,
     load_records,
 )
+from fin_conventions.roll import is_by_month, roll_date, weekday_number
 
-_DAYS = {"day": 1, "week": 7}
+_WEEK = "week"
+_DAYS = {"day": 1, _WEEK: 7}
 _MONTHS = {"month": 1, "year": 12}
 _WHOLE_TERM = "term"
 
@@ -74,13 +78,31 @@ def _is_end_of_month(day: date) -> bool:
 
 @dataclass(frozen=True)
 class _Step:
-    """One regular period: a number of units, and what happens at the end of a month."""
+    """One regular period: a number of units, and the day of a month on which it ends."""
 
     unit: str
     count: int
     end_of_month: bool
+    roll: Mapping[str, Any] | None
+
+    def _check_roll(self, roll: Mapping[str, Any], name: str, anchor: date) -> None:
+        if self.unit in _MONTHS:
+            expected = roll_date(roll, anchor.year, anchor.month)
+            if anchor != expected:
+                raise ValueError(
+                    f"{name} ({anchor}) is not on the roll, which gives {expected} in its month"
+                )
+        elif "weekday" in roll["rule"]:
+            weekday = roll["rule"]["weekday"]
+            if anchor.weekday() != weekday_number(weekday):
+                actual = WEEKDAYS[anchor.weekday()]
+                raise ValueError(
+                    f"{name} ({anchor}) is not on the roll: it is a {actual}, and not a {weekday}"
+                )
 
     def check_anchor(self, name: str, anchor: date) -> None:
+        if self.roll is not None:
+            self._check_roll(self.roll, name, anchor)
         if self.end_of_month and not _is_end_of_month(anchor):
             raise ValueError(f"end_of_month is True, but {name} ({anchor}) does not end its month")
 
@@ -96,16 +118,16 @@ class _Step:
         year, month = months // 12, months % 12 + 1
         if not date.min.year <= year <= date.max.year:
             return None
+        if self.roll is not None:
+            return roll_date(self.roll, year, month)
         last = monthrange(year, month)[1]
         return date(year, month, last if self.end_of_month else min(anchor.day, last))
 
 
-def _step(frequency: Mapping[str, Any], multiplier: int, end_of_month: bool) -> _Step:
-    """Check what the caller says about one period. A step in terms is never taken."""
+def _length(frequency: Mapping[str, Any], multiplier: int) -> tuple[str, int]:
+    """The unit of one period and how many of them it has, after checking what the caller says."""
     if not is_integer(multiplier):
         raise TypeError(f"multiplier must be an integer, not {type(multiplier).__name__}")
-    if not isinstance(end_of_month, bool):
-        raise TypeError(f"end_of_month must be True or False, not {type(end_of_month).__name__}")
     unit = frequency["period"]["unit"]
     if unit not in (*_DAYS, *_MONTHS, _WHOLE_TERM):
         raise UnsupportedConvention(unit)
@@ -113,9 +135,49 @@ def _step(frequency: Mapping[str, Any], multiplier: int, end_of_month: bool) -> 
         raise ValueError(f"multiplier is {multiplier}, and must be at least 1")
     if unit == _WHOLE_TERM and multiplier != 1:
         raise ValueError(f"multiplier is {multiplier}, and must be 1 for the unit {unit}")
-    if end_of_month and unit not in _MONTHS:
-        raise ValueError(f"end_of_month is True, but the unit is {unit}")
-    return _Step(unit, multiplier * frequency["period"]["multiplier"], end_of_month)
+    return unit, multiplier * frequency["period"]["multiplier"]
+
+
+def _check_roll_and_unit(roll: Mapping[str, Any], unit: str) -> None:
+    """A roll must say something about periods of this unit, and all that they need."""
+    by_month, kind = is_by_month(roll), roll["rule"]["kind"]
+    if kind == "chained":
+        raise ValueError(
+            "the roll is chained: its dates depend on business days, and chained_dates gives them"
+        )
+    if by_month and unit not in _MONTHS:
+        raise ValueError(f"the roll gives a day for each month, but the unit is {unit}")
+    if kind == "weekday" and unit != _WEEK:
+        raise ValueError(f"the roll is a weekday, but the unit is {unit}")
+    if kind == "none" and unit in _MONTHS:
+        raise ValueError(
+            f"the roll is {kind}, which does not say what a short month does: with the unit "
+            f"{unit}, give end_of_month instead"
+        )
+
+
+def _step(
+    frequency: Mapping[str, Any],
+    multiplier: int,
+    end_of_month: bool | None,
+    roll: Mapping[str, Any] | None,
+) -> _Step:
+    """Check what the caller says about one period. A step in terms is never taken."""
+    unit, count = _length(frequency, multiplier)
+    if roll is None:
+        if end_of_month is None:
+            raise ValueError("either end_of_month or roll must be given")
+        if not isinstance(end_of_month, bool):
+            raise TypeError(
+                f"end_of_month must be True or False, not {type(end_of_month).__name__}"
+            )
+        if end_of_month and unit not in _MONTHS:
+            raise ValueError(f"end_of_month is True, but the unit is {unit}")
+        return _Step(unit, count, end_of_month, None)
+    if end_of_month is not None:
+        raise ValueError("end_of_month and roll answer the same question: give only one of them")
+    _check_roll_and_unit(roll, unit)
+    return _Step(unit, count, False, roll)
 
 
 def shift(
@@ -124,13 +186,16 @@ def shift(
     frequency: Mapping[str, Any],
     *,
     multiplier: int,
-    end_of_month: bool,
+    end_of_month: bool | None = None,
+    roll: Mapping[str, Any] | None = None,
 ) -> date:
     """The date that lies a number of periods after anchor, or before it when periods is negative.
 
-    One period is multiplier times the unit of the frequency record. With months and years, the
-    result keeps the day of anchor, or takes the last day of a month that is too short. With
-    end_of_month, it is always the last day of its month, and anchor must be one too.
+    One period is multiplier times the unit of the frequency record. Either end_of_month or roll
+    must be given, and never both. With months and years and end_of_month=False, the result keeps
+    the day of anchor, or takes the last day of a month that is too short. With end_of_month=True,
+    it is always the last day of its month, and anchor must be one too. With a roll that gives a
+    day for each month, the result is that day in its month, and anchor must be on the roll too.
 
     Raises TypeError when an input has the wrong type, ValueError when the inputs do not fit
     together or the result is outside Python's calendar, and UnsupportedConvention when the unit
@@ -139,7 +204,7 @@ def shift(
     check_date("anchor", anchor)
     if not is_integer(periods):
         raise TypeError(f"periods must be an integer, not {type(periods).__name__}")
-    step = _step(frequency, multiplier, end_of_month)
+    step = _step(frequency, multiplier, end_of_month, roll)
     if step.unit == _WHOLE_TERM:
         raise ValueError(f"the unit {step.unit} has no length of its own")
     step.check_anchor("anchor", anchor)
@@ -158,10 +223,10 @@ def periods_per_year(frequency: Mapping[str, Any], *, multiplier: int) -> int:
     year, TypeError when multiplier is not an integer, and UnsupportedConvention when the unit is
     not implemented.
     """
-    step = _step(frequency, multiplier, end_of_month=False)
-    if step.unit not in _MONTHS:
-        raise ValueError(f"the unit is {step.unit}, and only months and years divide a year")
-    months = step.count * _MONTHS[step.unit]
+    unit, count = _length(frequency, multiplier)
+    if unit not in _MONTHS:
+        raise ValueError(f"the unit is {unit}, and only months and years divide a year")
+    months = count * _MONTHS[unit]
     if months > 12 or 12 % months:
         raise ValueError(f"periods of {months} months do not divide a year")
     return 12 // months
@@ -285,17 +350,25 @@ def schedule(
     termination: date,
     *,
     multiplier: int,
-    end_of_month: bool,
+    end_of_month: bool | None = None,
+    roll: Mapping[str, Any] | None = None,
     stub: Mapping[str, Any] | None = None,
     first_regular_start: date | None = None,
     last_regular_end: date | None = None,
 ) -> tuple[Period, ...]:
     """The periods from effective to termination, in order and without a gap.
 
-    One regular period is multiplier times the unit of the frequency record. end_of_month says
-    whether a date at the end of its month stays there. It has no default, because the dates
-    alone do not tell: three months after 30 November is the end of February either way, but
-    three more months lead to 30 May or to 31 May.
+    One regular period is multiplier times the unit of the frequency record. Either end_of_month
+    or roll must be given, because the dates alone do not tell: three months after 30 November is
+    the end of February either way, but three more months lead to 30 May or to 31 May. Both answer
+    this question, so giving both is refused.
+
+    end_of_month says whether a date at the end of its month stays there. roll is a roll record.
+    When it gives a day for each month, every regular date is that day in its month, so a schedule
+    that rolls on the 30th goes from 28 February to 30 May. When it is a weekday, the unit must be
+    the week. When it is none, the unit must be the day, the week or the term. The day that the
+    dates are counted from must lie on the roll. It is never moved there: where it does not, the
+    period is odd, and an inner date says so.
 
     What does not fill a regular period goes where stub says, a stub record. The regular periods
     are then counted from the other end of the schedule. first_regular_start and last_regular_end
@@ -315,7 +388,7 @@ def schedule(
     ):
         if day is not None:
             check_date(name, day)
-    step = _step(frequency, multiplier, end_of_month)
+    step = _step(frequency, multiplier, end_of_month, roll)
     if termination <= effective:
         raise ValueError(f"termination ({termination}) is not after effective ({effective})")
 
