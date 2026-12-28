@@ -21,12 +21,14 @@ from fin_conventions import (
     UnsupportedConvention,
     adjust,
     adjust_schedule,
+    chained_dates,
     load_business_days,
     load_calendars,
     load_frequencies,
     load_rolls,
     load_stubs,
     schedule,
+    shift,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +38,8 @@ ROLLS = load_rolls(ROOT / "conventions.json")
 STUBS = load_stubs(ROOT / "conventions.json")
 CALENDARS = load_calendars(ROOT / "tools/settlement_calendar_snapshot.json")
 REFERENCE = load_json(ROOT, "tests/fixtures/engine/adjusted_schedules.json")
-CHAINED = {"adjustment": {"direction": "following", "stay_in_month": True, "chained": True}}
+CHAINED = RECORDS["FRN"]
+ONE_BY_ONE = load_json(ROOT, "tests/fixtures/engine/chained_dates.json")
 
 
 def on(text: str) -> date:
@@ -244,3 +247,196 @@ def test_each_date_moves_as_it_does_alone() -> None:
     assert [part.end for part in result[:-1]] == alone
     assert result[0].start == adjust(RECORDS["PRECEDING"], periods[0].start, euta)
     assert result[-1].end == adjust(RECORDS["FOLLOWING"], periods[-1].end, euta)
+
+
+# --- dates that are counted from each other
+
+
+def chain(
+    joint: BusinessCalendar, start: str, count: int, months: int = 1, unit: str = "M"
+) -> list[tuple[str, str | None]]:
+    dates = chained_dates(
+        CHAINED, FREQUENCIES[unit], on(start), count, multiplier=months, calendar=joint
+    )
+    return [(str(there.date), there.evidence) for there in dates]
+
+
+def invented(tmp_path: Path, *closures: str, **changes: Any) -> BusinessCalendar:
+    made = calendar(closures=closed(*closures), **changes)
+    return load_calendars(write(tmp_path / "file.json", made)).joint("ZZ-TEST")
+
+
+CHAINS = pytest.mark.parametrize(
+    "row", ONE_BY_ONE, ids=lambda row: f"{'+'.join(row['calendars'])} {row['start']}"
+)
+
+
+@CHAINS
+def test_reference_dates_that_are_chained(row: dict[str, Any]) -> None:
+    joint = CALENDARS.joint(row["calendars"])
+    found = chain(joint, row["start"], len(row["dates"]), row["months"])
+    assert found == list(zip(row["dates"], row["evidence"], strict=True))
+
+
+@CHAINS
+def test_the_same_dates_counted_from_the_start(row: dict[str, Any]) -> None:
+    """The other column of the reference: what a convention gives that is not chained."""
+    joint, start = CALENDARS.joint(row["calendars"]), on(row["start"])
+    options = {"multiplier": row["months"], "end_of_month": False}
+    counted = [
+        shift(start, n, FREQUENCIES["M"], **options) for n in range(1, len(row["dates"]) + 1)
+    ]
+    found = [str(adjust(RECORDS["MODFOLLOWING"], day, joint).date) for day in counted]
+    assert found == row["modified_following_from_start"]
+
+
+def test_the_reference_values_tell_the_two_apart() -> None:
+    apart = [row["dates"] != row["modified_following_from_start"] for row in ONE_BY_ONE]
+    assert apart == [True, True, False, False, True, False, True]
+
+
+def test_a_date_that_moved_shifts_the_next_one() -> None:
+    """15 May 2027 is a Saturday, so the next date is counted from Monday the 17th."""
+    euta = CALENDARS.joint("EUTA")
+    assert [day for day, _ in chain(euta, "2027-04-15", 2)] == ["2027-05-17", "2027-06-17"]
+
+
+def test_a_month_without_the_day(tmp_path: Path) -> None:
+    """2050-01-30 is a Sunday. February has no 30th, and its 28th is a Monday."""
+    joint = invented(tmp_path)
+    expected = ["2050-02-28", "2050-03-31", "2050-04-29", "2050-05-31"]
+    assert [day for day, _ in chain(joint, "2050-01-30", 4)] == expected
+    # The last business day of February, and not the last day.
+    joint = invented(tmp_path, "2050-02-28")
+    assert [day for day, _ in chain(joint, "2050-01-30", 1)] == ["2050-02-25"]
+
+
+def test_turning_back_reaches_the_last_business_day_and_stays_there(tmp_path: Path) -> None:
+    """30 April 2050 is a Saturday, and the next business day is in May."""
+    joint = invented(tmp_path, "2050-03-31")
+    # 30 March is the last business day of its month, because the 31st is closed.
+    assert [day for day, _ in chain(joint, "2050-03-30", 3)] == [
+        "2050-04-29",
+        "2050-05-31",
+        "2050-06-30",
+    ]
+    # With the 31st open, 30 March is not the last one. The 30th is a Saturday, and turns back.
+    joint = invented(tmp_path)
+    assert [day for day, _ in chain(joint, "2050-03-30", 2)] == ["2050-04-29", "2050-05-31"]
+
+
+def test_the_end_of_the_month_stays_after_a_longer_month(tmp_path: Path) -> None:
+    """From 28 February 2050, a Monday, the day number alone would give 28 March."""
+    joint = invented(tmp_path)
+    expected = ["2050-03-31", "2050-04-29", "2050-05-31", "2050-06-30", "2050-07-29"]
+    assert [day for day, _ in chain(joint, "2050-02-28", 5)] == expected
+
+
+def test_a_start_after_the_last_business_day(tmp_path: Path) -> None:
+    """Saturday 30 April 2050 is not the last business day of April. The 29th is."""
+    joint = invented(tmp_path)
+    assert [day for day, _ in chain(joint, "2050-04-30", 2)] == ["2050-05-30", "2050-06-30"]
+    assert [day for day, _ in chain(joint, "2050-04-29", 2)] == ["2050-05-31", "2050-06-30"]
+
+
+def test_a_doubtful_day_at_the_end_of_the_month_counts(tmp_path: Path) -> None:
+    """Whether 10 January ends its month depends on the 31st, and so do all later dates."""
+    doubtful = [*closed("2050-01-31", evidence="predicted"), *closed("2050-03-30")]
+    made = calendar(closures=doubtful, ad_hoc_closures=closed("2050-04-29", evidence="tentative"))
+    joint = load_calendars(write(tmp_path / "file.json", made)).joint("ZZ-TEST")
+    assert chain(joint, "2050-01-10", 2) == [
+        ("2050-02-10", "predicted"),
+        ("2050-03-10", "predicted"),
+    ]
+    # Counted from February, the 31st of January plays no part.
+    assert chain(joint, "2050-02-10", 3) == [
+        ("2050-03-10", "published"),
+        ("2050-04-11", "published"),
+        ("2050-05-11", "tentative"),
+    ]
+
+
+def test_the_month_of_a_date_that_stays_at_the_end_is_not_looked_at_again(tmp_path: Path) -> None:
+    """Only the days from the end of the next month back to its last business day are."""
+    made = calendar(
+        closures=closed("2050-03-31"),
+        ad_hoc_closures=closed("2050-03-29", evidence="predicted"),
+    )
+    joint = load_calendars(write(tmp_path / "file.json", made)).joint("ZZ-TEST")
+    assert chain(joint, "2050-02-28", 2) == [
+        ("2050-03-30", "published"),
+        ("2050-04-29", "published"),
+    ]
+
+
+def test_a_year_and_twelve_months_are_the_same() -> None:
+    euta = CALENDARS.joint("EUTA")
+    assert chain(euta, "2027-05-15", 4, 1, "Y") == chain(euta, "2027-05-15", 4, 12)
+
+
+def test_a_month_without_a_business_day_is_refused(tmp_path: Path) -> None:
+    february = [f"2050-02-{number:02}" for number in range(1, 29)]
+    joint = invented(tmp_path, *february)
+    for start in ("2050-01-10", "2050-01-30", "2050-01-31"):
+        with pytest.raises(ValueError, match="^no day of 2050-02 is a business day$"):
+            chain(joint, start, 1)
+
+
+def test_the_range_of_the_calendar_ends_the_dates(tmp_path: Path) -> None:
+    joint = invented(tmp_path)
+    assert len(chain(joint, "2050-06-15", 6)) == 6
+    with pytest.raises(OutOfRange):
+        chain(joint, "2050-06-15", 7)
+    with pytest.raises(OutOfRange):
+        chain(joint, "2049-12-15", 1)
+
+
+CHAIN: dict[str, Any] = {
+    "convention": CHAINED,
+    "frequency": FREQUENCIES["M"],
+    "start": date(2027, 1, 15),
+    "count": 2,
+    "multiplier": 1,
+    "calendar": CALENDARS.joint("EUTA"),
+}
+SIDEWAYS = {"adjustment": {"direction": "preceding", "stay_in_month": True, "chained": True}}
+LEAVES = {"adjustment": {"direction": "following", "stay_in_month": False, "chained": True}}
+
+
+@pytest.mark.parametrize(
+    ("name", "wrong", "error", "message"),
+    [
+        ("convention", RECORDS["MODFOLLOWING"], ValueError, "^the convention is not chained"),
+        ("convention", RECORDS["NONE"], ValueError, "^the convention is not chained"),
+        ("convention", SIDEWAYS, UnsupportedConvention, "not following in its month"),
+        ("convention", LEAVES, UnsupportedConvention, "not following in its month"),
+        ("frequency", FREQUENCIES["W"], ValueError, "^the unit is week, and a chained"),
+        ("frequency", FREQUENCIES["D"], ValueError, "^the unit is day, and a chained"),
+        ("frequency", FREQUENCIES["T"], ValueError, "^the unit is term, and a chained"),
+        ("start", "2027-01-15", TypeError, "^start must be a datetime.date, not str$"),
+        ("count", 0, ValueError, "^count is 0, and must be at least 1$"),
+        ("count", True, TypeError, "^count must be an integer, not bool$"),
+        ("count", 2.0, TypeError, "^count must be an integer, not float$"),
+        ("multiplier", 0, ValueError, "^multiplier is 0, and must be at least 1$"),
+        ("multiplier", "1", TypeError, "^multiplier must be an integer, not str$"),
+        ("multiplier", 100_000, ValueError, "^the date after 2027-01-15 is outside the calendar$"),
+        ("calendar", None, MissingInput, "^calendar$"),
+        ("calendar", "EUTA", TypeError, "^calendar must be a BusinessCalendar, not str$"),
+    ],
+)
+def test_chained_dates_refuses(
+    name: str, wrong: Any, error: type[Exception], message: str
+) -> None:
+    given = {**CHAIN, name: wrong}
+    positional = [given.pop(key) for key in ("convention", "frequency", "start", "count")]
+    with pytest.raises(error, match=message) as caught:
+        chained_dates(*positional, **given)
+    assert type(caught.value) is error
+
+
+def test_the_records_say_that_the_rule_is_a_reading() -> None:
+    for record in (RECORDS["FRN"], ROLLS["FRN"]):
+        assert record["source"]["version"] is None and not record["source"]["licensed"]
+        assert "has not read" in record["note"]
+    for said in ("This is a reading", "not MODFOLLOWING", "Nothing independent confirms"):
+        assert said in RECORDS["FRN"]["note"]

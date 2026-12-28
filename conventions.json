@@ -1014,6 +1014,42 @@
           "last_checked": "2026-12-28"
         },
         "note": "The date stays where it is, on a business day or not. No calendar is needed."
+      },
+      {
+        "id": "FRN",
+        "family": "business_day",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "FRN"
+          ],
+          "document": [
+            "FRN Convention",
+            "Floating Rate Convention",
+            "Eurodollar Convention"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "adjustment": {
+          "direction": "following",
+          "stay_in_month": true,
+          "chained": true
+        },
+        "source": {
+          "document": "PACCAR Financial Europe B.V., Terms and Conditions of the Notes, Exhibit 4(h)",
+          "version": null,
+          "section": "Condition 2(a), \"Business Day Convention\", paragraph (iv), and \"Interest Payment Date\"",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "reference": "Deere & Company and others, Terms and Conditions of the Notes, Exhibit 4.3, Condition 2(a)",
+          "last_checked": "2026-12-28"
+        },
+        "note": "The rule comes from the public terms of two bond programmes, which word it alike. FpML only points to section 4.11 of the 2000 ISDA Definitions, a licensed text that this project has not read. Each date is counted from the date before it, after that one was adjusted. This is a reading: the terms count from the previous interest payment date, and do not use the word adjusted. So it is not MODFOLLOWING, where a date that moved does not shift the next one. Once a date is the last business day of its month, or the start is, every later date is too. Nothing independent confirms the record. See docs/source-notes.md."
       }
     ],
     "roll": [
@@ -2278,6 +2314,40 @@
           "last_checked": "2026-12-28"
         },
         "note": "No roll. FpML gives daily periods as the example. It says nothing about a short month, so a schedule in months or years needs another roll, or an answer to whether its dates stay at the end of the month."
+      },
+      {
+        "id": "FRN",
+        "family": "roll",
+        "aliases": {
+          "quantlib": [],
+          "fpml": [
+            "FRN"
+          ],
+          "document": [
+            "FRN Convention",
+            "Floating Rate Convention",
+            "Eurodollar Convention"
+          ]
+        },
+        "fpml_status": "in_scheme",
+        "rule": {
+          "kind": "chained"
+        },
+        "source": {
+          "document": "PACCAR Financial Europe B.V., Terms and Conditions of the Notes, Exhibit 4(h)",
+          "version": null,
+          "section": "Condition 2(a), \"Business Day Convention\", paragraph (iv), and \"Interest Payment Date\"",
+          "licensed": false
+        },
+        "verification": {
+          "class": "source_verified",
+          "basis": [
+            "defining_document"
+          ],
+          "reference": "Deere & Company and others, Terms and Conditions of the Notes, Exhibit 4.3, Condition 2(a)",
+          "last_checked": "2026-12-28"
+        },
+        "note": "The rule comes from the public terms of two bond programmes, which word it alike. FpML only points to section 4.11 of the 2000 ISDA Definitions, a licensed text that this project has not read. No day of the month is fixed, because each date is counted from the date before it, after that one was adjusted. The business-day convention FRN has the rule. See docs/source-notes.md."
       }
     ],
     "frequency": [

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fin_conventions._shared import MissingInput, UnsupportedConvention
-from fin_conventions.adjusted import AdjustedPeriod, adjust_schedule
+from fin_conventions.adjusted import AdjustedPeriod, adjust_schedule, chained_dates
 from fin_conventions.business_day import adjust, load_business_days
 from fin_conventions.calendars import (
     BusinessCalendar,
@@ -51,6 +51,7 @@ __all__ = [
     "YearFraction",
     "adjust",
     "adjust_schedule",
+    "chained_dates",
     "load_business_days",
     "load_calendars",
     "load_day_counts",

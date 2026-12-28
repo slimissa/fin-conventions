@@ -220,7 +220,7 @@ def test_unexpected_structure_cannot_run(tree: Path) -> None:
 
 def test_repository_gates() -> None:
     gates = read(ROOT / GATES)
-    assert gates["current_phase"] == "F2"
+    assert gates["current_phase"] == "F3"
     assert {gate["concept"]: gate["blocking_from"] for gate in gates["concepts"]} == {
         "day_count": "F5",
         "business_day": "F3",
@@ -248,6 +248,10 @@ def test_repository_coverage(capsys: pytest.CaptureFixture[str]) -> None:
     rows = capsys.readouterr().out.splitlines()
     assert [row.split(":")[0] for row in rows if "universe: absent" in row] == ["fixing"]
     assert [row for row in rows if "universe: partial" in row] == []
+    counted = "records 7 / covered 7 / verdicts 1 / missing 0 / total 8"
+    assert f"business_day: {counted} [gated since F3]" in rows
+    counted = "records 43 / covered 43 / verdicts 0 / missing 3 / total 46"
+    assert f"roll: {counted} [gated from F5]" in rows
 
 
 @pytest.mark.parametrize("name", ["coverage_gates.json", "mic_aliases.json"])

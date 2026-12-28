@@ -28,7 +28,8 @@ REFERENCE: list[dict[str, Any]] = json.loads(
     (ROOT / "tests/fixtures/engine/business_days.json").read_text(encoding="utf-8")
 )
 UNADJUSTED = "NONE"
-MOVING = sorted(RECORDS.keys() - {UNADJUSTED})
+CHAINED = "FRN"
+MOVING = sorted(RECORDS.keys() - {UNADJUSTED, CHAINED})
 
 
 def on(text: str) -> date:
@@ -105,7 +106,7 @@ def test_unknown_values_are_named(change: dict[str, Any], message: str) -> None:
 
 
 def test_a_chained_convention_is_not_for_one_date() -> None:
-    record = {"adjustment": {"direction": "following", "stay_in_month": True, "chained": True}}
+    record = RECORDS[CHAINED]
     for joint in (None, CALENDARS.joint("EUTA")):
         with pytest.raises(ValueError, match="chained_dates") as caught:
             adjust(record, on("2026-04-03"), joint)

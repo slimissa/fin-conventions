@@ -429,6 +429,7 @@ BUSINESS_DAYS = {
 }
 # The other records: the QuantLib names they have as aliases, and why they are not compared.
 BUSINESS_DAYS_NOT_COMPARED: dict[str, tuple[list[str], str]] = {
+    "FRN": ([], "each date depends on the one before, and QuantLib has no known counterpart"),
     "NEAREST": ([], "QuantLib's Nearest goes by the distance, and FpML's by the weekday"),
     "NONE": (["Unadjusted"], "nothing moves, so there is nothing to compare"),
 }

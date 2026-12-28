@@ -689,6 +689,18 @@
     {
       "file": "fin_conventions/adjusted.py",
       "contains": "no day is left between"
+    },
+    {
+      "file": "conventions.json",
+      "contains": "\"id\": \"FRN\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "This is a reading: the terms count from the previous interest payment date"
+    },
+    {
+      "file": "fin_conventions/adjusted.py",
+      "contains": "def chained_dates("
     }
   ]
 }

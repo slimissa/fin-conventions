@@ -20,7 +20,7 @@ from fin_conventions._shared import (
 )
 from fin_conventions.calendars import BusinessCalendar, BusinessDay, ReachedDay, weakest
 
-_FORWARD, _BACK = timedelta(days=1), timedelta(days=-1)
+FORWARD, BACK = timedelta(days=1), timedelta(days=-1)
 
 
 def load_business_days(path: str | Path) -> dict[str, dict[str, Any]]:
@@ -28,7 +28,7 @@ def load_business_days(path: str | Path) -> dict[str, dict[str, Any]]:
     return load_records(path, "business_day")
 
 
-def _look_until_open(
+def look_until_open(
     calendar: BusinessCalendar, day: date, step: timedelta, *, stay_in_month: bool
 ) -> list[BusinessDay]:
     """The days after a date, or before it, up to the first open one.
@@ -58,7 +58,7 @@ def check_convention(record: Mapping[str, Any], calendar: object) -> None:
     """Whether adjust can apply a record with a calendar, whatever the date is."""
     adjustment = record["adjustment"]
     direction = adjustment["direction"]
-    if "chained" in adjustment:
+    if adjustment.get("chained"):
         raise ValueError(
             "the convention is chained: a date depends on the one before it, and chained_dates "
             "gives them together"
@@ -80,7 +80,7 @@ def _step(adjustment: Mapping[str, Any], day: date) -> timedelta:
         forward = WEEKDAYS[day.weekday()] in adjustment["following_weekdays"]
     else:
         forward = direction == "following"
-    return _FORWARD if forward else _BACK
+    return FORWARD if forward else BACK
 
 
 def days_looked_at(
@@ -92,9 +92,9 @@ def days_looked_at(
     """
     looked = [calendar.look(day)]
     if not looked[-1].open:
-        looked += _look_until_open(calendar, day, step, stay_in_month=stay_in_month)
+        looked += look_until_open(calendar, day, step, stay_in_month=stay_in_month)
     if not looked[-1].open:
-        looked += _look_until_open(calendar, day, -step, stay_in_month=False)
+        looked += look_until_open(calendar, day, -step, stay_in_month=False)
     return looked
 
 

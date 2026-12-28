@@ -35,7 +35,8 @@ from fin_conventions.roll import is_by_month, roll_date, weekday_number
 
 _WEEK = "week"
 _DAYS = {"day": 1, _WEEK: 7}
-_MONTHS = {"month": 1, "year": 12}
+# How many months a unit has. No other unit has a number of them.
+MONTHS = {"month": 1, "year": 12}
 _WHOLE_TERM = "term"
 
 _REGULAR, _SHORT, _LONG = "regular", "short", "long"
@@ -90,6 +91,13 @@ def _is_end_of_month(day: date) -> bool:
     return day.day == monthrange(day.year, day.month)[1]
 
 
+def month_after(day: date, months: int) -> tuple[int, int] | None:
+    """The year and the month that lie so many months later, or None outside Python's calendar."""
+    count = day.year * 12 + day.month - 1 + months
+    year, month = count // 12, count % 12 + 1
+    return (year, month) if date.min.year <= year <= date.max.year else None
+
+
 @dataclass(frozen=True)
 class _Step:
     """One regular period: a number of units, and the day of a month on which it ends."""
@@ -100,7 +108,7 @@ class _Step:
     roll: Mapping[str, Any] | None
 
     def _check_roll(self, roll: Mapping[str, Any], name: str, anchor: date) -> None:
-        if self.unit in _MONTHS:
+        if self.unit in MONTHS:
             expected = roll_date(roll, anchor.year, anchor.month)
             if anchor != expected:
                 raise ValueError(
@@ -128,22 +136,22 @@ class _Step:
                 return anchor + timedelta(days=moved * _DAYS[self.unit])
             except OverflowError:
                 return None
-        months = anchor.year * 12 + anchor.month - 1 + moved * _MONTHS[self.unit]
-        year, month = months // 12, months % 12 + 1
-        if not date.min.year <= year <= date.max.year:
+        there = month_after(anchor, moved * MONTHS[self.unit])
+        if there is None:
             return None
+        year, month = there
         if self.roll is not None:
             return roll_date(self.roll, year, month)
         last = monthrange(year, month)[1]
         return date(year, month, last if self.end_of_month else min(anchor.day, last))
 
 
-def _length(frequency: Mapping[str, Any], multiplier: int) -> tuple[str, int]:
+def period_length(frequency: Mapping[str, Any], multiplier: int) -> tuple[str, int]:
     """The unit of one period and how many of them it has, after checking what the caller says."""
     if not is_integer(multiplier):
         raise TypeError(f"multiplier must be an integer, not {type(multiplier).__name__}")
     unit = frequency["period"]["unit"]
-    if unit not in (*_DAYS, *_MONTHS, _WHOLE_TERM):
+    if unit not in (*_DAYS, *MONTHS, _WHOLE_TERM):
         raise UnsupportedConvention(unit)
     if multiplier < 1:
         raise ValueError(f"multiplier is {multiplier}, and must be at least 1")
@@ -159,11 +167,11 @@ def _check_roll_and_unit(roll: Mapping[str, Any], unit: str) -> None:
         raise ValueError(
             "the roll is chained: its dates depend on business days, and chained_dates gives them"
         )
-    if by_month and unit not in _MONTHS:
+    if by_month and unit not in MONTHS:
         raise ValueError(f"the roll gives a day for each month, but the unit is {unit}")
     if kind == "weekday" and unit != _WEEK:
         raise ValueError(f"the roll is a weekday, but the unit is {unit}")
-    if kind == "none" and unit in _MONTHS:
+    if kind == "none" and unit in MONTHS:
         raise ValueError(
             f"the roll is {kind}, which does not say what a short month does: with the unit "
             f"{unit}, give end_of_month instead"
@@ -177,7 +185,7 @@ def _step(
     roll: Mapping[str, Any] | None,
 ) -> _Step:
     """Check what the caller says about one period. A step in terms is never taken."""
-    unit, count = _length(frequency, multiplier)
+    unit, count = period_length(frequency, multiplier)
     if roll is None:
         if end_of_month is None:
             raise ValueError("either end_of_month or roll must be given")
@@ -185,7 +193,7 @@ def _step(
             raise TypeError(
                 f"end_of_month must be True or False, not {type(end_of_month).__name__}"
             )
-        if end_of_month and unit not in _MONTHS:
+        if end_of_month and unit not in MONTHS:
             raise ValueError(f"end_of_month is True, but the unit is {unit}")
         return _Step(unit, count, end_of_month, None)
     if end_of_month is not None:
@@ -237,10 +245,10 @@ def periods_per_year(frequency: Mapping[str, Any], *, multiplier: int) -> int:
     year, TypeError when multiplier is not an integer, and UnsupportedConvention when the unit is
     not implemented.
     """
-    unit, count = _length(frequency, multiplier)
-    if unit not in _MONTHS:
+    unit, count = period_length(frequency, multiplier)
+    if unit not in MONTHS:
         raise ValueError(f"the unit is {unit}, and only months and years divide a year")
-    months = count * _MONTHS[unit]
+    months = count * MONTHS[unit]
     if months > 12 or 12 % months:
         raise ValueError(f"periods of {months} months do not divide a year")
     return 12 // months

@@ -21,6 +21,7 @@ from fin_conventions import (
     ReachedDay,
     adjust,
     adjust_schedule,
+    chained_dates,
     load_business_days,
     load_calendars,
     load_day_counts,
@@ -452,6 +453,8 @@ def test_the_end_of_the_month_is_the_31st_of_a_month_that_may_be_shorter(
 # --- business days
 
 CONVENTIONS = load_business_days(ROOT / "conventions.json")
+# The conventions that adjust one date alone.
+ALONE = sorted(name for name, r in CONVENTIONS.items() if "chained" not in r["adjustment"])
 CALENDARS = load_calendars(ROOT / "tools/settlement_calendar_snapshot.json")
 RANGES = {
     entry["calendar_id"]: tuple(map(date.fromisoformat, entry["generation_range"]))
@@ -529,7 +532,8 @@ def test_an_adjusted_date_is_open_and_stays_there(data: st.DataObject) -> None:
     calendar, first, last = data.draw(business_calendars())
     day = data.draw(month_ends(first, last))
     here = calendar.look(day)
-    for name, record in CONVENTIONS.items():
+    for name in ALONE:
+        record = CONVENTIONS[name]
         result = adjust(record, day, calendar)
         if record["adjustment"]["direction"] == "none":
             assert (result.date, result.evidence) == (day, None), name
@@ -553,15 +557,12 @@ def test_a_modified_convention_stays_in_the_month_when_it_can(data: st.DataObjec
     assert open_days
     after = [there for there in open_days if there >= day]
     before = [there for there in open_days if there <= day]
-    for record in CONVENTIONS.values():
+    for record in map(CONVENTIONS.__getitem__, ALONE):
         if not record["adjustment"]["stay_in_month"]:
             continue
         forward = record["adjustment"]["direction"] == "following"
         expected = (after or before[-1:])[0] if forward else (before or after[:1])[-1]
         assert adjust(record, day, calendar).date == expected
-
-
-MOVING = sorted(name for name, r in CONVENTIONS.items() if "chained" not in r["adjustment"])
 
 
 @given(st.data())
@@ -578,7 +579,7 @@ def test_each_date_of_a_schedule_is_adjusted_alone(data: st.DataObject) -> None:
         end_of_month=False,
         stub=STUBS[data.draw(st.sampled_from(["LongInitial", "ShortInitial", "ShortFinal"]))],
     )
-    names = data.draw(st.tuples(*[st.sampled_from(MOVING)] * 3))
+    names = data.draw(st.tuples(*[st.sampled_from(ALONE)] * 3))
     records = [CONVENTIONS[name] for name in names]
     alone = [
         adjust(records[0], periods[0].start, calendar),
@@ -595,6 +596,42 @@ def test_each_date_of_a_schedule_is_adjusted_alone(data: st.DataObject) -> None:
     # They touch, because both sides are the same dates.
     assert [part.start for part in result] == alone[:-1]
     assert [part.end for part in result] == alone[1:]
+
+
+@given(st.data())
+def test_dates_that_are_counted_from_each_other(data: st.DataObject) -> None:
+    calendar, first, last = data.draw(business_calendars(("all",)))
+    start = data.draw(month_ends(first, last))
+    months = data.draw(st.sampled_from([1, 2, 3, 6, 12]))
+    most = ((last.year - start.year) * 12 + last.month - start.month) // months
+    count = data.draw(st.integers(1, max(1, min(most, 12))))
+    if most < 1:
+        months, count = 1, 1
+
+    def chain(begin: date, number: int) -> tuple[ReachedDay, ...]:
+        month = FREQUENCIES["M"]
+        given = {"multiplier": months, "calendar": calendar}
+        return chained_dates(CONVENTIONS["FRN"], month, begin, number, **given)
+
+    def ends(day: date) -> bool:
+        """Whether a day is the last business day of its month."""
+        there = calendar.look(day).open and calendar.next(day).date
+        return there is not False and there.month != day.month
+
+    dates = chain(start, count)
+    assert len(dates) == count
+    at_the_end = ends(start)
+    for index, there in enumerate(dates, start=1):
+        assert calendar.look(there.date).open
+        passed = start.year * 12 + start.month + index * months
+        assert there.date.year * 12 + there.date.month == passed
+        assert ends(there.date) or not at_the_end
+        at_the_end = at_the_end or ends(there.date)
+    assert [rank(there) for there in dates] == sorted(map(rank, dates))
+    cut = data.draw(st.integers(0, count - 1))
+    if cut:
+        rest = chain(dates[cut - 1].date, count - cut)
+        assert [there.date for there in dates[cut:]] == [there.date for there in rest]
 
 
 @pytest.mark.parametrize(
