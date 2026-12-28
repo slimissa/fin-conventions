@@ -113,7 +113,7 @@ A release of this registry runs the same check with `--release`. It stops when a
 - a code that a record names, and that is gone or no longer in use;
 - a newest release that cannot be used.
 
-Everything else is deferred, however old it is: the release goes on, and its verification report lists it under "Not adopted yet". To see what a release would say, run `python3 tools/check_siblings_current.py --release`.
+Everything else is deferred, however old it is: the release goes on, and its verification report lists it under "Not adopted yet". A newer file of settlement-calendar in which every answer is the same is listed there too, as "file-only", because the release ships the whole file. To see what a release would say, run `python3 tools/check_siblings_current.py --release`.
 
 ## Release
 

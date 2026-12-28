@@ -40,7 +40,12 @@ whether a record names it. Weaker evidence withdraws a certainty that the releas
 **P5. Everything else is deferred:** stronger evidence, a longer range, and codes that no record
 names. The release goes on, and its verification report lists what was not adopted.
 
-**Why:** the release is right without it, and the report keeps a record.
+The report also lists a newer file of settlement-calendar that changes no answer, as "file-only".
+It is no change to adopt: the daily check only warns, without an issue and without a deadline.
+
+**Why:** the release is right without it, and the report keeps a record. The file of
+settlement-calendar is shipped whole, so a reader of the release can want to know that a newer one
+exists. Of the other registries only the codes are shipped, and the same codes are the same list.
 
 **P6. A change that has waited for too long does not stop a release by itself.**
 
@@ -51,7 +56,8 @@ names. The release goes on, and its verification report lists what was not adopt
 - `tools/check_siblings_current.py` holds the rules. The daily workflow runs it alone, and the
   release gates run it with `--release`.
 - Two copies can differ in their texts and still count as the same. A user who reads the texts of a
-  calendar, and not only the answers, finds those of the pinned release.
+  calendar, and not only the answers, finds those of the pinned release. The report of a release
+  names the calendars whose texts differ.
 - The day of a release is the UTC date of its tag, because every sibling has one and it does not
   depend on GitHub.
 - A release can ship calendars that are older than the newest ones. Its report says so.

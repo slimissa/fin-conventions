@@ -819,6 +819,70 @@ def test_a_release_goes_on_and_says_what_it_defers(
     assert err == ""
 
 
+def two_kinds(data: Any) -> None:
+    """An answer that is known better, a text of another calendar, and a new calendar."""
+    ANSWERS["stronger_evidence"][0](data)
+    data["calendars"][1]["note"] = "Another text."
+    data["calendars"].append(calendar("ZZ-NEW"))
+
+
+FILE_ONLY = "file-only, every answer is the same"
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (lambda d: None, f"{FILE_ONLY}: no calendar differs"),
+        (other_texts, f"{FILE_ONLY}: ZZ-ONE, ZZ-TWO"),
+        (lambda d: d["calendars"][1].update(note="Another."), f"{FILE_ONLY}: ZZ-TWO"),
+        (
+            lambda d: d["calendars"].append(calendar("ZZ-NEW")),
+            f"{FILE_ONLY}: 1 new calendar",
+        ),
+        (
+            lambda d: d["calendars"].extend([calendar("ZZ-NEW"), calendar("AA-NEW")]),
+            f"{FILE_ONLY}: 2 new calendars",
+        ),
+        (two_kinds, "ZZ-ONE: stronger evidence for 1 day; file-only: ZZ-TWO, 1 new calendar"),
+    ],
+    ids=["version", "texts", "one text", "new calendar", "new calendars", "both kinds"],
+)
+def test_a_release_lists_a_file_that_changes_no_answer(
+    tree: Path,
+    remote: Remote,
+    capsys: pytest.CaptureFixture[str],
+    change: Callable[[Any], Any],
+    expected: str,
+) -> None:
+    """The file of settlement-calendar is shipped whole."""
+    remote.release(CALENDARS, change)
+    capsys.readouterr()
+    assert release(tree, remote) == 0
+    lines = [x for x in capsys.readouterr().out.splitlines() if x.startswith("DEFERRED")]
+    assert lines == [f"DEFERRED: settlement-calendar v{NEW}: {expected}"]
+
+
+@pytest.mark.parametrize("name", ["iso4217", "iso3166", "iso10383", "exchange_calendar"])
+def test_the_same_codes_are_not_deferred(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    """Only the codes of these registries are shipped, so nothing differs."""
+    remote.release(name)
+    capsys.readouterr()
+    assert release(tree, remote) == 0
+    out = capsys.readouterr().out
+    assert "WARNING: " in out and "DEFERRED" not in out
+
+
+def test_the_daily_check_does_not_defer(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str]
+) -> None:
+    remote.release(CALENDARS, other_texts)
+    capsys.readouterr()
+    assert run(tree, remote) == 0
+    assert "DEFERRED" not in capsys.readouterr().out
+
+
 WRONG_NOW = (
     "shorter_range",
     "nothing_is_published",
@@ -889,14 +953,12 @@ def test_one_change_that_stops_is_enough(
 @pytest.mark.parametrize(
     ("change", "code"),
     [
-        (lambda d: None, 0),
-        (lambda d: d["calendars"].append(calendar("ZZ-NEW")), 0),
         (lambda d: d["calendars"].pop(), 1),
         (lambda d: d.update(format_version="3.0.0"), 1),
         (lambda d: d["calendars"].clear(), 1),
         (lambda d: d.pop("calendars"), 2),
     ],
-    ids=["same", "new calendar", "calendar gone", "format", "all gone", "unreadable"],
+    ids=["calendar gone", "format", "all gone", "unreadable"],
 )
 def test_the_other_results_for_a_release(
     tree: Path,

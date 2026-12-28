@@ -27,7 +27,9 @@ the newest release:
   exit code 1  a day that is shipped as open or closed is something else or refused, or has
                weaker evidence, in any vendored calendar. Or a code that a record names is gone,
                or validate.py would refuse it. Or the release is unusable
-  exit code 0  anything else. One DEFERRED line for each registry with something to adopt
+  exit code 0  anything else. One DEFERRED line for each registry with something to adopt.
+               settlement-calendar is shipped as a whole file, so a newer file with the same
+               answers gets such a line too: file-only
 
 With --output FILE, appends two lines to FILE, in the form that GitHub reads, unless a registry
 could not be read. They hold names, versions and days only, and no text of another registry.
@@ -251,6 +253,7 @@ class Compared:
     """One release against the committed snapshot. problems say why it cannot be used at all.
 
     codes are those of the release, and runs the changes of its calendars. One of them is empty.
+    file_only names what differs in a file that is shipped whole and changes no answer.
     """
 
     problems: list[str]
@@ -258,6 +261,7 @@ class Compared:
     same: str
     codes: list[Any]
     runs: list[Run]
+    file_only: str = ""
 
     @property
     def nothing(self) -> bool:
@@ -272,6 +276,27 @@ def compare_codes(root: Path, release: Sibling, fetch: Fetch) -> Compared:
     return Compared(
         report.problems, differences(committed, codes), "has the same codes as", codes, []
     )
+
+
+def differs_in_the_file_only(old: bytes, new: bytes, changed: set[str]) -> str:
+    """The calendars that differ without a changed answer. changed names the other ones.
+
+    Names our own calendars and only counts new ones, because the report of a release repeats it.
+    """
+    before, after = (
+        {entry["calendar_id"]: entry for entry in json.loads(raw)["calendars"]}
+        for raw in (old, new)
+    )
+    parts = [
+        name
+        for name in sorted(before.keys() & after.keys() - changed)
+        if before[name] != after[name]
+    ]
+    added = len(after.keys() - before.keys())
+    if added:
+        parts.append(f"{added} new calendar{'' if added == 1 else 's'}")
+    # The version is in the file, so two releases never have the same bytes.
+    return ", ".join(parts) or ("" if changed else "no calendar differs")
 
 
 def compare_calendars(root: Path, release: WholeFiles, fetch: Fetch) -> Compared:
@@ -289,7 +314,10 @@ def compare_calendars(root: Path, release: WholeFiles, fetch: Fetch) -> Compared
     runs = [run for name in sorted(names) for run in calendar_runs(name, old, new)]
     added = ", ".join(sorted(new.ranges.keys() - names))
     same = f"adds {added}, and gives" if added else "gives"
-    return Compared(report.problems, [*map(str, runs)], f"{same} the same answers as", [], runs)
+    file_only = differs_in_the_file_only(committed, raw, {run.calendar for run in runs})
+    return Compared(
+        report.problems, [*map(str, runs)], f"{same} the same answers as", [], runs, file_only
+    )
 
 
 def compare(root: Path, release: Sibling | WholeFiles, fetch: Fetch) -> Compared:
@@ -349,7 +377,10 @@ def in_short(found: Compared) -> str:
         name: [f"{kind} for {counted(number, 'day')}" for kind, number in kinds.items()]
         for name, kinds in days.items()
     }
-    return "; ".join(f"{name}: {', '.join(parts)}" for name, parts in texts.items())
+    listed = [f"{name}: {', '.join(parts)}" for name, parts in texts.items()]
+    if found.file_only:
+        listed.append(f"file-only: {found.file_only}")
+    return "; ".join(listed)
 
 
 def judge_for_release(
@@ -423,6 +454,8 @@ def check(
             f"WARNING: {sibling.repository} v{newest.version} is out and {found.same} the "
             f"pinned v{sibling.version}; {HOW_TO_UPDATE}"
         )
+        if today is None and found.file_only:
+            print(f"DEFERRED: {result}: file-only, every answer is the same: {found.file_only}")
         return result
     where = "$.calendars" if isinstance(sibling, WholeFiles) else "$.codes"
     lines = shown(found.changes, newest.version)
