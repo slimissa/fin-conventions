@@ -2,7 +2,7 @@
 """Compare the engine with QuantLib, an independent implementation of the same conventions.
 
 QuantLib is an oracle: it confirms a formula that was written from a document, and it never
-decides who is right. Four files hold what the pinned release says, so that the gate does not
+decides who is right. Five files hold what the pinned release says, so that the gate does not
 need the library itself:
 
   tools/quantlib/day_counters.json
@@ -13,6 +13,9 @@ need the library itself:
       schedules: one row each, with the inputs and QuantLib's dates
   tests/fixtures/engine/quantlib_icma.csv
       ACT/ACT ICMA, which needs a schedule: one row for two dates in one, with the year fraction
+  tests/fixtures/engine/quantlib_business_days.csv
+      business days: one row for a date on one or several calendars, with how many days each
+      convention and each step moves it
 
 A day count is a number of days when the convention has a fixed denominator, and the year fraction
 as QuantLib prints it otherwise. An empty value repeats the one to its left, which keeps the file
@@ -29,18 +32,25 @@ This tool chooses that anchor, the one of the schedule. So the comparison confir
 and it does not confirm the choice of the anchor. QuantLib can also take a whole schedule. It then
 counts from another day, so that form is not used. docs/source-notes.md has both readings.
 
+For business days, QuantLib is given the weekends and the closing days of the vendored
+settlement-calendar file, and it does the rest. The comparison confirms the dates that the engine
+reaches. It confirms neither their evidence, which QuantLib does not know, nor that the calendars
+are right: both sides read the same file. The dates must be equal. The convention for the nearest
+business day is not compared, because QuantLib's own goes by the distance and FpML's by the weekday.
+
   --check              needs no QuantLib. The files match the hashes in their meta files and have
                        the rows and columns this tool defines. The engine agrees with every day
                        count, or docs/divergence_triage.json covers the difference, and every
-                       verdict there is used. The engine agrees with every schedule and every
-                       ACT/ACT ICMA fraction: there is no verdict for those. Each day-count
-                       record states the evidence it has
+                       verdict there is used. The engine agrees with every schedule, every
+                       ACT/ACT ICMA fraction and every business day: there is no verdict for
+                       those. Each day-count and business-day record states the evidence it has
   --write --date YYYY-MM-DD
                        needs QuantLib. Writes the files and their meta files
-  --check-live [--pairs N] [--schedules N] [--icma N] [--seed S]
+  --check-live [--pairs N] [--schedules N] [--icma N] [--business-days N] [--seed S]
                        needs QuantLib. Builds the files again and compares them byte for byte,
                        then compares the engine with QuantLib on random pairs of dates, on
-                       random schedules, and on random dates in schedules for ACT/ACT ICMA
+                       random schedules, on random dates in schedules for ACT/ACT ICMA, and on
+                       random dates of random calendars for business days
 
 Exits 1 on a difference without a verdict, on a file or a record that does not match, and when
 QuantLib has a day counter that the table in this tool does not name. Exits 2 when a file cannot
@@ -63,10 +73,12 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
 from fractions import Fraction
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 from common import (
+    QUANTLIB_BUSINESS_DAYS,
     QUANTLIB_GRID,
     QUANTLIB_ICMA,
     QUANTLIB_SCHEDULES,
@@ -86,6 +98,9 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from fin_conventions import (  # noqa: E402
     Period,
+    adjust,
+    load_business_days,
+    load_calendars,
     load_day_counts,
     load_frequencies,
     load_stubs,
@@ -99,7 +114,8 @@ REVIEW_BY = "2027-03-01"
 UNIVERSE = "tools/quantlib/day_counters.json"
 TRIAGE = "docs/divergence_triage.json"
 CONVENTIONS = "conventions.json"
-FILES = (UNIVERSE, QUANTLIB_GRID, QUANTLIB_SCHEDULES, QUANTLIB_ICMA)
+CALENDARS = "tools/settlement_calendar_snapshot.json"
+FILES = (UNIVERSE, QUANTLIB_GRID, QUANTLIB_SCHEDULES, QUANTLIB_ICMA, QUANTLIB_BUSINESS_DAYS)
 
 TOLERANCE = Fraction(1, 10**11)
 
@@ -402,6 +418,110 @@ def icma_accruals() -> list[Accrual]:
     return found
 
 
+# --- business days
+
+# The record, QuantLib's constant and QuantLib's name for it.
+BUSINESS_DAYS = {
+    "FOLLOWING": ("Following", "Following"),
+    "MODFOLLOWING": ("ModifiedFollowing", "Modified Following"),
+    "PRECEDING": ("Preceding", "Preceding"),
+    "MODPRECEDING": ("ModifiedPreceding", "Modified Preceding"),
+}
+# The other records: the QuantLib names they have as aliases, and why they are not compared.
+BUSINESS_DAYS_NOT_COMPARED: dict[str, tuple[list[str], str]] = {
+    "NEAREST": ([], "QuantLib's Nearest goes by the distance, and FpML's by the weekday"),
+    "NONE": (["Unadjusted"], "nothing moves, so there is nothing to compare"),
+}
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+MOVES_ON = ("EUTA", "NYFD", "GBLO", "JPTO")
+MOVES_FROM, MOVES_TO, LAST_MONTH_END = 2026, 2030, 2060
+EASTER_SUNDAYS = (
+    date(2026, 4, 5),
+    date(2027, 3, 28),
+    date(2028, 4, 16),
+    date(2029, 4, 1),
+    date(2030, 4, 21),
+)
+STEPS = (-2, 1, 2, 10)
+MOVE_COLUMNS = ["calendars", "mode", "date", *BUSINESS_DAYS, *(f"add {step}" for step in STEPS)]
+# How far a date stays from both ends of its calendars: no move of this tool goes further.
+ROOM = timedelta(days=45)
+
+
+@dataclass(frozen=True)
+class Move:
+    """A date to adjust and to step from, on one or several calendars."""
+
+    calendars: tuple[str, ...]
+    mode: str
+    day: date
+
+    def values(self) -> list[str]:
+        """The move as the columns of the file, without its results."""
+        return ["+".join(self.calendars), self.mode, self.day.isoformat()]
+
+
+class ClosedDays:
+    """What QuantLib is given: weekends and closing days, straight from the vendored file."""
+
+    def __init__(self, root: Path) -> None:
+        self.weekend: dict[str, list[int]] = {}
+        self.closed: dict[str, list[date]] = {}
+        self.first: dict[str, date] = {}
+        self.last: dict[str, date] = {}
+        try:
+            for entry in load_json(root, CALENDARS)["calendars"]:
+                name = entry["calendar_id"]
+                if entry["special_openings"] or len(entry["weekend"]) != 1:
+                    raise CannotRun(
+                        f"{CALENDARS}: {name}: has a special opening or a weekend that changes, "
+                        "which this comparison does not cover"
+                    )
+                self.weekend[name] = entry["weekend"][0]["weekend_days"]
+                self.closed[name] = [
+                    date.fromisoformat(day["date"])
+                    for day in (*entry["closures"], *entry["ad_hoc_closures"])
+                    if day["status"] == "closed"
+                ]
+                first, last = entry["generation_range"]
+                self.first[name], self.last[name] = map(date.fromisoformat, (first, last))
+        except (KeyError, TypeError, ValueError) as error:
+            raise CannotRun(
+                f"{CALENDARS}: $: unknown structure ({type(error).__name__}: {error})"
+            ) from error
+
+    def leaves_room(self, names: tuple[str, ...], day: date) -> bool:
+        first = max(self.first[name] for name in names) + ROOM
+        return first <= day <= min(self.last[name] for name in names) - ROOM
+
+
+def grid_moves(closed: ClosedDays) -> list[Move]:
+    """The rows of the file, by a rule. Each calendar alone, each pair and all four together."""
+    names = [name for name in MOVES_ON if name in closed.closed]
+    groups = [*((name,) for name in names), *combinations(names, 2), tuple(names)]
+    first, last = date(MOVES_FROM, 1, 1), date(MOVES_TO, 12, 31)
+    days = [first + timedelta(days=count) for count in range((last - first).days + 1)]
+    near_month_end = [day for day in days if (day - timedelta(days=2)).month != day.month]
+    near_month_end += [day for day in days if (day + timedelta(days=2)).month != day.month]
+    # After 2030, only the month ends that fall on a weekend.
+    near_month_end += [
+        clamped(year, month, 31)
+        for year in range(MOVES_TO + 1, LAST_MONTH_END + 1)
+        for month in range(1, 13)
+    ]
+    easter = [day + timedelta(days=count) for day in EASTER_SUNDAYS for count in range(-3, 3)]
+    found = []
+    for group in groups:
+        weekend = {day for name in group for day in closed.weekend[name]}
+        listed = {day for name in group for day in closed.closed[name]}
+        chosen = {day for day in days if day in listed and day.weekday() not in weekend}
+        chosen |= {day for day in near_month_end if day.weekday() in weekend}
+        rows = [day for day in sorted({*chosen, *easter}) if closed.leaves_room(group, day)]
+        for mode in ("all", "any") if len(group) > 1 else ("all",):
+            found += [Move(group, mode, day) for day in rows]
+    return found
+
+
 def last_days(first: tuple[int, int], last: tuple[int, int]) -> list[date]:
     """The last two days of each month and the first of the next, for a range of (year, month)."""
     days = []
@@ -460,6 +580,7 @@ class Library:
             raise CannotRun(f"quantlib_oracle: $: QuantLib is {actual}, not {VERSION}")
         self.module: Any = QuantLib
         self.cache: dict[Comparison, Any] = {}
+        self.calendars: dict[tuple[tuple[str, ...], str], Any] = {}
 
     def classes(self) -> dict[str, type]:
         base = self.module.DayCounter
@@ -539,6 +660,35 @@ class Library:
             if inside[0] < inside[1]:
                 total += counter.yearFraction(*inside, start, end)
         return total
+
+    def calendar(self, closed: ClosedDays, names: tuple[str, ...], mode: str) -> Any:
+        """A calendar of QuantLib with the closing days of the file, or several joined."""
+        ql = self.module
+        if (names, mode) not in self.calendars:
+            if len(names) == 1:
+                [name] = names
+                made = ql.BespokeCalendar(name)
+                for weekday in closed.weekend[name]:
+                    made.addWeekend(getattr(ql, WEEKDAYS[weekday]))
+                for day in closed.closed[name]:
+                    made.addHoliday(self.day(day))
+            else:
+                rule = ql.JoinHolidays if mode == "all" else ql.JoinBusinessDays
+                alone = [self.calendar(closed, (name,), "all") for name in names]
+                made = ql.JointCalendar(*alone, rule)
+            self.calendars[names, mode] = made
+        return self.calendars[names, mode]
+
+    def move(self, closed: ClosedDays, move: Move, steps: tuple[int, ...]) -> list[str]:
+        """By how many days each convention moves a date, and then each number of steps."""
+        ql, day = self.module, self.day(move.day)
+        calendar = self.calendar(closed, move.calendars, move.mode)
+        reached = [
+            calendar.adjust(day, getattr(ql, constant)) for constant, _ in BUSINESS_DAYS.values()
+        ]
+        reached += [calendar.advance(day, step, ql.Days) for step in steps]
+        dates = [date(there.year(), there.month(), there.dayOfMonth()) for there in reached]
+        return [str((there - move.day).days) for there in dates]
 
     def generate(self, case: Case, rule: Any) -> tuple[list[date], list[bool]]:
         """The dates, and for each period whether QuantLib calls it regular."""
@@ -713,6 +863,64 @@ def check_icma(root: Path, engine: Schedules, report: Report) -> int:
     return len(accruals)
 
 
+class BusinessDays:
+    """The engine's business days, from the vendored calendars and the business-day records."""
+
+    def __init__(self, root: Path, report: Report) -> None:
+        load_json(root, CONVENTIONS)
+        try:
+            self.calendars = load_calendars(root / CALENDARS)
+            self.records = load_business_days(root / CONVENTIONS)
+        except (KeyError, TypeError, ValueError) as error:
+            raise CannotRun(f"{CONVENTIONS} or {CALENDARS}: $: is not usable") from error
+        known = BUSINESS_DAYS.keys() | BUSINESS_DAYS_NOT_COMPARED.keys()
+        for name in sorted(self.records.keys() ^ known):
+            found = name in self.records
+            what = "is not compared" if found else "is compared, but has no record"
+            report.problem(CONVENTIONS, f"business_day {name}", what)
+        self.compared = [self.records[name] for name in BUSINESS_DAYS if name in self.records]
+
+    def move(self, move: Move, steps: tuple[int, ...]) -> list[str]:
+        """The same as Library.move, or what the engine says instead."""
+        try:
+            calendar = self.calendars.joint(move.calendars, mode=move.mode)
+            reached = [adjust(record, move.day, calendar) for record in self.compared]
+            reached += [calendar.add(move.day, step) for step in steps]
+        except (KeyError, ValueError) as error:
+            return [f"an error ({error})"]
+        return [str((there.date - move.day).days) for there in reached]
+
+
+def build_business_days(library: Library, closed: ClosedDays) -> bytes:
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow(MOVE_COLUMNS)
+    for move in grid_moves(closed):
+        writer.writerow([*move.values(), *library.move(closed, move, STEPS)])
+    return text.getvalue().encode("utf-8")
+
+
+def check_business_days(root: Path, moves: list[Move], report: Report) -> int:
+    """Compare the engine with every move of the file, and return how many there are."""
+    engine = BusinessDays(root, report)
+    header, rows = csv_rows(root, QUANTLIB_BUSINESS_DAYS)
+    if header != MOVE_COLUMNS or [row[:3] for row in rows] != [move.values() for move in moves]:
+        where = QUANTLIB_BUSINESS_DAYS
+        report.problem(where, "$", "does not have the columns and rows of this tool")
+        return 0
+    if len(engine.compared) != len(BUSINESS_DAYS):
+        return 0  # The missing record is reported.
+    for line, (move, row) in enumerate(zip(moves, rows, strict=True), start=2):
+        actual = engine.move(move, STEPS)
+        if row[3:] != actual:
+            report.problem(
+                QUANTLIB_BUSINESS_DAYS,
+                f"line {line}",
+                f"QuantLib moves by {', '.join(row[3:])} and the engine by {', '.join(actual)}",
+            )
+    return len(moves) * (len(BUSINESS_DAYS) + len(STEPS))
+
+
 def usable_comparisons(
     records: dict[str, dict[str, Any]], report: Report
 ) -> list[tuple[Comparison, dict[str, Any], int | None]]:
@@ -860,7 +1068,7 @@ def check_grid(root: Path, triage: Triage, report: Report) -> int:
     return len(pairs) * len(usable)
 
 
-def check_evidence(root: Path, report: Report) -> None:
+def check_evidence(root: Path, moves: list[Move], report: Report) -> None:
     """A record states the comparison exactly as it was made, or not at all."""
 
     def span(pairs: list[tuple[date, date]]) -> dict[str, str]:
@@ -873,16 +1081,26 @@ def check_evidence(root: Path, report: Report) -> None:
     names = {comparison.record: comparison.name for comparison in (*COMPARISONS, ICMA)}
     spans = dict.fromkeys(names, span(grid_pairs()))
     spans[ICMA.record] = span([(accrual.start, accrual.end) for accrual in icma_accruals()])
-    for index, (name, record) in enumerate(records_by_id(root).items()):
-        at, evidence = f"$.records.day_count[{index}]", record["verification"]
-        expected = names.get(name)
+    day_counts = records_by_id(root)
+    business_days = load_business_days(root / CONVENTIONS)
+    moved_days = [move.day for move in moves]
+    for name, (_, shown) in BUSINESS_DAYS.items():
+        names[name], spans[name] = shown, span([(min(moved_days), max(moved_days))])
+    listed = [
+        (f"$.records.{concept}[{index}]", name, record)
+        for concept, records in (("day_count", day_counts), ("business_day", business_days))
+        for index, (name, record) in enumerate(records.items())
+    ]
+    for at, name, record in listed:
+        evidence, expected = record["verification"], names.get(name)
         if evidence.get("coverage", []) != ([] if expected is None else [spans[name]]):
             report.problem(
                 CONVENTIONS, f"{at}.verification.coverage", "is not the range of the grid"
             )
         if ("quantlib_oracle" in evidence["basis"]) != (expected is not None):
             report.problem(CONVENTIONS, f"{at}.verification.basis", "does not match the comparison")
-        if record["aliases"]["quantlib"] != ([] if expected is None else [expected]):
+        others, _ = BUSINESS_DAYS_NOT_COMPARED.get(name, ([], ""))
+        if record["aliases"]["quantlib"] != (others if expected is None else [expected]):
             report.problem(
                 CONVENTIONS, f"{at}.aliases.quantlib", "is not the name that was compared"
             )
@@ -999,6 +1217,43 @@ def random_accruals(count: int, seed: int) -> Iterator[Accrual]:
             yield Accrual(case, *sorted((some_day(case), some_day(case))))
 
 
+def random_moves(closed: ClosedDays, count: int, seed: int) -> Iterator[tuple[Move, int]]:
+    """Dates on one to four of all the calendars, each with a number of steps.
+
+    A third of the dates are closing days, and a third are near a month end.
+    """
+    source = random.Random(seed)
+    names = sorted(closed.closed)
+    while count:
+        group = tuple(source.sample(names, source.randint(1, 4)))
+        first = max(closed.first[name] for name in group)
+        last = min(closed.last[name] for name in group)
+        day = first + timedelta(days=source.randint(0, (last - first).days))
+        kind = source.choice(("any", "closed", "month end"))
+        if kind == "closed":
+            day = source.choice(closed.closed[group[0]])
+        elif kind == "month end":
+            day = clamped(day.year, day.month, 31) + timedelta(days=source.randint(-3, 3))
+        if closed.leaves_room(group, day):
+            count -= 1
+            steps = source.choice((-1, 1)) * source.randint(1, 15)
+            yield Move(group, source.choice(("all", "any")), day), steps
+
+
+def compare_live_business_days(
+    library: Library, root: Path, closed: ClosedDays, count: int, seed: int, report: Report
+) -> None:
+    engine = BusinessDays(root, report)
+    if len(engine.compared) != len(BUSINESS_DAYS):
+        return  # The missing record is reported.
+    for move, step in random_moves(closed, count, seed):
+        expected, actual = library.move(closed, move, (step,)), engine.move(move, (step,))
+        if expected != actual:
+            shown = f"{','.join(move.values())}, {step} steps"
+            what = f"moves by {', '.join(expected)} and the engine by {', '.join(actual)}"
+            report.problem("QuantLib", shown, what)
+
+
 def compare_live_icma(
     library: Library, root: Path, engine: Schedules, count: int, seed: int, report: Report
 ) -> None:
@@ -1012,6 +1267,16 @@ def compare_live_icma(
             report.problem("QuantLib", shown, f"gives {expected} and the engine {actual}")
 
 
+@dataclass(frozen=True)
+class Counts:
+    """How many random cases of each kind --check-live tries."""
+
+    pairs: int
+    schedules: int
+    icma: int
+    business_days: int
+
+
 def compare_live_schedules(
     library: Library, engine: Schedules, count: int, seed: int, report: Report
 ) -> None:
@@ -1022,14 +1287,17 @@ def compare_live_schedules(
             report.problem("QuantLib", shown, f"gives {expected} and the engine {actual}")
 
 
-def check_live(root: Path, pairs: int, schedules: int, icma: int, seed: int, report: Report) -> str:
+def check_live(root: Path, counts: Counts, seed: int, report: Report) -> str:
     library = Library()
+    pairs, schedules, icma = counts.pairs, counts.schedules, counts.icma
     rebuilt = {UNIVERSE: library.universe(report)}
     if report.problems:
         return ""
     rebuilt[QUANTLIB_GRID] = build_grid(library, root, report)
     rebuilt[QUANTLIB_SCHEDULES] = build_schedules(library)
     rebuilt[QUANTLIB_ICMA] = build_icma(library)
+    closed = ClosedDays(root)
+    rebuilt[QUANTLIB_BUSINESS_DAYS] = build_business_days(library, closed)
     for name, content in rebuilt.items():
         if read_bytes(root / name, name) != content:
             report.problem(name, "$", f"is not what QuantLib {VERSION} gives")
@@ -1037,11 +1305,13 @@ def check_live(root: Path, pairs: int, schedules: int, icma: int, seed: int, rep
             print(f"{name}: the same bytes from QuantLib {VERSION}")
     print(
         f"random pairs: {pairs}, random schedules: {schedules}, "
-        f"random ACT/ACT ICMA periods: {icma}, seed {seed}"
+        f"random ACT/ACT ICMA periods: {icma}, random business days: {counts.business_days}, "
+        f"seed {seed}"
     )
     engine = Schedules(root, report)
     compare_live_schedules(library, engine, schedules, seed, report)
     compare_live_icma(library, root, engine, icma, seed, report)
+    compare_live_business_days(library, root, closed, counts.business_days, seed, report)
     triage = Triage(root, report)
     usable = usable_comparisons(records_by_id(root), report)
     covered = compared = 0
@@ -1067,7 +1337,8 @@ def check_live(root: Path, pairs: int, schedules: int, icma: int, seed: int, rep
             )
     return (
         f"{compared} comparisons on random pairs, {covered} differences with a verdict, "
-        f"{schedules} random schedules, {icma} random ACT/ACT ICMA periods"
+        f"{schedules} random schedules, {icma} random ACT/ACT ICMA periods, "
+        f"{counts.business_days} random business days"
     )
 
 
@@ -1078,6 +1349,7 @@ def write(root: Path, day: str, report: Report) -> str:
         contents[QUANTLIB_GRID] = build_grid(library, root, report)
         contents[QUANTLIB_SCHEDULES] = build_schedules(library)
         contents[QUANTLIB_ICMA] = build_icma(library)
+        contents[QUANTLIB_BUSINESS_DAYS] = build_business_days(library, ClosedDays(root))
     if report.problems:
         return ""
     for name, content in contents.items():
@@ -1102,13 +1374,15 @@ def check(root: Path, report: Report) -> str:
     values = check_grid(root, triage, report)
     if values:
         triage.report_unused(report)
-    check_evidence(root, report)
+    moves = grid_moves(ClosedDays(root))
+    check_evidence(root, moves, report)
     engine = Schedules(root, report)
     schedules = check_schedules(root, engine, report)
     icma = check_icma(root, engine, report)
+    moved_days = check_business_days(root, moves, report)
     return (
-        f"{values} day counts, {schedules} schedules and {icma} ACT/ACT ICMA fractions "
-        f"from QuantLib {VERSION}, "
+        f"{values} day counts, {schedules} schedules, {icma} ACT/ACT ICMA fractions and "
+        f"{moved_days} moves to a business day from QuantLib {VERSION}, "
         f"{len(triage.used)} verdicts used"
     )
 
@@ -1129,13 +1403,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pairs", type=positive, help="random pairs, with --check-live")
     parser.add_argument("--schedules", type=positive, help="random schedules, with --check-live")
     parser.add_argument("--icma", type=positive, help="random periods, with --check-live")
+    parser.add_argument("--business-days", type=positive, help="random dates, with --check-live")
     parser.add_argument("--seed", type=int, help="random by default, with --check-live")
     args = parser.parse_args(argv)
     if args.write != (args.date is not None):
         parser.error("--write and --date go together")
-    live_only = (args.pairs, args.schedules, args.icma, args.seed)
+    live_only = (args.pairs, args.schedules, args.icma, args.business_days, args.seed)
     if not args.check_live and any(value is not None for value in live_only):
-        parser.error("--pairs, --schedules, --icma and --seed go with --check-live only")
+        names = "--pairs, --schedules, --icma, --business-days and --seed"
+        parser.error(f"{names} go with --check-live only")
 
     report = Report("quantlib_oracle")
     done = ""
@@ -1146,9 +1422,13 @@ def main(argv: list[str] | None = None) -> int:
             done = write(args.root, args.date, report)
         else:
             seed = random.SystemRandom().randrange(2**32) if args.seed is None else args.seed
-            pairs, schedules = args.pairs or 100_000, args.schedules or 20_000
-            icma = args.icma or 20_000
-            done = check_live(args.root, pairs, schedules, icma, seed, report)
+            counts = Counts(
+                pairs=args.pairs or 100_000,
+                schedules=args.schedules or 20_000,
+                icma=args.icma or 20_000,
+                business_days=args.business_days or 20_000,
+            )
+            done = check_live(args.root, counts, seed, report)
     except CannotRun as error:
         report.failed(error)
     return report.finish(done)

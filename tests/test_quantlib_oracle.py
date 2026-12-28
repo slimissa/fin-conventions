@@ -9,13 +9,14 @@ import json
 import shutil
 import sys
 from collections.abc import Callable, Iterator
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
 from common import (
+    QUANTLIB_BUSINESS_DAYS,
     QUANTLIB_GRID,
     QUANTLIB_ICMA,
     QUANTLIB_SCHEDULES,
@@ -24,6 +25,9 @@ from common import (
     tracked_files,
 )
 from quantlib_oracle import (
+    BUSINESS_DAYS,
+    BUSINESS_DAYS_NOT_COMPARED,
+    CALENDARS,
     COMPARISONS,
     CONVENTIONS,
     COUNTERS,
@@ -33,11 +37,14 @@ from quantlib_oracle import (
     LATER,
     NOT_COMPARED,
     REVIEW_BY,
+    STEPS,
     STUBS,
     TRIAGE,
     UNIVERSE,
     VERSION,
+    ClosedDays,
     engine_fraction,
+    grid_moves,
     grid_pairs,
     icma_accruals,
     icma_cases,
@@ -46,6 +53,7 @@ from quantlib_oracle import (
     odd_periods,
     random_accruals,
     random_cases,
+    random_moves,
     random_pairs,
     schedule_cases,
 )
@@ -56,6 +64,8 @@ from fin_conventions import load_day_counts
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = load_day_counts(ROOT / CONVENTIONS)
 VENDORED_AT = read(ROOT / meta_name(UNIVERSE))["meta"]["vendored_at"]
+CLOSED = ClosedDays(ROOT)
+MOVES = grid_moves(CLOSED)
 Edit = Callable[[Any], Any]
 
 
@@ -150,6 +160,55 @@ class NoCalendar:
         return moved(day, count, unit, keep)
 
 
+class Holidays:
+    """A calendar that is given its closing days, and looks one day after the other."""
+
+    def __init__(self, name: str) -> None:
+        self.weekend: set[int] = set()
+        self.holidays: set[date] = set()
+
+    def addWeekend(self, weekday: int) -> None:
+        self.weekend.add(weekday)
+
+    def addHoliday(self, day: date) -> None:
+        self.holidays.add(day)
+
+    def is_open(self, day: date) -> bool:
+        return day.isoweekday() not in self.weekend and day not in self.holidays
+
+    def walk(self, day: date, sign: int) -> date:
+        day += timedelta(days=sign)
+        while not self.is_open(day):
+            day += timedelta(days=sign)
+        return day
+
+    def adjust(self, day: date, convention: str) -> Day:
+        if self.is_open(day):
+            return Day(day)
+        sign = 1 if convention.endswith("following") else -1
+        there = self.walk(day, sign)
+        if convention.startswith("modified") and there.month != day.month:
+            there = self.walk(day, -sign)
+        return Day(there)
+
+    def advance(self, day: date, count: int, unit: str) -> Day:
+        assert unit == "day" and count != 0
+        for _ in range(abs(count)):
+            day = self.walk(day, 1 if count > 0 else -1)
+        return Day(day)
+
+
+class Joint(Holidays):
+    """Several calendars together."""
+
+    def __init__(self, *parts: Any) -> None:
+        *self.members, self.rule = parts
+
+    def is_open(self, day: date) -> bool:
+        answers = [member.is_open(day) for member in self.members]
+        return all(answers) if self.rule == "closed in one" else any(answers)
+
+
 class Schedule:
     """A schedule with short stubs, made one date after the other from its anchor."""
 
@@ -201,6 +260,14 @@ def install(monkeypatch: pytest.MonkeyPatch, version: str = VERSION) -> Any:
     module.Days, module.Weeks, module.Months, module.Years = "day", "week", "month", "year"
     module.NullCalendar = NoCalendar
     module.Unadjusted = "as is"
+    module.Following, module.Preceding = "following", "preceding"
+    module.ModifiedFollowing = "modified following"
+    module.ModifiedPreceding = "modified preceding"
+    module.BespokeCalendar, module.JointCalendar = Holidays, Joint
+    module.JoinHolidays, module.JoinBusinessDays = "closed in one", "open in one"
+    week = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    for number, weekday in enumerate(week, start=1):
+        setattr(module, weekday, number)
     module.DateGeneration = SimpleNamespace(Forward="forward", Backward="backward")
     for name, variants in COUNTERS.items():
         texts = sorted({a for variant in variants for a in variant if isinstance(a, str)})
@@ -213,7 +280,7 @@ def install(monkeypatch: pytest.MonkeyPatch, version: str = VERSION) -> Any:
 
 @pytest.fixture
 def tree(tmp_path: Path) -> Path:
-    for name in (CONVENTIONS, TRIAGE, *FILES, *(meta_name(name) for name in FILES)):
+    for name in (CONVENTIONS, TRIAGE, CALENDARS, *FILES, *(meta_name(name) for name in FILES)):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, tmp_path / name)
     return tmp_path
@@ -239,7 +306,8 @@ def edit_grid(tree: Path, change: Callable[[list[str]], Any], name: str = QUANTL
 
 
 def record(data: Any, name: str) -> Any:
-    return next(r for r in data["records"]["day_count"] if r["id"] == name)
+    records = [*data["records"]["day_count"], *data["records"]["business_day"]]
+    return next(r for r in records if r["id"] == name)
 
 
 def errors(capsys: pytest.CaptureFixture[str]) -> list[str]:
@@ -250,8 +318,9 @@ def test_repository_passes(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--check"]) == 0
     values = len(grid_pairs()) * len(COMPARISONS)
     assert capsys.readouterr().out == (
-        f"quantlib_oracle: OK ({values} day counts, {len(schedule_cases())} schedules and "
-        f"{len(icma_accruals())} ACT/ACT ICMA fractions from QuantLib {VERSION}, "
+        f"quantlib_oracle: OK ({values} day counts, {len(schedule_cases())} schedules, "
+        f"{len(icma_accruals())} ACT/ACT ICMA fractions and {len(MOVES) * 8} moves to a business "
+        f"day from QuantLib {VERSION}, "
         "1 verdicts used)\n"
     )
 
@@ -494,6 +563,32 @@ def test_name_without_a_record(tree: Path, capsys: pytest.CaptureFixture[str], n
             "$.records.day_count[1].aliases.quantlib: is not the name that was compared",
         ),
         (
+            "MODFOLLOWING",
+            lambda r: r["verification"]["coverage"][0].update(to="2099-12-31"),
+            "$.records.business_day[1].verification.coverage: is not the range of the grid",
+        ),
+        (
+            "PRECEDING",
+            lambda r: r["verification"]["basis"].remove("quantlib_oracle"),
+            "$.records.business_day[2].verification.basis: does not match the comparison",
+        ),
+        (
+            "PRECEDING",
+            lambda r: r["verification"].update(reference="QuantLib 1.44.1, Following"),
+            "$.records.business_day[2].verification.reference: does not end with "
+            f"QuantLib {VERSION}, Preceding",
+        ),
+        (
+            "NEAREST",
+            lambda r: r["aliases"].update(quantlib=["Nearest"]),
+            "$.records.business_day[4].aliases.quantlib: is not the name that was compared",
+        ),
+        (
+            "NONE",
+            lambda r: r["verification"]["basis"].append("quantlib_oracle"),
+            "$.records.business_day[5].verification.basis: does not match the comparison",
+        ),
+        (
             "ACT/360",
             lambda r: r["verification"].update(reference="QuantLib 1.0, Actual/360"),
             f"$.records.day_count[1].verification.reference: does not end with QuantLib {VERSION}, "
@@ -510,20 +605,23 @@ def test_record_states_other_evidence(
 
 
 @pytest.mark.parametrize(
-    "name", [CONVENTIONS, TRIAGE, *FILES, *(meta_name(name) for name in FILES)]
+    "name", [CONVENTIONS, TRIAGE, CALENDARS, *FILES, *(meta_name(name) for name in FILES)]
 )
 def test_missing_file_cannot_run(tree: Path, name: str) -> None:
     (tree / name).unlink()
     assert run(tree) == 2
 
 
-@pytest.mark.parametrize("name", [CONVENTIONS, TRIAGE, meta_name(UNIVERSE)])
+@pytest.mark.parametrize("name", [CONVENTIONS, TRIAGE, CALENDARS, meta_name(UNIVERSE)])
 def test_unexpected_structure_cannot_run(tree: Path, name: str) -> None:
     write(tree / name, {"other": {}})
     assert run(tree) == 2
 
 
-LIVE = ("--check-live", "--pairs", "300", "--schedules", "200", "--icma", "250", "--seed", "5")
+LIVE = (
+    *("--check-live", "--pairs", "300", "--schedules", "200", "--icma", "250"),
+    *("--business-days", "150", "--seed", "5"),
+)
 WRITE = ("--write", "--date", VENDORED_AT)
 
 
@@ -551,12 +649,14 @@ def test_live(
     install(monkeypatch)
     assert run(tree, *LIVE) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[:5] == [
+    assert lines[:6] == [
         f"{UNIVERSE}: the same bytes from QuantLib {VERSION}",
         f"{QUANTLIB_GRID}: the same bytes from QuantLib {VERSION}",
         f"{QUANTLIB_SCHEDULES}: the same bytes from QuantLib {VERSION}",
         f"{QUANTLIB_ICMA}: the same bytes from QuantLib {VERSION}",
-        "random pairs: 300, random schedules: 200, random ACT/ACT ICMA periods: 250, seed 5",
+        f"{QUANTLIB_BUSINESS_DAYS}: the same bytes from QuantLib {VERSION}",
+        "random pairs: 300, random schedules: 200, random ACT/ACT ICMA periods: 250, "
+        "random business days: 150, seed 5",
     ]
 
 
@@ -566,9 +666,9 @@ def test_live_draws_and_prints_a_seed(
     install(monkeypatch)
     seeds = set()
     for _ in range(3):
-        few = ("--pairs", "1", "--schedules", "1", "--icma", "1")
+        few = ("--pairs", "1", "--schedules", "1", "--icma", "1", "--business-days", "1")
         assert run(tree, "--check-live", *few) == 0
-        seeds.add(capsys.readouterr().out.splitlines()[4])
+        seeds.add(capsys.readouterr().out.splitlines()[5])
     assert len(seeds) == 3
 
 
@@ -664,6 +764,8 @@ def test_random_pairs() -> None:
         ["--check", "--seed", "1"],
         ["--check", "--schedules", "1"],
         ["--check", "--icma", "1"],
+        ["--check", "--business-days", "1"],
+        ["--check-live", "--business-days", "0"],
         ["--check-live", "--icma", "0"],
         ["--check-live", "--schedules", "0"],
         ["--check-live", "--pairs", "0"],
@@ -948,3 +1050,136 @@ def test_random_accruals() -> None:
         assert accrual.case.effective <= accrual.start <= accrual.end <= accrual.case.termination
     near = sum(moved(accrual.start, 4, "day", False).day <= 4 for accrual in accruals)
     assert near > 800
+
+
+# --- business days
+
+
+def test_the_rows_of_business_days_cover_what_they_should() -> None:
+    assert (ROOT / QUANTLIB_BUSINESS_DAYS).stat().st_size < 400_000
+    groups = {(move.calendars, move.mode) for move in MOVES}
+    names = ("EUTA", "NYFD", "GBLO", "JPTO")
+    assert {group for group, _ in groups if len(group) == 1} == {(name,) for name in names}
+    assert len({group for group, _ in groups if len(group) == 2}) == 6
+    assert len(groups) == 4 + 2 * 6 + 2
+    for name in names:
+        days = {move.day for move in MOVES if move.calendars == (name,)}
+        weekdays = {
+            day
+            for day in CLOSED.closed[name]
+            if day.weekday() < 5 and 2026 <= day.year <= 2030 and CLOSED.leaves_room((name,), day)
+        }
+        assert weekdays and weekdays <= days
+        for text in ("2027-07-31", "2027-08-01", "2027-03-25", "2027-03-30", "2060-10-31"):
+            assert date.fromisoformat(text) in days
+    assert {move.day.year for move in MOVES} == {*range(2026, 2061)}
+
+
+def test_changed_business_day(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    def change(lines: list[str]) -> None:
+        assert lines[2] == "EUTA,all,2026-01-31,2,-1,-1,-1,-2,2,3,13"
+        lines[2] = "EUTA,all,2026-01-31,2,2,-1,-1,-2,2,3,13"
+
+    edit_grid(tree, change, QUANTLIB_BUSINESS_DAYS)
+    assert run(tree) == 1
+    assert errors(capsys) == [
+        f"{QUANTLIB_BUSINESS_DAYS}: line 3: QuantLib moves by 2, 2, -1, -1, -2, 2, 3, 13 and the "
+        "engine by 2, -1, -1, -1, -2, 2, 3, 13"
+    ]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda lines: lines.pop(),
+        lambda lines: lines.clear(),
+        lambda lines: lines.insert(1, lines[1]),
+        lambda lines: lines.__setitem__(0, lines[0].replace("add 10", "add 5")),
+    ],
+)
+def test_business_days_of_another_shape(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Callable[[list[str]], Any]
+) -> None:
+    edit_grid(tree, change, QUANTLIB_BUSINESS_DAYS)
+    assert run(tree) == 1
+    assert errors(capsys) == [
+        f"{QUANTLIB_BUSINESS_DAYS}: $: does not have the columns and rows of this tool"
+    ]
+
+
+def test_every_business_day_record_is_compared_or_named(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def change(data: Any) -> None:
+        data["records"]["business_day"].append({**record(data, "NONE"), "id": "NEW"})
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    lines = errors(capsys)
+    assert f"{CONVENTIONS}: business_day NEW: is not compared" in lines
+    assert all(reason for _, reason in BUSINESS_DAYS_NOT_COMPARED.values())
+
+
+@pytest.mark.parametrize("name", [*BUSINESS_DAYS, *BUSINESS_DAYS_NOT_COMPARED])
+def test_business_day_without_a_record(
+    tree: Path, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    def change(data: Any) -> None:
+        data["records"]["business_day"].remove(record(data, name))
+
+    edit(tree, CONVENTIONS, change)
+    assert run(tree) == 1
+    message = f"{CONVENTIONS}: business_day {name}: is compared, but has no record"
+    assert errors(capsys) == [message]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda entry: entry["special_openings"].append({"date": "2027-05-01"}),
+        lambda entry: entry["weekend"].append(
+            {**entry["weekend"][0], "effective_from": "2050-01-01"}
+        ),
+    ],
+)
+def test_what_quantlib_cannot_be_given_cannot_run(
+    tree: Path, capsys: pytest.CaptureFixture[str], change: Edit
+) -> None:
+    edit(tree, CALENDARS, lambda d: change(d["calendars"][0]))
+    assert run(tree) == 2
+    [line] = errors(capsys)
+    assert line.startswith(f"{CALENDARS}: EUTA: has a special opening or a weekend that changes")
+
+
+def test_live_notices_a_different_business_day(
+    tree: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+    known = {move.day for move in MOVES}
+    [strange] = [
+        (move, step) for move, step in random_moves(CLOSED, 150, 5) if move.day not in known
+    ][:1]
+    original = Holidays.advance
+
+    def wrong(self: Holidays, day: date, count: int, unit: str) -> Day:
+        there = original(self, day, count, unit)
+        if (day, count) == (strange[0].day, strange[1]):
+            return Day(there.value + timedelta(days=1))
+        return there
+
+    assert strange[1] not in STEPS or strange[0].day not in known
+    monkeypatch.setattr(Holidays, "advance", wrong)
+    assert run(tree, *LIVE) == 1
+    [line] = errors(capsys)
+    shown = ",".join(strange[0].values())
+    assert line.startswith(f"QuantLib: {shown}, {strange[1]} steps: moves by ")
+
+
+def test_random_moves() -> None:
+    found = list(random_moves(CLOSED, 2000, 1))
+    assert found == list(random_moves(CLOSED, 2000, 1)) != list(random_moves(CLOSED, 2000, 2))
+    assert {len(move.calendars) for move, _ in found} == {1, 2, 3, 4}
+    assert {name for move, _ in found for name in move.calendars} == CLOSED.closed.keys()
+    assert {move.mode for move, _ in found} == {"all", "any"}
+    assert {step for _, step in found} == {*range(-15, 16)} - {0}
+    assert all(CLOSED.leaves_room(move.calendars, move.day) for move, _ in found)

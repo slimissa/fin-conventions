@@ -811,9 +811,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-28"
+          "reference": "QuantLib 1.44.1, Following",
+          "last_checked": "2026-12-28",
+          "coverage": [
+            {
+              "from": "2026-01-01",
+              "to": "2060-10-31",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The date moves to the first business day after it, even in the next month."
       },
@@ -843,9 +852,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-28"
+          "reference": "QuantLib 1.44.1, Modified Following",
+          "last_checked": "2026-12-28",
+          "coverage": [
+            {
+              "from": "2026-01-01",
+              "to": "2060-10-31",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The date moves to the first business day after it. When that day is in the next month, it moves to the first business day before it instead. When no day of the month is a business day, the result is in the month before."
       },
@@ -875,9 +893,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-28"
+          "reference": "QuantLib 1.44.1, Preceding",
+          "last_checked": "2026-12-28",
+          "coverage": [
+            {
+              "from": "2026-01-01",
+              "to": "2060-10-31",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The date moves to the first business day before it, even in the previous month."
       },
@@ -907,9 +934,18 @@
         "verification": {
           "class": "source_verified",
           "basis": [
-            "defining_document"
+            "defining_document",
+            "quantlib_oracle"
           ],
-          "last_checked": "2026-12-28"
+          "reference": "QuantLib 1.44.1, Modified Preceding",
+          "last_checked": "2026-12-28",
+          "coverage": [
+            {
+              "from": "2026-01-01",
+              "to": "2060-10-31",
+              "source": "QuantLib 1.44.1"
+            }
+          ]
         },
         "note": "The date moves to the first business day before it. When that day is in the previous month, it moves to the first business day after it instead. When no day of the month is a business day, the result is in the month after."
       },

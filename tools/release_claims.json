@@ -605,6 +605,14 @@
     {
       "file": "tests/fixtures/engine/business_days.json",
       "contains": "\"MODFOLLOWING\""
+    },
+    {
+      "file": "tests/fixtures/engine/quantlib_business_days.csv",
+      "contains": "calendars,mode,date,FOLLOWING"
+    },
+    {
+      "file": "tools/quantlib_oracle.py",
+      "contains": "\"NEAREST\": ([], "
     }
   ]
 }
