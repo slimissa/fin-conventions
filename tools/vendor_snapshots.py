@@ -177,8 +177,8 @@ SIBLINGS = (
 SETTLEMENT_CALENDAR = WholeFiles(
     "settlement_calendar",
     "settlement-calendar",
-    "0.4.0",
-    "4c19ed258821ad96d1e0ce593c98c7a5716a2138",
+    "0.5.0",
+    "ee3c432575293e926cdafa106268b6cd7b0706fe",
     "settlement_calendar.json",
     "2",
     tuple(

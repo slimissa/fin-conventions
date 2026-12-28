@@ -317,10 +317,10 @@ def test_missing_whole_file_cannot_run(tmp_path: Path) -> None:
     assert run(tmp_path, ["--check"]) == 2
 
 
-# The hashes of these files at tag v0.4.0. They change with the pin.
+# The hashes of these files at tag v0.5.0. They change with the pin.
 PINNED = {
     "tools/settlement_calendar_snapshot.json": (
-        "b5fedd41ad09cb87e1a371f6de22f31ff87053b6726b7c3548f919927870d081"
+        "ba2394cd96c2d4d60593f7fc2642a469bce5d6278bf0c727ed4632c3d5278938"
     ),
     "tests/fixtures/settlement_calendar/registry.json": (
         "7ee2fb0980bd4b90d9a8f8f2ad6c7fecbdab553d7ca8e4234388adfde8b86f58"

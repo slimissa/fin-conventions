@@ -3,12 +3,12 @@
     "format_version": "2.0.0",
     "refresh_cadence": "quarterly",
     "review_by": "2027-03-01",
-    "snapshot_sha256": "b5fedd41ad09cb87e1a371f6de22f31ff87053b6726b7c3548f919927870d081",
+    "snapshot_sha256": "ba2394cd96c2d4d60593f7fc2642a469bce5d6278bf0c727ed4632c3d5278938",
     "source": "settlement-calendar",
-    "source_commit": "4c19ed258821ad96d1e0ce593c98c7a5716a2138",
-    "source_sha256": "b5fedd41ad09cb87e1a371f6de22f31ff87053b6726b7c3548f919927870d081",
-    "source_url": "https://raw.githubusercontent.com/slimissa/settlement-calendar/refs/tags/v0.4.0/settlement_calendar.json",
-    "source_version": "0.4.0",
-    "vendored_at": "2026-12-27"
+    "source_commit": "ee3c432575293e926cdafa106268b6cd7b0706fe",
+    "source_sha256": "ba2394cd96c2d4d60593f7fc2642a469bce5d6278bf0c727ed4632c3d5278938",
+    "source_url": "https://raw.githubusercontent.com/slimissa/settlement-calendar/refs/tags/v0.5.0/settlement_calendar.json",
+    "source_version": "0.5.0",
+    "vendored_at": "2026-12-28"
   }
 }

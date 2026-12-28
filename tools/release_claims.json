@@ -532,7 +532,7 @@
     },
     {
       "file": "tools/settlement_calendar_snapshot.meta.json",
-      "contains": "\"source_version\": \"0.4.0\""
+      "contains": "\"source_version\": \"0.5.0\""
     },
     {
       "file": "tools/settlement_calendar_snapshot.json",

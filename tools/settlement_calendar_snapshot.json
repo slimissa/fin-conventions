@@ -3702,8 +3702,8 @@
       "special_openings": [],
       "timezone": "Europe/Berlin",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -3769,7 +3769,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -4081,8 +4081,8 @@
       "special_openings": [],
       "timezone": "Europe/London",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -4114,7 +4114,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -11214,8 +11214,8 @@
       "special_openings": [],
       "timezone": "Europe/London",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -11282,7 +11282,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -29596,8 +29596,8 @@
       "special_openings": [],
       "timezone": "Asia/Tokyo",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2026-01-01",
           "sources": [
@@ -29664,7 +29664,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -47988,8 +47988,8 @@
       "special_openings": [],
       "timezone": "Asia/Tokyo",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2026-01-01",
           "sources": [
@@ -48056,7 +48056,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -54406,8 +54406,8 @@
       "special_openings": [],
       "timezone": "America/New_York",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -54497,7 +54497,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -54537,19 +54537,17 @@
         },
         {
           "date": "2026-03-21",
-          "evidence": "unconfirmed",
+          "evidence": "published",
           "name": "Eid al-Fitr",
           "predicted": false,
-          "recheck_date": "2027-03-09",
           "source": "s41ebc1d3",
           "status": "closed"
         },
         {
           "date": "2026-03-22",
-          "evidence": "unconfirmed",
+          "evidence": "published",
           "name": "Eid al-Fitr",
           "predicted": false,
-          "recheck_date": "2027-03-09",
           "source": "s41ebc1d3",
           "status": "closed"
         },
@@ -54793,7 +54791,7 @@
       ],
       "kind": "payment_system",
       "name": "SGMT operating days",
-      "note": "Days on which SGMT, the large-value payment system of the Central Bank of Tunisia, does not run (ADR 0009). No list published by the Central Bank was found. Its page says that the normal hours of SGMT are its own working hours, Monday to Friday. An order of 12 January 2016, article 37, says that the business days of the central securities depository coincide with those of the Tunis Stock Exchange and of the Central Bank. So the dates come from the lists of these two. For 2027 the lists disagree on both Eids. The exchange has 9, 10 and 11 March, and 16 and 17 May. The depository has 10, 11 and 12 March, and 17 and 18 May. A day that both name is tentative, and a day that only one names is unconfirmed. All of them count as closed until the feasts are confirmed. 7 June 2027 is open, and doubtful: if the Islamic New Year moves by one day, it closes. For 2026, the numbers of the exchange's daily bulletins prove the closures of 27 and 28 May, 16 June and 25 August. 21 and 22 March 2026 are a weekend, so no bulletin can prove them. A holiday on a weekend has no substitute day, because no list gives one.",
+      "note": "Days on which SGMT, the large-value payment system of the Central Bank of Tunisia, does not run (ADR 0009). No list published by the Central Bank was found. Its page says that the normal hours of SGMT are its own working hours, Monday to Friday. An order of 12 January 2016, article 37, says that the business days of the central securities depository coincide with those of the Tunis Stock Exchange and of the Central Bank. So the dates come from the lists of these two. For 2027 the lists disagree on both Eids. The exchange has 9, 10 and 11 March, and 16 and 17 May. The depository has 10, 11 and 12 March, and 17 and 18 May. A day that both name is tentative, and a day that only one names is unconfirmed. All of them count as closed until the feasts are confirmed. 7 June 2027 is open, and doubtful: if the Islamic New Year moves by one day, it closes. For 2026, the numbers of the exchange's daily bulletins prove the closures of 27 and 28 May, 16 June and 25 August. 21 and 22 March 2026 are a weekend, on which there is no bulletin: the numbers prove that Thursday 19 and Monday 23 March were working days, so Eid al-Fitr did not move from the days of the list. A holiday on a weekend has no substitute day, because no list gives one.",
       "operating_hours": [],
       "reasons": {},
       "rules": [],
@@ -54822,8 +54820,8 @@
       "special_openings": [],
       "timezone": "Africa/Tunis",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2026-01-01",
           "sources": [
@@ -54847,6 +54845,12 @@
                   "covers_to": "2026-12-31",
                   "source_title": "Holidays (2026), as captured on 2026-05-14",
                   "source_url": "https://web.archive.org/web/20260514231213/https://tunis-stockexchange.com/en/jours-feries"
+                },
+                {
+                  "checked_on": "2026-12-27",
+                  "covers_to": "2026-03-18",
+                  "source_title": "Bulletin Officiel no. 8801",
+                  "source_url": "https://tunis-stockexchange.com/sites/default/files/bulletin/pdf/bull20260318.pdf"
                 },
                 {
                   "checked_on": "2026-12-27",
@@ -54881,13 +54885,10 @@
               ],
               "evidence": "published",
               "from": "2026-01-01",
-              "recheck_date": "2027-03-09",
+              "recheck_date": null,
               "source": "The exchange's list for 2026, and its bulletins",
               "to": "2026-12-31",
-              "unconfirmed": [
-                "2026-03-21",
-                "2026-03-22"
-              ]
+              "unconfirmed": []
             },
             {
               "contradicted_by": [
@@ -55009,7 +55010,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -55431,8 +55432,8 @@
       "special_openings": [],
       "timezone": "America/New_York",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -55493,7 +55494,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -61843,8 +61844,8 @@
       "special_openings": [],
       "timezone": "America/New_York",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -61934,7 +61935,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -62384,8 +62385,8 @@
       "special_openings": [],
       "timezone": "America/New_York",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -62460,7 +62461,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -63132,8 +63133,8 @@
       "special_openings": [],
       "timezone": "America/New_York",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -63194,7 +63195,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -73036,8 +73037,8 @@
       "special_openings": [],
       "timezone": "America/New_York",
       "verification": {
-        "basis": "curated",
-        "class": "single_source",
+        "basis": "divergence_report",
+        "class": "reference_compared",
         "coverage": {
           "from": "2025-01-01",
           "sources": [
@@ -73116,7 +73117,7 @@
         },
         "hours": [],
         "last_checked": "2026-12-27",
-        "reference_note": "No reference library is compared. The closed weekdays of 2026 and 2027 are checked against a ground truth typed by hand."
+        "reference_note": "The dates are compared with QuantLib 1.44.1 and holidays 0.111. That does not say that they agree."
       },
       "weekend": [
         {
@@ -73136,7 +73137,7 @@
     "license": "Apache-2.0",
     "project": "https://github.com/slimissa/settlement-calendar",
     "schema_version": "1.1.0",
-    "updated": "2026-12-27",
-    "version": "0.4.0"
+    "updated": "2026-12-28",
+    "version": "0.5.0"
   }
 }
