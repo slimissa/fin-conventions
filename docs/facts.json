@@ -47,6 +47,133 @@
     }
   },
   "gates": 14,
+  "limitations": {
+    "calendars": {
+      "EUTA": {
+        "first": "2025-01-01",
+        "last": "2099-12-31"
+      },
+      "GB-CHAPS": {
+        "first": "2025-01-01",
+        "last": "2028-12-31"
+      },
+      "GBLO": {
+        "first": "2025-01-01",
+        "last": "2099-12-31"
+      },
+      "JP-BOJNET": {
+        "first": "2026-01-01",
+        "last": "2099-12-31"
+      },
+      "JPTO": {
+        "first": "2026-01-01",
+        "last": "2099-12-31"
+      },
+      "NYFD": {
+        "first": "2025-01-01",
+        "last": "2099-12-31"
+      },
+      "TN-SGMT": {
+        "first": "2026-01-01",
+        "last": "2027-12-31"
+      },
+      "US-FEDWIRE-FUNDS": {
+        "first": "2025-01-01",
+        "last": "2027-12-31"
+      },
+      "US-FEDWIRE-SECURITIES": {
+        "first": "2025-01-01",
+        "last": "2099-12-31"
+      },
+      "US-SIFMA-SETTLEMENT": {
+        "first": "2025-01-01",
+        "last": "2028-12-31"
+      },
+      "USGS": {
+        "first": "2025-01-01",
+        "last": "2028-12-31"
+      },
+      "USNY": {
+        "first": "2025-01-01",
+        "last": "2099-12-31"
+      }
+    },
+    "concepts": {
+      "compounding": {
+        "absent_universes": [],
+        "closes_in": "F5",
+        "covered": 0,
+        "missing": 4,
+        "missing_names": [
+          "Flat",
+          "None",
+          "SpreadExclusive",
+          "Straight"
+        ],
+        "ruled_out": 0,
+        "universe": 4
+      },
+      "currency_convention": {
+        "absent_universes": [],
+        "closes_in": "F7",
+        "covered": 0,
+        "missing": 154,
+        "missing_names": null,
+        "ruled_out": 0,
+        "universe": 154
+      },
+      "day_count": {
+        "absent_universes": [],
+        "closes_in": "F5",
+        "covered": 24,
+        "missing": 9,
+        "missing_names": [
+          "RBA",
+          "30/360 (Italian)",
+          "30/360 (NASD)",
+          "30/365",
+          "Actual/360 (inc)",
+          "Actual/365 (Fixed) Canadian Bond",
+          "Actual/366",
+          "Actual/366 (inc)",
+          "Business/252(Brazil)"
+        ],
+        "ruled_out": 3,
+        "universe": 36
+      },
+      "fixing": {
+        "absent_universes": [],
+        "closes_in": "F8",
+        "covered": null,
+        "missing": null,
+        "missing_names": null,
+        "ruled_out": null,
+        "universe": null
+      },
+      "roll": {
+        "absent_universes": [],
+        "closes_in": "F5",
+        "covered": 43,
+        "missing": 3,
+        "missing_names": [
+          "IMMAUD",
+          "IMMCAD",
+          "TBILL"
+        ],
+        "ruled_out": 0,
+        "universe": 46
+      },
+      "settlement_cycle": {
+        "absent_universes": [],
+        "closes_in": "F6",
+        "covered": 0,
+        "missing": 296,
+        "missing_names": null,
+        "ruled_out": 0,
+        "universe": 296
+      }
+    }
+  },
   "schema_version": "1.2.0",
   "sources": [
     {

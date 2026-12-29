@@ -4,6 +4,10 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- "Known limitations" in the README has two tables that are computed from the data: what each concept is still missing, and the first and the last day of each calendar. `docs/facts.json` has the same numbers under `limitations`.
+
 ### Changed
 
 - The ISO 4217 list comes from iso4217 v2.0.3, and the ISO 3166 list from iso3166 v1.15.12. Their codes are the same.

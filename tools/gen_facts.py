@@ -3,15 +3,18 @@
 
 The facts are the version, the schema version, the size of the coverage universe with the
 records and verdicts for each concept, every vendored source with its version, and the number of
-gates in tools/sentinel_gates.json. They go to two places: docs/facts.json, and the table in
-README.md between the lines <!-- facts:start --> and <!-- facts:end -->. The rest of README.md is
-left alone.
+gates in tools/sentinel_gates.json. With them go two limitations: what each concept is still
+missing, as check_coverage.py measures it, and the first and the last day of each calendar.
+
+They go to two places: docs/facts.json, and README.md. There, the table of the facts is between
+the lines <!-- facts:start --> and <!-- facts:end -->, and the limitations are between
+<!-- limitations:start --> and <!-- limitations:end -->. The rest of README.md is left alone.
 
   --write  write both
   --check  compare both with the facts of the working tree; writes nothing
 
-Exits 1 when a file is out of date, or when README.md does not have the two marker lines once
-each, in order. Exits 2 when a file is missing or cannot be read.
+Exits 1 when a file is out of date, or when README.md does not have the four marker lines
+once each, in order. Exits 2 when a file is missing or cannot be read.
 
 Usage:
   python3 tools/gen_facts.py --check
@@ -20,10 +23,11 @@ Usage:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from check_coverage import counts
+from check_coverage import counts, gaps
 from common import (
     CannotRun,
     Report,
@@ -38,9 +42,19 @@ from common import (
 
 FACTS = "docs/facts.json"
 README = "README.md"
+CALENDARS = "tools/settlement_calendar_snapshot.json"
 START = "<!-- facts:start -->"
 END = "<!-- facts:end -->"
+LIMITS_START = "<!-- limitations:start -->"
+LIMITS_END = "<!-- limitations:end -->"
 HOW = "run python3 tools/gen_facts.py --write"
+
+
+def calendar_ranges(root: Path) -> dict[str, dict[str, str]]:
+    """The first and the last day of each vendored calendar."""
+    calendars = load_json(root, CALENDARS)["calendars"]
+    ranges = {entry["calendar_id"]: entry["generation_range"] for entry in calendars}
+    return {name: {"first": first, "last": last} for name, (first, last) in sorted(ranges.items())}
 
 
 def collect(root: Path) -> dict[str, Any]:
@@ -53,8 +67,9 @@ def collect(root: Path) -> dict[str, Any]:
             "concepts": counts(root),
             "sources": [{"name": name, "version": version} for name, version in sorted(sources)],
             "gates": len(load_json(root, "tools/sentinel_gates.json")["gates"]),
+            "limitations": {"concepts": gaps(root), "calendars": calendar_ranges(root)},
         }
-    except (KeyError, TypeError, UnicodeDecodeError) as error:
+    except (KeyError, TypeError, AttributeError, ValueError) as error:
         raise CannotRun(
             f"{FACTS}: $: a file has an unexpected structure ({type(error).__name__}: {error})"
         ) from error
@@ -80,14 +95,49 @@ def table(facts: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def with_table(readme: str, facts: dict[str, Any]) -> str | None:
-    """The README with a fresh table, or None when the marker lines are not as expected."""
+def limitations(facts: dict[str, Any]) -> str:
+    """The Markdown between the markers of the limitations."""
+    concepts, calendars = (facts["limitations"][name] for name in ("concepts", "calendars"))
+    lines = [
+        "| Concept | Names in the universe | Covered | Ruled out | Missing | Closes in |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    named = []
+    for concept, gap in concepts.items():
+        numbers = [gap[key] for key in ("universe", "covered", "ruled_out", "missing")]
+        if gap["universe"] is None:
+            cells = ["no universe yet", *["not measured"] * 3]
+        else:
+            cells = [str(number) for number in numbers]
+            if gap["absent_universes"]:
+                cells[0] += f", without {', '.join(gap['absent_universes'])}"
+        lines.append(f"| `{concept}` | {' | '.join(cells)} | {gap['closes_in']} |")
+        if gap["missing_names"]:
+            names = ", ".join(f"`{name}`" for name in gap["missing_names"])
+            named.append(f"- Missing in `{concept}`: {names}")
+    lines += ["", *named, ""] if named else [""]
+    lines += ["| Calendar | First day | Last day |", "| --- | --- | --- |"]
+    lines += [
+        f"| `{name}` | {span['first']} | {span['last']} |" for name, span in calendars.items()
+    ]
+    return "\n".join(lines)
+
+
+# What is generated in the README: the name in a message, the two marker lines and the text.
+BLOCKS: tuple[tuple[str, str, str, Callable[[dict[str, Any]], str]], ...] = (
+    ("facts table", START, END, table),
+    ("limitations", LIMITS_START, LIMITS_END, limitations),
+)
+
+
+def with_block(readme: str, start: str, end: str, text: str) -> str | None:
+    """The README with a fresh block, or None when its marker lines are not as expected."""
     lines = readme.split("\n")
-    if lines.count(START) != 1 or lines.count(END) != 1 or lines.index(START) > lines.index(END):
+    if lines.count(start) != 1 or lines.count(end) != 1 or lines.index(start) > lines.index(end):
         return None
-    before = lines[: lines.index(START) + 1]
-    after = lines[lines.index(END) :]
-    return "\n".join([*before, "", table(facts), "", *after])
+    before = lines[: lines.index(start) + 1]
+    after = lines[lines.index(end) :]
+    return "\n".join([*before, "", text, "", *after])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,18 +150,24 @@ def main(argv: list[str] | None = None) -> int:
     report = Report("gen_facts")
     try:
         facts = collect(args.root)
-        old_readme = read_bytes(args.root / README, README)
-        new_readme = with_table(old_readme.decode("utf-8", "replace"), facts)
-        if new_readme is None:
-            report.problem(README, "$", f"needs one line {START} and, below it, one line {END}")
-        elif args.write:
+        readme = read_bytes(args.root / README, README).decode("utf-8", "replace")
+        outdated = []
+        for name, start, end, text in BLOCKS:
+            fresh = with_block(readme, start, end, text(facts))
+            if fresh is None:
+                report.problem(README, "$", f"needs one line {start} and, below it, one line {end}")
+                continue
+            if fresh != readme:
+                outdated.append(name)
+            readme = fresh
+        if args.write and not report.problems:
             write_file(args.root / FACTS, generated_json(facts))
-            write_file(args.root / README, new_readme.encode("utf-8"))
-        else:
+            write_file(args.root / README, readme.encode("utf-8"))
+        elif args.check:
             if read_bytes(args.root / FACTS, FACTS) != generated_json(facts):
                 report.problem(FACTS, "$", f"is out of date; {HOW}")
-            if old_readme != new_readme.encode("utf-8"):
-                report.problem(README, "facts table", f"is out of date; {HOW}")
+            for name in outdated:
+                report.problem(README, name, f"is out of date; {HOW}")
     except CannotRun as error:
         report.failed(error)
     return report.finish(f"{'wrote' if args.write else 'checked'} {FACTS} and {README}")

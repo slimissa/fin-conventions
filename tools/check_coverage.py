@@ -37,6 +37,8 @@ from common import CannotRun, Report, argument_parser, load_json
 
 GATES = "tools/coverage_gates.json"
 MIC_ALIASES = "tools/mic_aliases.json"
+# How many missing names are listed one by one.
+MOST_NAMES = 10
 CURRENCY_FIELDS = ("money_market_basis", "spot_lag")
 CIRCULATING = "circulating"
 # The other classes of an active code in iso4217. None of them has money-market conventions.
@@ -61,6 +63,7 @@ class Coverage:
     total: int = 0
     present: list[str] = field(default_factory=list)
     absent: list[str] = field(default_factory=list)
+    missing_names: list[str] = field(default_factory=list)
 
     @property
     def missing(self) -> int:
@@ -71,6 +74,10 @@ class Coverage:
         self.total += len(universe)
         self.covered += len(universe & recorded)
         self.verdicts += len((universe & judged) - recorded)
+        left = universe - recorded - judged
+        self.missing_names += sorted(
+            " ".join(value) if isinstance(value, tuple) else value for value in left
+        )
 
     @property
     def state(self) -> str:
@@ -233,6 +240,31 @@ def counts(root: Path) -> dict[str, dict[str, int | None]]:
         }
         for concept, coverage in measure(root).items()
     }
+
+
+def gaps(root: Path) -> dict[str, dict[str, Any]]:
+    """What is missing, for each concept that is not complete, and the phase that closes it.
+
+    The numbers are None without a universe. The names are None when there are more than
+    MOST_NAMES.
+    """
+    phases = {gate["concept"]: gate["blocking_from"] for gate in load_json(root, GATES)["concepts"]}
+    found: dict[str, dict[str, Any]] = {}
+    for concept, coverage in measure(root).items():
+        if coverage.state == "complete" and not coverage.missing:
+            continue
+        measured = bool(coverage.present)
+        names = coverage.missing_names
+        found[concept] = {
+            "universe": coverage.total if measured else None,
+            "absent_universes": coverage.absent,
+            "covered": coverage.covered if measured else None,
+            "ruled_out": coverage.verdicts if measured else None,
+            "missing": coverage.missing if measured else None,
+            "missing_names": names if measured and len(names) <= MOST_NAMES else None,
+            "closes_in": phases[concept],
+        }
+    return found
 
 
 def check(root: Path, report: Report) -> int:

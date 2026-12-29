@@ -123,7 +123,7 @@ print(*(period.end.date for period in adjusted))  # 2027-05-28 2027-08-30 2027-1
 | `check_mojibake.py` | No text was damaged by a wrong encoding |
 | `check_author_name.py` | Documents carry the author's public name |
 | `check_doc_links.py` | Every link between documents leads somewhere |
-| `gen_facts.py` | The numbers above are computed, not typed |
+| `gen_facts.py` | The numbers in this file are computed, not typed |
 | `check_release.py` | The version is the same everywhere, the changelog describes it, and what a release claims is true of its files |
 | `pytest` | Every check can fail, and fails for the right reason |
 
@@ -133,22 +133,68 @@ QuantLib is an oracle for formulas. The gate compares the engine with committed 
 
 ## Known limitations
 
-- The only data is day counts, business-day conventions, rolls, frequencies and stubs. Market facts and fixings are not there yet.
-- `FRN` rests on the terms of two bond programmes and on a reading of them. The ISDA text that defines it is licensed and was not read, and nothing independent confirms the record. [Source notes](docs/source-notes.md#frn) gives the reasons.
-- The rolls `IMMCAD`, `IMMAUD` and `TBILL` are missing, because their dates depend on holidays that no calendar here covers for certain.
-- `BUS/252` is data only. The engine counts business days, and does not compute this day count yet.
-- For some odd periods, ACT/ACT ICMA differs from the text of SIX's guide to accrued interest. [Source notes](docs/source-notes.md#which-anchor) says when, and what the registry infers from ICMA's text.
-- ACT/ACT ICMA covers periods of a month up to a year that divide the year evenly. Coupons less often than once a year are not covered.
-- The engine exists in Python only. It gives the dates on which periods start and end. Payment dates that come some days later, reset dates and fixing dates are not there.
+This is what a user cannot do today. The two tables come from the data, and the gate fails when they are out of date.
+
+<!-- limitations:start -->
+
+| Concept | Names in the universe | Covered | Ruled out | Missing | Closes in |
+| --- | --- | --- | --- | --- | --- |
+| `day_count` | 36 | 24 | 3 | 9 | F5 |
+| `roll` | 46 | 43 | 0 | 3 | F5 |
+| `compounding` | 4 | 0 | 0 | 4 | F5 |
+| `settlement_cycle` | 296 | 0 | 0 | 296 | F6 |
+| `currency_convention` | 154 | 0 | 0 | 154 | F7 |
+| `fixing` | no universe yet | not measured | not measured | not measured | F8 |
+
+- Missing in `day_count`: `RBA`, `30/360 (Italian)`, `30/360 (NASD)`, `30/365`, `Actual/360 (inc)`, `Actual/365 (Fixed) Canadian Bond`, `Actual/366`, `Actual/366 (inc)`, `Business/252(Brazil)`
+- Missing in `roll`: `IMMAUD`, `IMMCAD`, `TBILL`
+- Missing in `compounding`: `Flat`, `None`, `SpreadExclusive`, `Straight`
+
+| Calendar | First day | Last day |
+| --- | --- | --- |
+| `EUTA` | 2025-01-01 | 2099-12-31 |
+| `GB-CHAPS` | 2025-01-01 | 2028-12-31 |
+| `GBLO` | 2025-01-01 | 2099-12-31 |
+| `JP-BOJNET` | 2026-01-01 | 2099-12-31 |
+| `JPTO` | 2026-01-01 | 2099-12-31 |
+| `NYFD` | 2025-01-01 | 2099-12-31 |
+| `TN-SGMT` | 2026-01-01 | 2027-12-31 |
+| `US-FEDWIRE-FUNDS` | 2025-01-01 | 2027-12-31 |
+| `US-FEDWIRE-SECURITIES` | 2025-01-01 | 2099-12-31 |
+| `US-SIFMA-SETTLEMENT` | 2025-01-01 | 2028-12-31 |
+| `USGS` | 2025-01-01 | 2028-12-31 |
+| `USNY` | 2025-01-01 | 2099-12-31 |
+
+<!-- limitations:end -->
+
+In the first table, a name of `settlement_cycle` is a market together with an instrument class, and a name of `currency_convention` is a circulating currency.
+
+**Data**
+
+- Some concepts are incomplete, and others have no data at all. The first table says what is missing, and which phase of the [roadmap](docs/ROADMAP.md) closes it. There is no settlement cycle, no money-market basis, no spot lag and no fixing here yet.
+- The rolls `IMMCAD`, `IMMAUD` and `TBILL` are missing because their dates depend on holidays that no calendar here covers for certain.
+- `FRN` holds one of two rules that bond terms have under this name. They differ at the end of a month, and [the other one](docs/source-notes.md#frn) has no record yet.
+- The trading days of exchanges are not there. The engine reads the calendars of settlement-calendar, and only the list of markets comes from exchange-calendar.
+- A date outside the range of a calendar is refused. The second table says where each one ends. Some days inside a range are predictions, and the evidence of a result says so.
+
+**Engine**
+
+- `BUS/252` is data only. The engine counts business days, and still refuses to compute this day count: the error names the kind `business_days`. That changes in `F5`.
+- `ACT/ACT.ICMA` needs the schedule and the frequency from the caller. The record says so in `needs`.
+- For an odd period, `ACT/ACT.ICMA` depends on the day from which the regular periods behind it are counted. The registry infers that day, and for some periods another text gives another result: see [source notes](docs/source-notes.md#which-anchor).
+- `ACT/ACT.ICMA` refuses coupons less often than once a year, and coupon periods that do not divide a year evenly.
+- The engine gives the dates on which periods start and end. Payment dates that come some days later, reset dates and fixing dates are not there.
 - A schedule in which two dates move to the same business day is refused.
-- Each calendar ends somewhere, and a date outside its range is refused. `TN-SGMT`, for one, covers 2026 and 2027 only. Some days inside a range are predictions, and the evidence of a result says so.
-- `NEAREST` goes by the weekday, as FpML defines it, and not by the distance. QuantLib does not confirm it, and has no counterpart of `IMMNZD` either.
+
+**Evidence**
+
+- No reference library confirms `ACT/365L`, `30E+/360`, `NEAREST`, `IMMNZD` and `FRN`. The project checks them against reference values that were computed without the engine. QuantLib has another rule under the name `Nearest`.
+- Some conventions are defined in licensed texts, such as the ISDA Definitions. The registry cites the document, the version and the section, and never the text. The one that FpML names for `FRN` was not even read.
 - Some sources disagree or leave a question open. [Source notes](docs/source-notes.md) says where, and what the registry does about it.
-- Nothing is published as a package.
-- QuantLib has no counterpart for `ACT/365L` and `30E+/360`, so nothing independent confirms these two formulas.
-- Some names in the coverage universe of day counts have neither a record nor a verdict. `check_coverage.py` counts them.
-- Fixings have no coverage universe yet.
-- Some conventions are defined in licensed texts, such as the ISDA Definitions. The registry cites the document, version and section, and never the text.
+
+**Distribution**
+
+- The engine exists in Python only until `F4`, and nothing is published as a package until `F9`.
 
 ## Releases and roadmap
 

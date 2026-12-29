@@ -771,6 +771,14 @@
     {
       "file": "docs/ROADMAP.md",
       "contains": "Every circulating ISO 4217 currency"
+    },
+    {
+      "file": "README.md",
+      "contains": "<!-- limitations:start -->"
+    },
+    {
+      "file": "docs/facts.json",
+      "contains": "\"limitations\": {"
     }
   ]
 }
