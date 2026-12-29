@@ -4,6 +4,10 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- The ISO 4217 list comes from iso4217 v2.0.3, and the ISO 3166 list from iso3166 v1.15.12. Their codes are the same.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

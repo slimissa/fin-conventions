@@ -30,8 +30,8 @@
     {
       "id": "iso4217",
       "publisher": "QuantOS",
-      "url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v2.0.2/iso4217.json",
-      "version": "2.0.2",
+      "url": "https://raw.githubusercontent.com/slimissa/iso4217/refs/tags/v2.0.3/iso4217.json",
+      "version": "2.0.3",
       "used_for": "The currencies Layer B may name, and the coverage universe for currency conventions.",
       "licence": "Apache-2.0",
       "access": "public"
@@ -39,8 +39,8 @@
     {
       "id": "iso3166",
       "publisher": "QuantOS",
-      "url": "https://raw.githubusercontent.com/slimissa/iso3166/refs/tags/v1.15.10/iso3166.json",
-      "version": "1.15.10",
+      "url": "https://raw.githubusercontent.com/slimissa/iso3166/refs/tags/v1.15.12/iso3166.json",
+      "version": "1.15.12",
       "used_for": "Country codes. Vendored for later phases; no rule reads them yet.",
       "licence": "Apache-2.0",
       "access": "public"

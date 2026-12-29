@@ -742,5 +742,15 @@
       "file": "tools/sentinel_gates.json",
       "contains": "\"--release\""
     }
+  ],
+  "0.5.0": [
+    {
+      "file": "tools/iso4217_snapshot.meta.json",
+      "contains": "\"source_version\": \"2.0.3\""
+    },
+    {
+      "file": "tools/iso3166_snapshot.meta.json",
+      "contains": "\"source_version\": \"1.15.12\""
+    }
   ]
 }
