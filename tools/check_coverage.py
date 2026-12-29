@@ -10,14 +10,16 @@ values block a release. For each concept this tool prints:
   missing   universe values with neither
   total     size of the universe
 
-The values are FpML or QuantLib codes for Layer A, a pair of current MIC and instrument class
-for settlement cycles, and an active currency for currency conventions. A currency counts
-when both of its fields, money_market_basis and spot_lag, have a value or a verdict.
+The values are FpML or QuantLib codes for Layer A, a pair of current MIC and instrument class for
+settlement cycles, and a circulating currency for currency conventions: active codes for funds,
+metals, units of account and tests are left out by their classification. A currency counts when
+both of its fields, money_market_basis and spot_lag, have a value or a verdict.
 
 A universe that is not defined or not vendored is printed as absent or partial, never as zero
 missing. Exits 1 when a gated concept has a missing value or an absent or partial universe, or
-when the gates file does not list every concept exactly once. Exits 2 when a file cannot be
-used. Run validate.py first: this tool expects valid data.
+when the gates file does not list every concept exactly once. Exits 2 when a file cannot be used,
+or when an active currency code has no classification or one that nobody has decided on. Run
+validate.py first: this tool expects valid data.
 
 Usage:
   python3 tools/check_coverage.py
@@ -36,6 +38,17 @@ from common import CannotRun, Report, argument_parser, load_json
 GATES = "tools/coverage_gates.json"
 MIC_ALIASES = "tools/mic_aliases.json"
 CURRENCY_FIELDS = ("money_market_basis", "spot_lag")
+CIRCULATING = "circulating"
+# The other classes of an active code in iso4217. None of them has money-market conventions.
+NOT_CIRCULATING = (
+    "fund",
+    "precious_metal",
+    "bond_market_unit",
+    "supranational_unit",
+    "indexation",
+    "testing",
+    "no_currency",
+)
 
 
 @dataclass
@@ -126,6 +139,22 @@ def settlement_cycle(data: Data, gate: dict[str, Any]) -> Coverage:
     return result
 
 
+def circulating(codes: list[dict[str, Any]], file: str) -> set[str]:
+    """The active codes of currencies in use. A new class has to be decided on first."""
+    active = [entry for entry in codes if entry["status"] == "active"]
+    unknown = [
+        f"{entry['code']} ({entry.get('classification')})"
+        for entry in active
+        if entry.get("classification") not in (CIRCULATING, *NOT_CIRCULATING)
+    ]
+    if unknown:
+        raise CannotRun(
+            f"{file}: $.codes: no rule for the classification of these active codes: "
+            f"{', '.join(unknown)}"
+        )
+    return {entry["code"] for entry in active if entry["classification"] == CIRCULATING}
+
+
 def currency_convention(data: Data, gate: dict[str, Any]) -> Coverage:
     entries = data.markets["currency_conventions"]
     result = Coverage(len(entries))
@@ -134,7 +163,7 @@ def currency_convention(data: Data, gate: dict[str, Any]) -> Coverage:
         if codes is None:
             result.absent.append(universe["name"])
             continue
-        active = {entry["code"] for entry in codes if entry["status"] == "active"}
+        currencies = circulating(codes, universe["file"])
         valued = {(e["currency"], name) for e in entries for name in CURRENCY_FIELDS if e[name]}
         judged = {
             (verdict["currency"], verdict["field"])
@@ -142,11 +171,11 @@ def currency_convention(data: Data, gate: dict[str, Any]) -> Coverage:
         }
         done = {
             code
-            for code in active
+            for code in currencies
             if all((code, name) in valued | judged for name in CURRENCY_FIELDS)
         }
         recorded = {code for code in done if any((code, name) in valued for name in CURRENCY_FIELDS)}
-        result.add(universe["name"], active, recorded, done)
+        result.add(universe["name"], currencies, recorded, done)
     return result
 
 

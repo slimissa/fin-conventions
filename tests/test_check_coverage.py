@@ -9,7 +9,16 @@ from typing import Any
 
 import pytest
 import repo_tree
-from check_coverage import GATES, MEASURES, is_gated, main
+import validate
+from check_coverage import (
+    CIRCULATING,
+    GATES,
+    MEASURES,
+    NOT_CIRCULATING,
+    circulating,
+    is_gated,
+    main,
+)
 from common import CannotRun
 from repo_tree import read, write
 from vendor_fpml import UNIVERSES
@@ -89,6 +98,92 @@ def test_currency_needs_both_fields(tree: Path, capsys: pytest.CaptureFixture[st
     write(tree / "markets.json", markets)
     assert run(tree) == 0
     assert line(capsys, "currency_convention").startswith(expected.format(1, 0))
+
+
+CURRENCIES = "tools/iso4217_snapshot.json"
+
+
+def add_code(tree: Path, code: str, **fields: Any) -> None:
+    snapshot = read(tree / CURRENCIES)
+    snapshot["codes"].append({"code": code, "status": "active", **fields})
+    write(tree / CURRENCIES, snapshot)
+
+
+def currencies_line(tree: Path, capsys: pytest.CaptureFixture[str]) -> str:
+    capsys.readouterr()
+    assert run(tree) == 0
+    return line(capsys, "currency_convention")
+
+
+def test_a_circulating_code_counts(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    add_code(tree, "DDD", classification="circulating")
+    assert " / missing 2 / total 3 [" in currencies_line(tree, capsys)
+
+
+@pytest.mark.parametrize("classification", NOT_CIRCULATING)
+def test_an_active_code_of_another_class_stays_out(
+    tree: Path, capsys: pytest.CaptureFixture[str], classification: str
+) -> None:
+    before = currencies_line(tree, capsys)
+    add_code(tree, "DDD", classification=classification)
+    assert currencies_line(tree, capsys) == before
+
+
+def test_a_withdrawn_code_stays_out(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Whatever its class. Upstream gives none to a withdrawn code."""
+    before = currencies_line(tree, capsys)
+    for number, classification in enumerate(("circulating", None, "invented")):
+        add_code(tree, f"DD{number}", status="withdrawn", classification=classification)
+    assert currencies_line(tree, capsys) == before
+
+
+@pytest.mark.parametrize(
+    ("fields", "shown"),
+    [
+        ({"classification": "digital"}, "digital"),
+        ({"classification": None}, "None"),
+        ({}, "None"),
+    ],
+    ids=["unknown", "null", "missing"],
+)
+def test_an_active_code_without_a_known_class_cannot_run(
+    tree: Path, capsys: pytest.CaptureFixture[str], fields: dict[str, Any], shown: str
+) -> None:
+    add_code(tree, "DDD", **fields)
+    add_code(tree, "EEE", **fields)
+    assert run(tree) == 2
+    assert capsys.readouterr().err.splitlines() == [
+        f"{CURRENCIES}: $.codes: no rule for the classification of these active codes: "
+        f"DDD ({shown}), EEE ({shown})"
+    ]
+
+
+def test_an_entry_for_a_fund_code_is_valid_and_does_not_count(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    add_code(tree, "FFF", classification="fund")
+    add_code(tree, "GGG", classification="fund")
+    before = currencies_line(tree, capsys)
+    markets = read(tree / "markets.json")
+    entry = markets["currency_conventions"][0]
+    verdict = markets["verdicts"]["currency_conventions"][0]
+    markets["currency_conventions"].append({**entry, "currency": "FFF"})
+    markets["verdicts"]["currency_conventions"].append({**verdict, "currency": "GGG"})
+    write(tree / "markets.json", markets)
+    assert validate.main(["--root", str(tree)]) == 0
+    # Only the number of records in the file grows, and not what they cover.
+    after = currencies_line(tree, capsys)
+    assert after == before.replace("records 1 ", "records 2 ")
+
+
+def test_the_committed_currencies() -> None:
+    """The snapshot keeps every active code, and only those in circulation are to cover."""
+    codes = read(ROOT / CURRENCIES)["codes"]
+    found = {entry["classification"] for entry in codes if entry["status"] == "active"}
+    assert found == {CIRCULATING, *NOT_CIRCULATING}
+    counted = circulating(codes, CURRENCIES)
+    assert {"EUR", "USD", "TND"} <= counted
+    assert not counted & {"XXX", "XTS", "XAU", "XDR", "CLF", "CHE"}
 
 
 def test_undefined_universe_is_absent_not_zero(

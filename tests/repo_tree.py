@@ -32,7 +32,7 @@ def write(path: Path, data: Any) -> None:
 
 
 def build(root: Path) -> Path:
-    """XAAA is ACTIVE, XOLD is EXPIRED and maps to XNEW. AAA and BBB are active currencies."""
+    """XAAA is ACTIVE, XOLD is EXPIRED and maps to XNEW. AAA and BBB are circulating."""
     root.mkdir()
     shutil.copy(ROOT / "schema.json", root / "schema.json")
     (root / "VERSION").write_text("0.0.0\n", encoding="utf-8")
@@ -41,10 +41,15 @@ def build(root: Path) -> Path:
     tools = root / "tools"
     for name, codes in FPML.items():
         write(tools / f"fpml/{name}.json", {"codes": codes})
-    currencies = {"AAA": "active", "BBB": "active", "CCC": "withdrawn"}
     write(
         tools / "iso4217_snapshot.json",
-        {"codes": [{"code": code, "status": status} for code, status in currencies.items()]},
+        {
+            "codes": [
+                {"classification": "circulating", "code": "AAA", "status": "active"},
+                {"classification": "circulating", "code": "BBB", "status": "active"},
+                {"classification": None, "code": "CCC", "status": "withdrawn"},
+            ]
+        },
     )
     mics = {"XAAA": "ACTIVE", "XNEW": "ACTIVE", "XOLD": "EXPIRED", "XTWO": "EXPIRED"}
     write(

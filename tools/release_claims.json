@@ -763,6 +763,14 @@
     {
       "file": "docs/source-notes.md",
       "contains": "| Autoliv and Vodafone | 28 April, 29 May, 29 June, 31 July |"
+    },
+    {
+      "file": "docs/facts.json",
+      "contains": "\"currency_convention\": {\n      \"records\": 0,\n      \"universe\": 154,"
+    },
+    {
+      "file": "docs/ROADMAP.md",
+      "contains": "Every circulating ISO 4217 currency"
     }
   ]
 }

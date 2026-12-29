@@ -7,6 +7,7 @@ All notable changes to this registry are listed here. The format follows [Keep a
 ### Changed
 
 - The ISO 4217 list comes from iso4217 v2.0.3, and the ISO 3166 list from iso3166 v1.15.12. Their codes are the same.
+- The coverage universe of currency conventions is now the circulating currencies, and not every active code of ISO 4217. It goes from 178 names to 154. Since iso4217 2.0.0, codes for metals, for tests and for no currency count as active too. Money-market bases and spot lags belong to currencies in use. The vendored list keeps every code.
 
 ### Fixed
 
