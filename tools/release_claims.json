@@ -751,6 +751,18 @@
     {
       "file": "tools/iso3166_snapshot.meta.json",
       "contains": "\"source_version\": \"1.15.12\""
+    },
+    {
+      "file": "conventions.json",
+      "contains": "the registry has no record for that rule yet"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "### Two rules for the end of a month"
+    },
+    {
+      "file": "docs/source-notes.md",
+      "contains": "| Autoliv and Vodafone | 28 April, 29 May, 29 June, 31 July |"
     }
   ]
 }

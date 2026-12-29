@@ -8,6 +8,10 @@ All notable changes to this registry are listed here. The format follows [Keep a
 
 - The ISO 4217 list comes from iso4217 v2.0.3, and the ISO 3166 list from iso3166 v1.15.12. Their codes are the same.
 
+### Fixed
+
+- The notes of `FRN` in 0.4.0 left out that other bond terms have another rule for the end of a month under the same name. The record holds the rule of PACCAR and Deere. The other one, of Autoliv and Vodafone, has no record yet. `docs/source-notes.md` puts them side by side. No value changes.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

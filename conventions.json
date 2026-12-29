@@ -1049,7 +1049,7 @@
           "reference": "Deere & Company and others, Terms and Conditions of the Notes, Exhibit 4.3, Condition 2(a)",
           "last_checked": "2026-12-28"
         },
-        "note": "The rule comes from the public terms of two bond programmes, which word it alike. FpML only points to section 4.11 of the 2000 ISDA Definitions, a licensed text that this project has not read. Each date is counted from the date before it, after that one was adjusted. This is a reading: the terms count from the previous interest payment date, and do not use the word adjusted. So it is not MODFOLLOWING, where a date that moved does not shift the next one. Once a date is the last business day of its month, or the start is, every later date is too. Nothing independent confirms the record. See docs/source-notes.md."
+        "note": "This is the rule in the public terms of two bond programmes, PACCAR and Deere, which word it alike. Each date is counted from the date before it, after that one was adjusted. This is a reading of their terms, and the terms of two other programmes, Autoliv and Vodafone, support it. So it is not MODFOLLOWING, where a date that moved does not shift the next one. Once a date is the last business day of its month, or the start is, every later date is too. Autoliv and Vodafone have another rule for the end of the month under the name Floating Rate Convention, in which only a month without the day, or a date that was brought back into its month, sends all later dates to the last business day; the registry has no record for that rule yet. FpML only points to section 4.11 of the 2000 ISDA Definitions, a licensed text that this project has not read, so it is unknown which of the two rules that text has. Nothing independent confirms the rule for the end of the month. See docs/source-notes.md."
       }
     ],
     "roll": [
@@ -2369,7 +2369,7 @@
           "reference": "Deere & Company and others, Terms and Conditions of the Notes, Exhibit 4.3, Condition 2(a)",
           "last_checked": "2026-12-28"
         },
-        "note": "The rule comes from the public terms of two bond programmes, which word it alike. FpML only points to section 4.11 of the 2000 ISDA Definitions, a licensed text that this project has not read. No day of the month is fixed, because each date is counted from the date before it, after that one was adjusted. The business-day convention FRN has the rule. See docs/source-notes.md."
+        "note": "This is the rule in the public terms of two bond programmes, PACCAR and Deere, which word it alike. No day of the month is fixed, because each date is counted from the date before it, after that one was adjusted. Autoliv and Vodafone have another rule for the end of the month under the name Floating Rate Convention, in which only a month without the day, or a date that was brought back into its month, sends all later dates to the last business day; the registry has no record for that rule yet. FpML only points to section 4.11 of the 2000 ISDA Definitions, a licensed text that this project has not read, so it is unknown which of the two rules that text has. The business-day convention FRN has the rule and says what is a reading. See docs/source-notes.md."
       }
     ],
     "frequency": [

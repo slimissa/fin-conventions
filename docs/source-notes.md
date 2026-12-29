@@ -289,12 +289,23 @@ A roll says on which day of a month, or on which day of the week, the periods of
 
 This is the convention of floating-rate notes. Bond terms also call it the Floating Rate Convention or the Eurodollar Convention. FpML has the code twice, as a business-day convention and as a roll. Both times it only refers to the ISDA Definitions of 2000, the business-day one to section 4.11. **That text is licensed, and nobody on this project has read it.** FpML does not reprint the rule.
 
-**The record rests on the public terms of two bond programmes**, filed with the US Securities and Exchange Commission. Both read on 2026-12-28:
+**Public bond terms have two rules under this name.** They count in the same way and differ at the end of a month. All four documents were filed with the US Securities and Exchange Commission and read on 2026-12-28.
+
+**The record holds the rule of PACCAR and Deere:**
 
 - [Terms and Conditions of the Notes, PACCAR Financial Europe B.V., Exhibit 4(h)](https://www.sec.gov/Archives/edgar/data/75362/000156459018019160/pcar-ex4h_438.htm), which the record cites
 - [Terms and Conditions of the Notes, Deere & Company and others, Exhibit 4.3](https://www.sec.gov/Archives/edgar/data/27673/000110465912084562/a12-24291_1ex4d3.htm), which confirms it
 
-In both, the rule is in Condition 2(a), paragraph (iv) of the definition of "Business Day Convention", and the two paragraphs say the same. In our own words:
+**The registry has no record yet for the rule of Autoliv and Vodafone:**
+
+- [Agency Agreement, Autoliv, Inc., 11 April 2019, Exhibit 4.9](https://www.sec.gov/Archives/edgar/data/1034670/000156459019013244/alv-ex49_336.htm), Schedule 2, Condition 5.2(a)
+- [Twelfth Supplemental Trust Deed, Vodafone Group Plc, 4 August 2014, Exhibit 2.3](https://www.sec.gov/Archives/edgar/data/839923/000110465915043811/a15-12993_1ex2d3.htm), First Schedule, Condition 4(b)(i), printed pages 46 and 47
+
+**These are two witnesses and not four.** The paragraphs of PACCAR and Deere are the same but for one term. Those of Autoliv and Vodafone are nearly the same, and both documents name the same law firm on the cover.
+
+### The rule of the record
+
+In both PACCAR and Deere, the rule is in Condition 2(a), paragraph (iv) of the definition of "Business Day Convention", and the two paragraphs say the same. In our own words:
 
 | Step | The next date |
 | --- | --- |
@@ -303,14 +314,16 @@ In both, the rule is in Condition 2(a), paragraph (iv) of the definition of "Bus
 | (B) That day is not a business day | Is the next business day, or the one before it when the next is in another month |
 | (C) The date before was the last business day of its month | Is the last business day of its month, and so is every date after it |
 
-**That each date is counted from the one before it after its adjustment is a reading.** Paragraph (iv) speaks of the date before and does not say "adjusted". The reading rests on two places:
+**That each date is counted from the one before it after its adjustment is a reading.** Paragraph (iv) speaks of the date before and does not say "adjusted". The reading rests on two places in the same terms:
 
 - **The definition of "Interest Payment Date"**, also in Condition 2(a). Under this convention the dates follow each other at the agreed distance from "the previous Interest Payment Date (in any other case)", as the PACCAR terms put it. That is the date on which interest is paid, so it already is a business day. The first one is counted from the day on which interest starts.
 - **Step (C)**, which asks whether the date before was the last business day of its month. The question fits a date that is a business day itself.
 
-One thing could be held against it. For the other conventions, the same definition does use the word "adjusted", and for this one it does not. That can also mean what the registry reads: here there is no unadjusted date to start from. No word in either document says that the count goes back to an unadjusted date.
+One thing could be held against it. For the other conventions, the same definition does use the word "adjusted", and for this one it does not. That can also mean what the registry reads: here there is no unadjusted date to start from. No word in these two documents says that the count goes back to an unadjusted date.
 
-A smaller reading is part of it: step (C) also looks at the day on which interest starts, although that is not a payment date. The first date is counted from it, so it takes the place of the date before.
+**The other two programmes support the reading.** There, a new date lies the agreed number of months after the preceding Interest Payment Date, and it is the Interest Payment Date itself that a closed day postpones. So the next date is counted from the postponed one. Neither text sets an unadjusted date apart.
+
+A smaller reading of the PACCAR and Deere terms concerns the start: step (C) also looks at the day on which interest starts, although that is not a payment date. The first date is counted from it, so it takes the place of the date before.
 
 **The difference shows after the first date that moved.** On the calendar `EUTA`, with one month between dates, from Friday 15 January 2027:
 
@@ -321,9 +334,32 @@ A smaller reading is part of it: step (C) also looks at the day on which interes
 
 15 May is a Saturday, so the date moves to Monday the 17th. The next date of `FRN` is then the 17th of June.
 
-**Nothing independent confirms this record.** QuantLib has no counterpart that is known. A contract that means the other reading needs `MODFOLLOWING` on a schedule.
+### Two rules for the end of a month
 
-The terms do not say what happens in a month without any business day. The engine refuses it.
+| | PACCAR and Deere, the record `FRN` | Autoliv and Vodafone, no record yet |
+| --- | --- | --- |
+| Names | FRN Convention, Floating Rate Convention, Eurodollar Convention | Floating Rate Convention |
+| Counted from | The date before, after its adjustment. This is a reading | The preceding Interest Payment Date, which is the date after its postponement |
+| A month has no such day | Its last business day | The same |
+| The day is not a business day | The next business day, or the one before when the next is in another month | The same |
+| Every later date is the last business day of its month | Once a date **was the last business day of its month** | Once a month **had no such day**, or a date **was brought back** into its month |
+
+So a date that falls on the last business day by itself binds all later dates under the first rule, and changes nothing under the second. On the calendar `EUTA`, with one month between dates, from Tuesday 28 March 2028:
+
+| Rule | Dates |
+| --- | --- |
+| PACCAR and Deere, the record `FRN` | 28 April, 31 May, 30 June, 31 July |
+| Autoliv and Vodafone | 28 April, 29 May, 29 June, 31 July |
+
+28 April is a Friday, and the last business day of its month. The first rule stays at the end of the month from there on. The second goes on from the 28th: 28 May is a Sunday, so the date moves to the 29th, and that number stays until 29 July, a Saturday.
+
+**How often it matters.** The planner of this project measured it on `EUTA`, over five years from 6,000 random starts. The two rules differ in 0.8% of the dates with one month between them, in 2.6% with 3 months and in 1.7% with 6 months, and by 5 days at most. The gate does not repeat this measurement.
+
+**Which of the two rules the ISDA Definitions have is unknown**, because nobody on this project has read them. A contract that names the convention by its ISDA section can mean either.
+
+**Nothing independent confirms the rule for the end of the month.** QuantLib has no counterpart of `FRN` that is known, and the other terms disagree here. For the counting, Autoliv and Vodafone are a second witness. A contract that counts from unadjusted dates needs `MODFOLLOWING` on a schedule.
+
+The terms of PACCAR and Deere do not say what happens in a month without any business day. The engine refuses it.
 
 ## Adjusted schedules
 

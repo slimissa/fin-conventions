@@ -437,6 +437,31 @@ def test_chained_dates_refuses(
 def test_the_records_say_that_the_rule_is_a_reading() -> None:
     for record in (RECORDS["FRN"], ROLLS["FRN"]):
         assert record["source"]["version"] is None and not record["source"]["licensed"]
-        assert "has not read" in record["note"]
-    for said in ("This is a reading", "not MODFOLLOWING", "Nothing independent confirms"):
+        assert "has not read, so it is unknown which of the two rules" in record["note"]
+        # The other rule at the end of a month, and that it has no record here.
+        assert "Autoliv and Vodafone have another rule" in record["note"]
+        assert "no record for that rule yet" in record["note"]
+    for said in (
+        "This is a reading",
+        "not MODFOLLOWING",
+        "Nothing independent confirms the rule for the end of the month",
+    ):
         assert said in RECORDS["FRN"]["note"]
+
+
+def test_a_date_at_the_end_of_its_month_by_itself_binds_the_later_ones() -> None:
+    """The example of docs/source-notes.md. Other bond terms go on from the 28th here."""
+    dates = chained_dates(
+        CHAINED,
+        FREQUENCIES["M"],
+        on("2028-03-28"),
+        4,
+        multiplier=1,
+        calendar=CALENDARS.joint("EUTA"),
+    )
+    assert [str(there.date) for there in dates] == [
+        "2028-04-28",
+        "2028-05-31",
+        "2028-06-30",
+        "2028-07-31",
+    ]
