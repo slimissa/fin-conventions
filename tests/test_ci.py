@@ -278,10 +278,11 @@ LIST_CALL = (
 
 def body(siblings: str) -> str:
     return (
-        "Newer releases of sibling registries change something that this registry copies:\n\n"
-        f"{siblings}\n\nThe output of the check lists the changes: {RUN_URL}\n\n"
-        "CONTRIBUTING.md says how to adopt a release. From the day named above, the daily checks "
-        "fail."
+        "These releases of sibling registries change something that this registry copies, or "
+        "cannot be used:\n\n"
+        f"{siblings}\n\nThe output of the check says more: {RUN_URL}\n\n"
+        "CONTRIBUTING.md says what to do. The daily checks fail from the day named above, and at "
+        "once for a release that cannot be used."
     )
 
 
@@ -302,10 +303,11 @@ def run_adopt(
     return code, "\n".join(calls)
 
 
-def test_adopt_opens_an_issue(tmp_path: Path) -> None:
-    code, calls = run_adopt(tmp_path, WAITING)
+@pytest.mark.parametrize("siblings", [WAITING, "settlement-calendar v0.7.0 (cannot be used)"])
+def test_adopt_opens_an_issue(tmp_path: Path, siblings: str) -> None:
+    code, calls = run_adopt(tmp_path, siblings)
     assert code == 0
-    create = f"issue create --title {ADOPT_TITLE} --body {body(WAITING)}"
+    create = f"issue create --title {ADOPT_TITLE} --body {body(siblings)}"
     assert calls == f"{LIST_CALL}\n{create}"
 
 
@@ -319,6 +321,7 @@ def test_adopt_says_nothing_twice(tmp_path: Path, newline: str) -> None:
 
 
 SHORTER = "iso4217 v2.1.0 (fails from 2027-02-14)"
+UNUSABLE = "settlement-calendar v0.7.0 (cannot be used)"
 
 
 @pytest.mark.parametrize(
@@ -327,6 +330,9 @@ SHORTER = "iso4217 v2.1.0 (fails from 2027-02-14)"
         (body(SHORTER), WAITING),
         # The list that is left is a part of the one before.
         (body(WAITING), SHORTER),
+        # A change waits, and then a release comes that cannot be used. The issue stays open.
+        (body(WAITING), UNUSABLE),
+        (body(SHORTER), f"{UNUSABLE}; {SHORTER}"),
         ("", WAITING),
         ("Somebody wrote here.", "settlement-calendar v0.6.0 (fails from 2027-02-10) *"),
     ],
@@ -344,7 +350,8 @@ def test_adopt_updates_the_issue(tmp_path: Path, current: str, siblings: str) ->
 def test_adopt_closes_the_issue_when_nothing_is_left(tmp_path: Path) -> None:
     code, calls = run_adopt(tmp_path, "", "echo 7", body(WAITING))
     assert code == 0
-    close = f"issue close 7 --comment No sibling release is to adopt any more: {RUN_URL}"
+    close = "issue close 7 --comment No sibling release is to adopt any more, and none is "
+    close += f"unusable: {RUN_URL}"
     assert calls == f"{LIST_CALL}\n{close}"
 
 

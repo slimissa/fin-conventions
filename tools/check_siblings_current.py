@@ -15,11 +15,12 @@ committed snapshot. Writes nothing. ADR 0003 has the rules and their reasons.
              vendored as it is, or the pinned tag is gone: exit code 1 at once
 
 The answer of the engine for a day is open, closed or refused, with its evidence. So a closure
-that is added on a Sunday changes nothing. A release on the way whose file cannot be read counts
-as a change. The day of a release is the UTC date of its tag.
+that is added on a Sunday changes nothing. A release on the way that was downloaded and
+cannot be read or used counts as a change. The day of a release is the UTC date of its tag.
 
 Exits 2 when a registry cannot be reached, has no release tag, or publishes a newest file that
-cannot be read.
+cannot be read. Also when a release on the way cannot be downloaded: nobody knows then whether it
+starts the clock, and a guess could give a wrong day.
 
 With --release, for the gates of a release, the age of a change does not matter. Compared with
 the newest release:
@@ -35,9 +36,10 @@ With --output FILE, appends two lines to FILE, in the form that GitHub reads, un
 could not be read. They hold names, versions and days only, and no text of another registry.
 
   siblings_checked=true
-  siblings=settlement-calendar v0.6.0 (fails from 2027-02-10); iso4217 v2.1.0 (fails from ...)
+  siblings=iso3166 v2.0.0 (cannot be used); iso4217 v2.1.0 (fails from 2027-02-14)
 
-siblings= is empty when nothing is to adopt.
+siblings= lists what cannot be used first, and then what is to adopt. It is empty when there is
+neither.
 
 This check runs in the daily workflow and not in `make gate`, because a sibling's release must
 not turn a push red. To update a snapshot: change the pin in tools/vendor_snapshots.py, then run
@@ -268,10 +270,10 @@ class Compared:
         return not self.problems and not self.changes
 
 
-def compare_codes(root: Path, release: Sibling, fetch: Fetch) -> Compared:
+def compare_codes(root: Path, release: Sibling, raw: bytes) -> Compared:
     report = Report("")
     committed = load_json(root, release.snapshot)["codes"]
-    snapshot, _ = build(release, fetch(release.url), "", report)
+    snapshot, _ = build(release, raw, "", report)
     codes = json.loads(snapshot)["codes"]
     return Compared(
         report.problems, differences(committed, codes), "has the same codes as", codes, []
@@ -299,10 +301,9 @@ def differs_in_the_file_only(old: bytes, new: bytes, changed: set[str]) -> str:
     return ", ".join(parts) or ("" if changed else "no calendar differs")
 
 
-def compare_calendars(root: Path, release: WholeFiles, fetch: Fetch) -> Compared:
+def compare_calendars(root: Path, release: WholeFiles, raw: bytes) -> Compared:
     report = Report("")
     committed = read_bytes(root / release.snapshot, release.snapshot)
-    raw = fetch(release.url)
     if read_whole(release, raw, report) is None:
         return Compared(report.problems, [], "", [], [])
     old, new = Answers(committed), Answers(raw)
@@ -320,21 +321,22 @@ def compare_calendars(root: Path, release: WholeFiles, fetch: Fetch) -> Compared
     )
 
 
-def compare(root: Path, release: Sibling | WholeFiles, fetch: Fetch) -> Compared:
+def compare(root: Path, release: Sibling | WholeFiles, raw: bytes) -> Compared:
+    """raw is the file. The caller downloads it, so a failed download is not an error here."""
     try:
         if isinstance(release, WholeFiles):
-            return compare_calendars(root, release, fetch)
-        return compare_codes(root, release, fetch)
+            return compare_calendars(root, release, raw)
+        return compare_codes(root, release, raw)
     except (AttributeError, KeyError, TypeError, ValueError, StopIteration) as error:
         raise CannotRun(
             f"{release.snapshot}: $: unknown structure ({type(error).__name__}: {error})"
         ) from error
 
 
-def changes_something(root: Path, release: Sibling | WholeFiles, fetch: Fetch) -> bool:
-    """For a release on the way. A file that cannot be read counts as a change."""
+def changes_something(root: Path, release: Sibling | WholeFiles, raw: bytes) -> bool:
+    """For a release on the way. A file that is there and cannot be read counts as a change."""
     try:
-        return not compare(root, release, fetch).nothing
+        return not compare(root, release, raw).nothing
     except CannotRun:
         return True
 
@@ -405,11 +407,15 @@ def judge_for_release(
 
 @dataclass(frozen=True)
 class Newest:
-    """The newest release of a registry. fails_from is there when it is to adopt."""
+    """The newest release of a registry. fails_from is there when it is to adopt.
+
+    unusable holds the versions that cannot be used: the newest one, or a pin whose tag is gone.
+    """
 
     repository: str
     version: str
     fails_from: date | None = None
+    unusable: tuple[str, ...] = ()
 
     def __str__(self) -> str:
         return f"{self.repository} v{self.version}"
@@ -436,7 +442,8 @@ def check(
     if not versions:
         raise CannotRun(f"{sibling.repository}: $: has no vX.Y.Z tag")
     pinned = parse_version(sibling.version)
-    if pinned not in versions:
+    gone = () if pinned in versions else (sibling.version,)
+    if gone:
         report.problem(sibling.repository, "tags", f"the pinned tag v{sibling.version} is gone")
     newer = [
         replace(sibling, version=".".join(map(str, version)))
@@ -444,11 +451,11 @@ def check(
         if pinned is None or version > pinned
     ]
     if not newer:
-        return Newest(sibling.repository, ".".join(map(str, max(versions))))
+        return Newest(sibling.repository, ".".join(map(str, max(versions))), unusable=gone)
 
     newest = newer[-1]
-    result = Newest(sibling.repository, newest.version)
-    found = compare(root, newest, upstream.fetch)
+    result = Newest(sibling.repository, newest.version, unusable=gone)
+    found = compare(root, newest, upstream.fetch(newest.url))
     if found.nothing:
         print(
             f"WARNING: {sibling.repository} v{newest.version} is out and {found.same} the "
@@ -465,7 +472,7 @@ def check(
         for line in lines:
             report.problem(sibling.snapshot, where, line)
         print(f"{sibling.repository} v{newest.version} cannot be used, and has {count}")
-        return result
+        return replace(result, unusable=(*gone, newest.version))
     if today is None:
         judge_for_release(root, newest, found, report)
         return result
@@ -473,7 +480,7 @@ def check(
     first = next(
         release
         for release in newer
-        if release is newest or changes_something(root, release, upstream.fetch)
+        if release is newest or changes_something(root, release, upstream.fetch(release.url))
     )
     tagged = upstream.tag_day(first)
     last_day = tagged + timedelta(days=ADOPT_WITHIN_DAYS)
@@ -495,9 +502,13 @@ def check(
 
 
 def append_output(path: Path, newest: list[Newest]) -> None:
-    """The two lines for the workflow, with what is due first at the front."""
+    """The two lines for the workflow: what cannot be used, and then what is due first."""
+    unusable = [f"{found.repository} v{version}" for found in newest for version in found.unusable]
     waiting = [(found.fails_from, str(found)) for found in newest if found.fails_from is not None]
-    listed = "; ".join(f"{name} (fails from {day})" for day, name in sorted(waiting))
+    listed = "; ".join(
+        [f"{name} (cannot be used)" for name in unusable]
+        + [f"{name} (fails from {day})" for day, name in sorted(waiting)]
+    )
     try:
         with path.open("a", encoding="utf-8") as file:
             file.write(f"siblings_checked=true\nsiblings={listed}\n")

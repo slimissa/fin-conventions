@@ -550,7 +550,13 @@ V1, V2 = "98.0.0", "99.0.0"
         ([(V1, new_texts, "2027-01-10"), (V2, reopened(0), "2027-02-20")], "2027-03-22"),
         ([(V1, reopened(0), "2027-01-10"), (V2, new_texts, "2027-02-05")], None),
         ([(V1, reopened(0), "2027-01-10"), (V2, reopened(2), "2027-02-05")], "2027-02-09"),
-        ([(V1, None, "2027-01-10"), (V2, reopened(0), "2027-02-05")], "2027-02-09"),
+        (
+            [
+                (V1, lambda d: d.pop("calendars"), "2027-01-10"),
+                (V2, reopened(0), "2027-02-05"),
+            ],
+            "2027-02-09",
+        ),
         (
             [
                 (V1, lambda d: d["calendars"].pop(0), "2027-01-10"),
@@ -572,13 +578,11 @@ def test_the_first_release_with_a_change_starts_the_clock(
     tree: Path,
     remote: Remote,
     capsys: pytest.CaptureFixture[str],
-    releases: list[tuple[str, Callable[[Any], Any] | None, str]],
+    releases: list[tuple[str, Callable[[Any], Any], str]],
     last_day_that_passes: str | None,
 ) -> None:
     for version, change, day in releases:
-        remote.release(CALENDARS, change or new_texts, version, day)
-        if change is None:
-            remote.released[CALENDARS][version] = None
+        remote.release(CALENDARS, change, version, day)
     capsys.readouterr()
     if last_day_that_passes is None:
         assert run(tree, remote, "2199-12-31") == 0
@@ -602,6 +606,21 @@ def test_a_newest_release_that_cannot_be_read_cannot_run(tree: Path, remote: Rem
     remote.release(CALENDARS, version=V2)
     remote.released[CALENDARS][V2] = None
     assert run(tree, remote, IN_TIME) == 2
+
+
+@pytest.mark.parametrize("today", [IN_TIME, LATE])
+def test_a_failed_download_on_the_way_cannot_run(
+    tree: Path, remote: Remote, capsys: pytest.CaptureFixture[str], today: str
+) -> None:
+    """It does not start the clock, and the workflow gets no answer, so the issue stays."""
+    remote.release(CALENDARS, new_texts, V1, "2027-01-10")
+    remote.release(CALENDARS, reopened(0), V2, "2027-02-20")
+    remote.released[CALENDARS][V1] = None
+    capsys.readouterr()
+    assert output(tree, remote, today, 2) == ""
+    out, err = capsys.readouterr()
+    assert "cannot fetch the file" in err and "TO ADOPT" not in out
+    assert remote.dated == []
 
 
 def test_a_tag_without_a_day_cannot_run(tree: Path, remote: Remote) -> None:
@@ -1043,9 +1062,39 @@ def test_output_has_no_text_from_upstream(tree: Path, remote: Remote) -> None:
 
 
 def test_output_of_a_release_that_cannot_be_used(tree: Path, remote: Remote) -> None:
-    """The run is red at once, and there is nothing that somebody could adopt."""
-    remote.release(CALENDARS, lambda d: d["calendars"].pop())
-    assert output(tree, remote, IN_TIME, 1) == "siblings_checked=true\nsiblings=\n"
+    """The run is red at once. An earlier change does not wait any more, because of this one."""
+    listed = "siblings_checked=true\nsiblings=settlement-calendar v{} ({})\n"
+    remote.release(CALENDARS, reopened(0), V1)
+    assert output(tree, remote, IN_TIME, 0) == listed.format(V1, "fails from 2027-02-10")
+    remote.release(CALENDARS, lambda d: d["calendars"].pop(), V2)
+    assert output(tree, remote, IN_TIME, 1) == listed.format(V2, "cannot be used")
+    del remote.released[CALENDARS][V1]
+    assert output(tree, remote, IN_TIME, 1) == listed.format(V2, "cannot be used")
+
+
+def test_output_of_both_kinds(tree: Path, remote: Remote) -> None:
+    """What cannot be used comes first, whatever the order of the registries and of the days."""
+    remote.release("iso4217", CHANGES["classification"][1])
+    remote.release(CALENDARS, lambda d: d.update(format_version="3.0.0"))
+    assert output(tree, remote, IN_TIME, 1) == (
+        f"siblings_checked=true\nsiblings=settlement-calendar v{NEW} (cannot be used); "
+        f"iso4217 v{NEW} (fails from 2027-02-10)\n"
+    )
+
+
+def test_output_when_the_pinned_tag_is_gone(tree: Path, remote: Remote) -> None:
+    """The pin is what cannot be used. A newer release can still be to adopt."""
+    remote.release("iso4217", CHANGES["classification"][1])
+    pinned = BY_NAME["iso4217"].version
+    tags = remote.tags
+    gone = f"{'0' * 40}\trefs/tags/v{pinned}\n"
+    remote.tags = lambda sibling: (  # type: ignore[method-assign]
+        tags(sibling).replace(gone, "") if sibling.name == "iso4217" else tags(sibling)
+    )
+    assert output(tree, remote, IN_TIME, 1) == (
+        f"siblings_checked=true\nsiblings=iso4217 v{pinned} (cannot be used); "
+        f"iso4217 v{NEW} (fails from 2027-02-10)\n"
+    )
 
 
 def test_no_output_when_a_registry_cannot_be_read(tree: Path, remote: Remote) -> None:

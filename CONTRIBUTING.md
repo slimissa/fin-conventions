@@ -102,8 +102,8 @@ Every day, `tools/check_siblings_current.py` compares the newest release of each
 | Has the same codes, or the same calendars | Passes, with a warning | Nothing. The pin can wait for the next refresh |
 | Changes something | Passes, and an issue lists the release and the day from which the run fails | Refresh the list before that day, as above |
 | Changes something, and the first release with a change is more than 30 days old | Fails | Refresh the list now |
-| Cannot be used: a calendar is gone, the format has another major version, or the pinned tag is gone | Fails at once | Find out why in the sibling registry. A refresh would fail too |
-| A registry cannot be read | Fails with exit code 2, and the issue stays as it is | Run the workflow again. If it fails again, look at the message |
+| Cannot be used: a calendar is gone, the format has another major version, or the pinned tag is gone | Fails at once, and the issue lists it | Find out why in the sibling registry. A refresh would fail too |
+| A registry cannot be read, or a release on the way to the newest one cannot be downloaded | Fails with exit code 2, and the issue stays as it is | Run the workflow again. If it fails again, look at the message |
 
 The workflow opens, updates and closes the issue "A sibling registry has a release to adopt" by itself. It writes a comment only when the list changes.
 
